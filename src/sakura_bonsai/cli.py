@@ -1,0 +1,133 @@
+"""
+Command Line Interface for Sakura Bonsai.
+"""
+
+import sys
+import os
+import argparse
+import json
+import logging
+
+from .models import BonsaiState, resolve_season
+from .collector import GitHubCollector
+from .animator import render_bonsai_gif, render_bonsai_png
+
+logging.basicConfig(level=logging.INFO, format="%(message)s")
+logger = logging.getLogger("sakura_bonsai")
+
+def main():
+    parser = argparse.ArgumentParser(
+        prog="sakura-bonsai",
+        description="🌸 Sakura Bonsai: A living, breathing GitHub activity bonsai tree for your profile README."
+    )
+    subparsers = parser.add_subparsers(dest="command", required=True)
+
+    # 1. render command
+    p_render = subparsers.add_parser("render", help="Render an animated GIF or still PNG")
+    p_render.add_argument("--user", "-u", type=str, default="bonsai-user", help="GitHub username")
+    p_render.add_argument("--token", "-t", type=str, default=None, help="GitHub Personal Access Token (or GITHUB_TOKEN env var)")
+    p_render.add_argument("--output", "-o", type=str, default="bonsai.gif", help="Output GIF or PNG path")
+    p_render.add_argument("--season", "-s", type=str, default="auto", choices=["auto", "spring", "summer", "autumn", "winter"], help="Season")
+    p_render.add_argument("--theme", type=str, default="Tokoname", help="Pot theme (Tokoname, Natural, Dark, etc.)")
+    p_render.add_argument("--contrib", "-c", type=int, default=None, help="Override total contributions")
+    p_render.add_argument("--streak", type=int, default=None, help="Override commit streak")
+    p_render.add_argument("--inactive", "-i", type=int, default=None, help="Override inactive days")
+    p_render.add_argument("--festive", action="store_true", default=None, help="Enable festive fairy lights")
+    p_render.add_argument("--no-festive", dest="festive", action="store_false", help="Disable festive fairy lights")
+    p_render.add_argument("--bg", type=str, default="transparent", choices=["transparent", "dark", "light"], help="Background style")
+    p_render.add_argument("--scale", type=float, default=1.0, help="Scale factor (e.g. 0.5 for half resolution)")
+    p_render.add_argument("--frames", "-f", type=int, default=32, help="Number of animation frames in looping GIF")
+    p_render.add_argument("--fps", type=int, default=24, help="Frames per second")
+    p_render.add_argument("--still", action="store_true", help="Render a still PNG instead of GIF")
+
+    # 2. collect command
+    p_collect = subparsers.add_parser("collect", help="Fetch and inspect GitHub contribution stats")
+    p_collect.add_argument("--user", "-u", type=str, required=True, help="GitHub username")
+    p_collect.add_argument("--token", "-t", type=str, default=None, help="GitHub token")
+    p_collect.add_argument("--output", "-o", type=str, default=None, help="Output JSON path")
+
+    # 3. demo command
+    p_demo = subparsers.add_parser("demo", help="Generate sample animations for all 4 seasons")
+    p_demo.add_argument("--dir", "-d", type=str, default="examples", help="Output directory")
+
+    args = parser.parse_args()
+
+    if args.command == "collect":
+        collector = GitHubCollector(token=args.token)
+        stats = collector.collect(args.user)
+        output_json = json.dumps(stats, indent=2)
+        if args.output:
+            with open(args.output, "w", encoding="utf-8") as f:
+                f.write(output_json)
+            logger.info(f"Saved stats to {args.output}")
+        else:
+            print(output_json)
+
+    elif args.command == "render":
+        # Collect stats if username provided and no explicit overrides
+        contrib = args.contrib
+        streak = args.streak
+        inactive = args.inactive
+        langs = {}
+
+        if contrib is None or streak is None:
+            collector = GitHubCollector(token=args.token)
+            logger.info(f"Fetching GitHub stats for @{args.user}...")
+            stats = collector.collect(args.user)
+            if contrib is None:
+                contrib = stats.get("contrib", 450)
+            if streak is None:
+                streak = stats.get("streak", 25)
+            if inactive is None:
+                inactive = stats.get("inactive", 0)
+            langs = stats.get("languages", {})
+
+        state = BonsaiState(
+            username=args.user,
+            contrib=contrib,
+            streak=streak,
+            inactive=inactive or 0,
+            season=args.season,
+            theme=args.theme,
+            festive=args.festive,
+            background=args.bg,
+            scale=args.scale,
+            frames=args.frames,
+            fps=args.fps,
+            languages=langs
+        )
+
+        logger.info(f"🌸 Bonsai: @{state.username} | {state.stage_name} | Contrib: {state.contrib} | Streak: {state.streak}d | Inactive: {state.inactive}d | Season: {state.season.title()}")
+
+        if args.still or args.output.lower().endswith(".png"):
+            out = render_bonsai_png(state, args.output)
+            logger.info(f"✅ Rendered still PNG: {out}")
+        else:
+            out = render_bonsai_gif(state, args.output)
+            logger.info(f"✅ Rendered looping GIF: {out}")
+
+    elif args.command == "demo":
+        out_dir = args.dir
+        os.makedirs(out_dir, exist_ok=True)
+        seasons = ["spring", "summer", "autumn", "winter"]
+        for s in seasons:
+            festive = True if s == "winter" else False
+            st = BonsaiState(
+                username="demo-user",
+                contrib=950,
+                streak=60,
+                inactive=0,
+                season=s,
+                festive=festive,
+                frames=28,
+                fps=20,
+                scale=0.65,
+                background="transparent"
+            )
+            out_file = os.path.join(out_dir, f"sample_{s}.gif")
+            logger.info(f"Generating {s} demo -> {out_file}...")
+            render_bonsai_gif(st, out_file)
+        logger.info(f"🎉 Demo complete! All seasons generated in {out_dir}")
+
+if __name__ == "__main__":
+    main()

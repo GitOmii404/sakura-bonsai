@@ -1,0 +1,100 @@
+name: "Sakura Bonsai"
+description: "A living, breathing GitHub activity bonsai tree for your profile README."
+author: "GitOmii404"
+
+branding:
+  icon: "feather"
+  color: "pink"
+
+inputs:
+  user:
+    description: "GitHub username to render the bonsai for"
+    required: false
+    default: "${{ github.repository_owner }}"
+  github_token:
+    description: "GitHub Personal Access Token or workflow GITHUB_TOKEN"
+    required: false
+    default: "${{ github.token }}"
+  output_dir:
+    description: "Directory where the bonsai GIF/PNG will be saved"
+    required: false
+    default: "bonsai"
+  season:
+    description: "Season mode: auto, spring, summer, autumn, or winter"
+    required: false
+    default: "auto"
+  theme:
+    description: "Pot theme (Tokoname, Natural, Dark, etc.)"
+    required: false
+    default: "Tokoname"
+  bg:
+    description: "Background: transparent, dark, or light"
+    required: false
+    default: "transparent"
+  scale:
+    description: "Resolution scale factor (e.g. 0.75 or 1.0)"
+    required: false
+    default: "0.75"
+  frames:
+    description: "Number of animation frames in the looping GIF"
+    required: false
+    default: "32"
+  fps:
+    description: "Animation framerate (frames per second)"
+    required: false
+    default: "20"
+  festive:
+    description: "Enable festive fairy lights (true, false, or leave empty for auto in Dec/Jan)"
+    required: false
+    default: ""
+
+outputs:
+  gif_path:
+    description: "Relative path to the generated animated bonsai GIF"
+    value: "${{ steps.render.outputs.gif_path }}"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+
+    - name: Install dependencies
+      shell: bash
+      run: |
+        python -m pip install --upgrade pip
+        pip install Pillow numpy
+
+    - name: Render Sakura Bonsai
+      id: render
+      shell: bash
+      run: |
+        OUTPUT_DIR="${{ inputs.output_dir }}"
+        mkdir -p "$OUTPUT_DIR"
+        GIF_FILE="$OUTPUT_DIR/bonsai.gif"
+        
+        EXTRA_FLAGS=""
+        if [ "${{ inputs.season }}" != "auto" ]; then
+          EXTRA_FLAGS="$EXTRA_FLAGS --season ${{ inputs.season }}"
+        fi
+        if [ "${{ inputs.festive }}" = "true" ]; then
+          EXTRA_FLAGS="$EXTRA_FLAGS --festive"
+        elif [ "${{ inputs.festive }}" = "false" ]; then
+          EXTRA_FLAGS="$EXTRA_FLAGS --no-festive"
+        fi
+
+        PYTHONPATH="${{ github.action_path }}/src:$PYTHONPATH" python -m sakura_bonsai.cli render \
+          --user "${{ inputs.user }}" \
+          --token "${{ inputs.github_token }}" \
+          --output "$GIF_FILE" \
+          --theme "${{ inputs.theme }}" \
+          --bg "${{ inputs.bg }}" \
+          --scale "${{ inputs.scale }}" \
+          --frames "${{ inputs.frames }}" \
+          --fps "${{ inputs.fps }}" \
+          $EXTRA_FLAGS
+
+        echo "gif_path=$GIF_FILE" >> $GITHUB_OUTPUT
+        echo "Successfully generated $GIF_FILE"

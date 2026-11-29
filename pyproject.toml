@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sakura-bonsai"
+version = "1.0.0"
+authors = [
+  { name = "GitOmii404", email = "ommagar414@gmail.com" },
+]
+description = "A living, breathing GitHub activity bonsai tree for your profile README."
+readme = "README.md"
+requires-python = ">=3.8"
+license = { text = "GPL-3.0-only" }
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "Pillow>=9.0.0",
+    "numpy>=1.20.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/GitOmii404/sakura-bonsai"
+Repository = "https://github.com/GitOmii404/sakura-bonsai.git"
+
+[project.scripts]
+sakura-bonsai = "sakura_bonsai.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+sakura_bonsai = ["assets/*.png", "assets/*.json"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

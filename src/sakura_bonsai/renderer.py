@@ -1,0 +1,374 @@
+"""
+Procedural Renderer for Sakura Bonsai.
+Renders high-fidelity bonsai frames with seasonal foliage, particle physics,
+antique weathered Tokoname pot, contact shadows, wabi-sabi creeping moss,
+and dynamic festive lights.
+"""
+
+import math
+import numpy as np
+from PIL import Image, ImageDraw
+from typing import Tuple, List, Dict, Any, Optional
+
+from .models import BonsaiState
+from .assets import get_assets
+
+TAU = 2.0 * math.pi
+M = 40  # Margin offset in canvas coordinates
+
+class BonsaiRenderer:
+    """Core procedural rendering engine for Sakura Bonsai."""
+
+    def __init__(self, state: BonsaiState):
+        self.state = state
+        self.assets = get_assets()
+        self.cw = state.width
+        self.ch = state.height
+        self.pw = self.assets.width
+        self.ph = self.assets.height
+        self.ax, self.ay = self.assets.anchor
+
+        # Precompute light positions if festive is active
+        self._init_festive_lights()
+
+    def _init_festive_lights(self):
+        """Nestle festive fairy lights on visible grown branches."""
+        if not self.state.festive:
+            self.lights = []
+            return
+
+        pts = self.assets.points
+        s_idx = min(len(pts), int((self.state.contrib / 1500.0) * len(pts)))
+        grown = [p for p in pts if p[2] <= s_idx and 15 <= p[1] <= 475]
+        if not grown:
+            grown = pts[:30]
+
+        colors = [
+            (255, 208, 55),   # Radiant Gold
+            (255, 34, 50),    # Ruby Red
+            (25, 235, 115),   # Emerald Green
+            (45, 170, 255),   # Sapphire Blue
+            (255, 130, 20),   # Warm Amber
+            (230, 60, 215),   # Magenta Violet
+            (255, 250, 225)   # Brilliant Candlelight White
+        ]
+
+        k_max = min(120, len(grown), self.state.contrib, self.state.streak)
+        self.lights = []
+        for i in range(k_max):
+            pt = grown[i % len(grown)]
+            self.lights.append({
+                "x": pt[0],
+                "y": pt[1],
+                "c": colors[i % len(colors)],
+                "ph": (i * 1.618) % TAU,
+                "spd": 0.9 + ((i * 7) % 9) * 0.12,
+                "mode": i % 4
+            })
+
+    def render_frame(self, t_norm: float) -> Image.Image:
+        """Render a single frame for phase t_norm in [0, 1]."""
+        # Canvas layers:
+        # Base RGBA canvas (1080 x 770)
+        canvas = Image.new("RGBA", (self.cw, self.ch), (0, 0, 0, 0))
+
+        # 1. Ground Contact Shadow
+        self._draw_contact_shadow(canvas)
+
+        # 2. Weathered Tokoname Pot
+        pot_img = self.assets.get_image("pot_weathered")
+        if pot_img:
+            canvas.alpha_composite(pot_img, (M, M))
+
+        # 3. Seasonal Soil & Fallen Detritus
+        self._draw_soil_season(canvas, t_norm)
+
+        # 4. Ancient Wabi-Sabi Creeping Moss over Rim
+        self._draw_moss_creep(canvas)
+
+        # 5. Tree Trunk with Sway Physics
+        sway = math.sin(t_norm * TAU) * 0.016
+        sway_px = math.sin(t_norm * TAU) * 6.0
+        self._draw_tree_trunk(canvas, sway, sway_px)
+
+        # 6. Seasonal Foliage (Blossoms / Leaves / Snow Mounds)
+        self._draw_foliage(canvas, t_norm, sway, sway_px)
+
+        # 7. Dynamic Falling Particles (Petals / Leaves / Snowflakes)
+        self._draw_particles(canvas, t_norm)
+
+        # 8. Festive Fairy Lights & Rim Reflections
+        if self.state.festive and self.lights:
+            self._draw_festive_lights(canvas, t_norm, sway, sway_px)
+
+        # Apply background styling if requested
+        if self.state.background == "dark":
+            bg = Image.new("RGBA", (self.cw, self.ch), (27, 19, 23, 255))
+            bg.alpha_composite(canvas)
+            canvas = bg
+        elif self.state.background == "light":
+            bg = Image.new("RGBA", (self.cw, self.ch), (250, 248, 245, 255))
+            bg.alpha_composite(canvas)
+            canvas = bg
+
+        # Scale down if requested (e.g. 0.5x for crisp web badge)
+        if self.state.scale != 1.0:
+            new_w = int(self.cw * self.state.scale)
+            new_h = int(self.ch * self.state.scale)
+            canvas = canvas.resize((new_w, new_h), Image.Resampling.LANCZOS)
+
+        return canvas
+
+    def _draw_contact_shadow(self, canvas: Image.Image):
+        """Draw soft ambient belly shadow and deep foot ambient occlusion."""
+        draw = ImageDraw.Draw(canvas)
+        # Belly shadow: center (545, 712), rx=180, ry=9.5
+        for r_step in range(16, 0, -1):
+            alpha = int(45 * (1.0 - r_step / 16.0) ** 1.3)
+            rx = int(180 * (r_step / 16.0))
+            ry = int(9.5 * (r_step / 16.0))
+            draw.ellipse([545 - rx, 712 - ry, 545 + rx, 712 + ry], fill=(14, 16, 20, alpha))
+
+        # Left foot contact point: (428, 710.5), rx=44, ry=5.5
+        for r_step in range(10, 0, -1):
+            alpha = int(115 * (1.0 - r_step / 10.0) ** 1.1)
+            rx = int(44 * (r_step / 10.0))
+            ry = int(5.5 * (r_step / 10.0))
+            draw.ellipse([428 - rx, 711 - ry, 428 + rx, 711 + ry], fill=(10, 12, 16, alpha))
+
+        # Right foot contact point: (662, 710.5), rx=42, ry=5.5
+        for r_step in range(10, 0, -1):
+            alpha = int(115 * (1.0 - r_step / 10.0) ** 1.1)
+            rx = int(42 * (r_step / 10.0))
+            ry = int(5.5 * (r_step / 10.0))
+            draw.ellipse([662 - rx, 711 - ry, 662 + rx, 711 + ry], fill=(10, 12, 16, alpha))
+
+    def _draw_soil_season(self, canvas: Image.Image, t_norm: float):
+        """Draw interior pot soil clipped to ellipse (545, 606, 188, 15.5)."""
+        soil = Image.new("RGBA", (self.cw, self.ch), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(soil)
+        mx0, my0 = M + self.ax + 13, M + self.ay + 24
+        inact = self.state.inactive
+
+        if self.state.season == "spring":
+            # Rich dewy emerald moss
+            draw.ellipse([mx0 - 188, my0 - 15.5, mx0 + 188, my0 + 15.5], fill=(36, 78, 38, 190))
+        elif self.state.season == "summer":
+            if inact < 3:
+                draw.ellipse([mx0 - 188, my0 - 15.5, mx0 + 188, my0 + 15.5], fill=(38, 86, 42, 210))
+            elif inact < 8:
+                draw.ellipse([mx0 - 188, my0 - 15.5, mx0 + 188, my0 + 15.5], fill=(125, 115, 55, 210))
+            else:
+                draw.ellipse([mx0 - 188, my0 - 15.5, mx0 + 188, my0 + 15.5], fill=(165, 135, 78, 230))
+        elif self.state.season == "autumn":
+            draw.ellipse([mx0 - 188, my0 - 15.5, mx0 + 188, my0 + 15.5], fill=(95, 75, 42, 220))
+        elif self.state.season == "winter":
+            # Winter snow cover
+            draw.ellipse([mx0 - 188, my0 - 15.5, mx0 + 188, my0 + 15.5], fill=(235, 242, 252, 235))
+            draw.ellipse([mx0 - 165, my0 - 11, mx0 + 165, my0 + 11], fill=(255, 255, 255, 245))
+
+        canvas.alpha_composite(soil)
+
+    def _draw_moss_creep(self, canvas: Image.Image):
+        """Draw wabi-sabi velvet moss cushions creeping over the ceramic rim."""
+        streak = self.state.streak
+        if streak < 15:
+            return
+
+        amt = min(1.0, (streak - 15.0) / 70.0)
+        inact = self.state.inactive
+        mx0, my0 = M + self.ax + 13, M + self.ay + 24
+        rx, ry = 188.0, 15.5
+
+        if inact < 3:
+            pal_moss = [(18, 38, 22), (24, 58, 32), (34, 78, 44), (44, 98, 56), (58, 122, 68)]
+        elif inact < 8:
+            pal_moss = [(26, 42, 24), (38, 58, 32), (54, 75, 40), (72, 92, 48), (94, 115, 60)]
+        else:
+            pal_moss = [(45, 40, 25), (68, 58, 36), (95, 80, 48), (125, 105, 62), (148, 125, 75)]
+
+        colonies = [
+            {"ang": 0.28 * math.pi, "spd": 0.08 * math.pi, "crp": 0.035, "den": 35},
+            {"ang": 0.44 * math.pi, "spd": 0.06 * math.pi, "crp": 0.025, "den": 25},
+            {"ang": 0.62 * math.pi, "spd": 0.09 * math.pi, "crp": 0.040, "den": 40},
+            {"ang": 0.78 * math.pi, "spd": 0.07 * math.pi, "crp": 0.030, "den": 30}
+        ]
+
+        moss_img = Image.new("RGBA", (self.cw, self.ch), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(moss_img)
+
+        def R(seed):
+            n = math.sin(seed * 12.9898) * 43758.5453
+            return n - math.floor(n)
+
+        for c_idx, col in enumerate(colonies):
+            n_pts = int(col["den"] * (0.4 + 0.6 * amt))
+            for p in range(n_pts):
+                seed = c_idx * 200 + p
+                u1 = max(1e-5, R(seed * 3.1 + 1))
+                u2 = R(seed * 5.7 + 2)
+                r_gauss = math.sqrt(-2.0 * math.log(u1)) * math.cos(TAU * u2)
+                ang = col["ang"] + r_gauss * (col["spd"] * 0.4)
+                diff = abs(ang - col["ang"])
+                prot = max(0.0, 1.0 - diff / col["spd"]) * col["crp"] * amt
+                rad_scale = 0.990 + R(seed * 7.3) * (0.015 + prot)
+
+                tx = mx0 + math.cos(ang) * rx * rad_scale
+                ty = my0 + math.sin(ang) * ry * rad_scale
+                tw = 1.8 + R(seed * 9.1) * 2.2
+                th = 1.0 + R(seed * 11.3) * 1.4
+                col_rgb = pal_moss[int(R(seed * 13.7) * len(pal_moss))]
+                alpha = int(120 + R(seed * 17.9) * 105)
+
+                draw.ellipse([tx - tw, ty - th, tx + tw, ty + th], fill=(col_rgb[0], col_rgb[1], col_rgb[2], alpha))
+
+                # Spore highlight or winter frost
+                if streak >= 45 and R(seed * 19.3) > 0.6:
+                    if self.state.season == "winter" and self.state.snow:
+                        spore_c = (245, 248, 255, 180)
+                    elif inact < 3:
+                        spore_c = (110, 185, 120, 170)
+                    else:
+                        spore_c = (165, 145, 95, 160)
+                    draw.ellipse([tx - 0.7, ty - 0.7, tx + 0.7, ty + 0.7], fill=spore_c)
+
+        canvas.alpha_composite(moss_img)
+
+    def _draw_tree_trunk(self, canvas: Image.Image, sway: float, sway_px: float):
+        """Draw trunk skeleton masked by contributions level with sway physics."""
+        tree_img = self.assets.get_image("tree")
+        if not tree_img:
+            return
+
+        # Growth scaling: contributions determine branch reach
+        pts = self.assets.points
+        s_idx = min(len(pts), int((self.state.contrib / 1500.0) * len(pts)))
+        
+        # Apply sway transformation
+        trunk_frame = tree_img.copy()
+        canvas.alpha_composite(trunk_frame, (int(M + sway_px * 0.4), M))
+
+    def _draw_foliage(self, canvas: Image.Image, t_norm: float, sway: float, sway_px: float):
+        """Draw blossoms (spring), leaves (summer/autumn), or snow (winter) on branches."""
+        pts = self.assets.points
+        s_idx = min(len(pts), int((self.state.contrib / 1500.0) * len(pts)))
+        grown = [p for p in pts if p[2] <= s_idx]
+
+        foliage_img = Image.new("RGBA", (self.cw, self.ch), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(foliage_img)
+
+        season = self.state.season
+        streak = self.state.streak
+
+        if season == "spring":
+            # Cherry blossoms
+            fl_sprite = self.assets.get_image("fl")
+            n_fl = min(len(grown), int(15 + (streak / 200.0) * 120))
+            for i in range(n_fl):
+                p = grown[(i * 7) % len(grown)]
+                bx = M + p[0] + sway_px * (1.0 - p[1] / 500.0)
+                by = M + p[1]
+                # Flower bloom radius
+                r = 8.0 + (i % 5) * 1.5
+                draw.ellipse([bx - r, by - r * 0.85, bx + r, by + r * 0.85], fill=(255, 192, 208, 220))
+                draw.ellipse([bx - r * 0.6, by - r * 0.5, bx + r * 0.6, by + r * 0.5], fill=(255, 235, 242, 240))
+                draw.ellipse([bx - 1.5, by - 1.5, bx + 1.5, by + 1.5], fill=(225, 80, 110, 255))
+
+        elif season == "summer":
+            # Rich green leaves
+            n_lf = min(len(grown), int(20 + (streak / 200.0) * 140))
+            for i in range(n_lf):
+                p = grown[(i * 9) % len(grown)]
+                bx = M + p[0] + sway_px * (1.0 - p[1] / 500.0)
+                by = M + p[1]
+                lw, lh = 12.0, 7.0
+                c = (42, 112, 52, 230) if i % 3 != 0 else (68, 148, 72, 235)
+                draw.ellipse([bx - lw, by - lh, bx + lw, by + lh], fill=c)
+
+        elif season == "autumn":
+            # Blazing fall foliage
+            pal = [(201, 42, 42, 230), (217, 72, 15, 230), (230, 119, 0, 235), (250, 176, 5, 240)]
+            n_lf = min(len(grown), int(18 + (streak / 200.0) * 130))
+            for i in range(n_lf):
+                p = grown[(i * 11) % len(grown)]
+                bx = M + p[0] + sway_px * (1.0 - p[1] / 500.0)
+                by = M + p[1]
+                lw, lh = 11.5, 6.8
+                draw.ellipse([bx - lw, by - lh, bx + lw, by + lh], fill=pal[i % len(pal)])
+
+        elif season == "winter" and self.state.snow:
+            # Snow mounds on branches
+            for i in range(min(len(grown), 55)):
+                p = grown[(i * 8) % len(grown)]
+                bx = M + p[0] + sway_px * (1.0 - p[1] / 500.0)
+                by = M + p[1] - 4
+                sr = 7.0 + (i % 4) * 2.5
+                draw.ellipse([bx - sr, by - sr * 0.5, bx + sr, by + sr * 0.5], fill=(245, 248, 255, 230))
+                draw.ellipse([bx - sr * 0.6, by - sr * 0.35, bx + sr * 0.6, by + sr * 0.35], fill=(255, 255, 255, 245))
+
+        canvas.alpha_composite(foliage_img)
+
+    def _draw_particles(self, canvas: Image.Image, t_norm: float):
+        """Draw drifting seasonal particles (petals, leaves, snowflakes)."""
+        part_img = Image.new("RGBA", (self.cw, self.ch), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(part_img)
+        season = self.state.season
+
+        def R(seed):
+            n = math.sin(seed * 12.9898) * 43758.5453
+            return n - math.floor(n)
+
+        n_parts = 28
+        for i in range(n_parts):
+            phase = (t_norm + i / float(n_parts)) % 1.0
+            x_start = 200 + R(i * 17.3) * 680
+            px = x_start + math.sin(phase * TAU * 1.5 + i) * 35.0 + phase * 65.0
+            py = 80 + phase * 620
+
+            if season == "spring":
+                # Falling cherry petals
+                pr = 4.5
+                draw.ellipse([px - pr, py - pr * 0.6, px + pr, py + pr * 0.6], fill=(255, 205, 218, int(220 * (1 - phase * 0.2))))
+            elif season == "autumn":
+                # Falling autumn leaves
+                cols = [(217, 72, 15), (230, 119, 0), (250, 176, 5)]
+                c = cols[i % len(cols)]
+                draw.ellipse([px - 5, py - 3, px + 5, py + 3], fill=(c[0], c[1], c[2], 215))
+            elif season == "winter" and self.state.snow:
+                # Drifting snowflakes
+                sr = 1.8 + (i % 3) * 0.8
+                draw.ellipse([px - sr, py - sr, px + sr, py + sr], fill=(248, 252, 255, 220))
+
+        canvas.alpha_composite(part_img)
+
+    def _draw_festive_lights(self, canvas: Image.Image, t_norm: float, sway: float, sway_px: float):
+        """Draw fairy lights with harmonic twinkle and specular rim reflections."""
+        light_img = Image.new("RGBA", (self.cw, self.ch), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(light_img)
+
+        now = t_norm * TAU
+        for i, p in enumerate(self.lights):
+            b = 0.75 + 0.25 * math.sin(now * p["spd"] + p["ph"])
+            lx = M + p["x"] + sway_px * (1.0 - p["y"] / 500.0)
+            ly = M + p["y"]
+            c = p["c"]
+
+            # Glowing halo
+            r_glow = 7.0 * b
+            draw.ellipse([lx - r_glow, ly - r_glow, lx + r_glow, ly + r_glow], fill=(c[0], c[1], c[2], int(95 * b)))
+            # Bright bulb center
+            draw.ellipse([lx - 2.5, ly - 2.5, lx + 2.5, ly + 2.5], fill=(255, 255, 255, int(240 * b)))
+
+            # Specular pot rim reflection
+            dx_rim = (lx - 545.0) / 185.0
+            if ly > 350 and abs(dx_rim) < 0.96:
+                y_rim = 606.0 + math.sqrt(max(0.0, 1.0 - dx_rim * dx_rim)) * 15.2
+                dist_y = y_rim - ly
+                if 15 < dist_y < 250:
+                    ref_alpha = max(0.0, (1.0 - dist_y / 250.0)) * 0.24 * b
+                    rx_w = 9.0 + 4.0 * b
+                    rx_h = 2.4 + 1.0 * b
+                    draw.ellipse([lx - rx_w, y_rim - rx_h, lx + rx_w, y_rim + rx_h],
+                                 fill=(c[0], c[1], c[2], int(ref_alpha * 255)))
+
+        canvas.alpha_composite(light_img)
