@@ -7,9 +7,9 @@
 </p>
 
 <p align="center">
-  <a href="#github-action-quickstart"><img src="https://img.shields.io/badge/GitHub%20Action-v1-ff69b4?style=flat-square&logo=githubactions" alt="GitHub Action" /></a>
-  <a href="#python-cli"><img src="https://img.shields.io/badge/Python-3.8%2B-blue?style=flat-square&logo=python" alt="Python 3.8+" /></a>
-  <a href="#c-engine"><img src="https://img.shields.io/badge/C%2B%2B-17-00599C?style=flat-square&logo=c%2B%2B" alt="C++17" /></a>
+  <img src="https://img.shields.io/badge/GitHub%20Action-v1-ff69b4?style=flat-square&logo=githubactions" alt="GitHub Action" />
+  <img src="https://img.shields.io/badge/Python-3.8%2B-blue?style=flat-square&logo=python" alt="Python 3.8+" />
+  <img src="https://img.shields.io/badge/C%2B%2B-17-00599C?style=flat-square&logo=c%2B%2B" alt="C++17" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-green?style=flat-square" alt="GPL-3.0 License" /></a>
 </p>
 
@@ -39,140 +39,62 @@
 
 ---
 
-## 🚀 GitHub Action Quickstart
+## 🍂 Seasonal Simulation & Gallery
 
-Display your live bonsai in your GitHub Profile README (the repository named `username/username`).
+Sakura Bonsai **automatically simulates real-world seasons** in sync with the calendar year (`season: auto`). Every day your profile workflow runs, the tree transitions naturally through all four seasons:
 
-### 1. Create the Workflow File
-In your profile repository, add `.github/workflows/bonsai.yml`:
+<table>
+  <tr>
+    <th align="center">🌸 Spring (Mar – May)</th>
+    <th align="center">🍒 Summer (Jun – Aug)</th>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="examples/sample_spring.gif" width="420" alt="Sakura Bonsai Spring Simulation" /><br />
+      <em>Cherry blossoms in full bloom &amp; drifting pink petals</em>
+    </td>
+    <td align="center">
+      <img src="examples/sample_summer.gif" width="420" alt="Sakura Bonsai Summer Simulation" /><br />
+      <em>Lush emerald leaf canopy &amp; ripe hanging cherries</em>
+    </td>
+  </tr>
+  <tr>
+    <th align="center">🍁 Autumn (Sep – Nov)</th>
+    <th align="center">❄️ Winter (Dec – Feb)</th>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="examples/sample_autumn.gif" width="420" alt="Sakura Bonsai Autumn Simulation" /><br />
+      <em>Fiery crimson, amber &amp; golden foliage gusts</em>
+    </td>
+    <td align="center">
+      <img src="examples/sample_winter.gif" width="420" alt="Sakura Bonsai Winter Simulation" /><br />
+      <em>Pillowy snow mantle, snowfall &amp; twinkling festive lights</em>
+    </td>
+  </tr>
+</table>
 
-```yaml
-name: Sakura Bonsai
+### 📅 12-Month Calendar Cycle
 
-on:
-  schedule:
-    # Runs daily just after midnight UTC
-    - cron: "30 0 * * *"
-  workflow_dispatch:
-  push:
-    paths:
-      - .github/workflows/bonsai.yml
-
-permissions:
-  contents: write
-
-concurrency: bonsai
-
-jobs:
-  bonsai:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - uses: GitOmii404/sakura-bonsai@v1
-        with:
-          user: ${{ github.repository_owner }}
-          output_dir: bonsai
-          theme: Tokoname   # Handcrafted antique terracotta pot
-          bg: transparent   # Blends with GitHub dark & light themes
-          scale: 0.75
-
-      - name: Commit and push if updated
-        shell: bash
-        run: |
-          git add bonsai/bonsai.gif
-          if git diff --cached --quiet; then
-            echo "Bonsai is thriving; nothing to commit."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit --message "bonsai: nurture the daily bonsai"
-          git push
-```
-
-### 2. Embed in your `README.md`
-Add this markdown snippet to your profile `README.md`:
-
-```markdown
-<p align="center">
-  <img src="bonsai/bonsai.gif" alt="My Living GitHub Sakura Bonsai" />
-</p>
-```
-
----
-
-## 💻 Local CLI Usage
-
-### Python CLI
-
-```bash
-# Clone the repository
-git clone https://github.com/GitOmii404/sakura-bonsai.git
-cd sakura-bonsai
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Render your profile's live bonsai
-python -m sakura_bonsai.cli render --user GitOmii404 --output bonsai.gif
-
-# Run in 100% procedural code mode (zero external image assets)
-python -m sakura_bonsai.cli render --user GitOmii404 --pack code --output bonsai.gif
-
-# Custom overrides
-python -m sakura_bonsai.cli render --user GitOmii404 --contrib 1200 --streak 65 --output sakura.gif
-
-# Export a single still high-resolution PNG
-python -m sakura_bonsai.cli render --user GitOmii404 --still --output bonsai.png
-```
-
-### C++ Engine
-
-```bash
-cd cpp
-
-# Compile with CMake
-cmake -B build
-cmake --build build --config Release
-
-# Or compile directly with Makefile
-make
-
-# Run the C++ engine
-./build/sakura-bonsai --user GitOmii404 --contrib 900 --streak 45 --output bonsai.gif
-```
-
----
-
-## 🎨 Action Inputs
-
-| Input | Description | Default |
+| Months | Active Season | Simulated Atmosphere |
 | :--- | :--- | :--- |
-| `user` | GitHub username to track | `${{ github.repository_owner }}` |
-| `github_token` | GitHub token for GraphQL API | `${{ github.token }}` |
-| `output_dir` | Directory where `bonsai.gif` is saved | `bonsai` |
-| `pack` | Art pack: `default`, `code`, `minimal`, or custom folder path | `default` |
-| `theme` | `Tokoname`, `Natural`, `Dark` | `Tokoname` |
-| `bg` | `transparent`, `dark`, or `light` | `transparent` |
-| `scale` | Resolution scale factor (e.g. `0.75` for web) | `0.75` |
-| `frames` | Number of frames in the looping GIF | `32` |
-| `fps` | Animation framerate | `20` |
-| `festive` | Enable holiday fairy lights (`true`, `false`, or empty for auto) | `""` |
+| **March – May** | 🌸 **Spring** | Soft pink sakura blossoms cover the boughs while petals drift across the pot. |
+| **June – August** | 🍒 **Summer** | Dense emerald foliage flourishes with glossy twin cherries hanging from branches. |
+| **September – November** | 🍁 **Autumn** | Canopy shifts to crimson, burnt orange, and gold with falling leaves carpeting the soil. |
+| **December – February** | ❄️ **Winter** | Snow settles over the branches and pot soil as crystalline snowflakes drift downward. |
+| **Dec 1 – Jan 6** | 🕯️ **Holiday Window** | Twinkling multi-colored fairy lights automatically illuminate the branches with rim reflections. |
 
-> **Note:** Seasons are **100% automated** (`season: auto`). The tree dynamically transitions with real-world calendar months and cannot be manually overridden—giving you an authentic living bonsai that matures in real time.
+### 🎮 Run the Simulation Locally
 
----
+```bash
+# 1. Generate all 4 seasonal animated GIFs in examples/
+python -m sakura_bonsai.cli demo --dir examples
 
-## 🍂 Seasonal Gallery
+# 2. Launch the interactive browser simulator (contributions, streak, inactivity & seasons)
+python -m http.server 3000 --directory demo
+```
 
-| Spring | Summer |
-| :---: | :---: |
-| ![Spring](examples/sample_spring.gif) | ![Summer](examples/sample_summer.gif) |
-| *Cherry blossoms & drifting petals* | *Lush canopy & cherries* |
-| **Autumn** | **Winter** |
-| ![Autumn](examples/sample_autumn.gif) | ![Winter](examples/sample_winter.gif) |
-| *Crimson/golden leaf drifts* | *Snow drifts & festive lights* |
+Open **`http://localhost:3000/`** in your browser to scrub through months, contributions, commit streaks, and inactivity in real time.
 
 ---
 

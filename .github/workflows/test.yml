@@ -36,7 +36,7 @@ jobs:
 
       - name: Test CLI rendering
         run: |
-          python -m sakura_bonsai.cli render --user test-user --contrib 600 --streak 45 --season spring --frames 12 --output test_spring.gif
+          python -m sakura_bonsai.cli render --user test-user --contrib 600 --streak 45 --frames 12 --output test_spring.gif
           test -f test_spring.gif || exit 1
 
   cpp-build:
@@ -57,4 +57,4 @@ jobs:
 
       - name: Test C++ Executable
         run: |
-          ./build/sakura-bonsai --season winter --frames 12 --output cpp_winter.gif || ./build/Release/sakura-bonsai.exe --season winter --frames 12 --output cpp_winter.gif
+          ./build/sakura-bonsai --frames 12 --output cpp_winter.gif || ./build/Release/sakura-bonsai.exe --frames 12 --output cpp_winter.gif

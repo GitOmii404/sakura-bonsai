@@ -27,7 +27,6 @@ jobs:
           user: ${{ github.repository_owner }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
           output_dir: bonsai
-          season: auto        # Automatically switches with real-world seasons
           theme: Tokoname     # Antique weathered Tokoname ceramic pot
           bg: transparent     # Clean transparent background for GitHub light/dark mode
           scale: 0.75         # Crisp optimized resolution

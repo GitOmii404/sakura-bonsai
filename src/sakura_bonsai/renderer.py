@@ -28,8 +28,67 @@ class BonsaiRenderer:
         self.ph = self.assets.height
         self.ax, self.ay = self.assets.anchor
 
+        self._fl_sprites: List[Image.Image] = []
+        self._lf_summer: List[Image.Image] = []
+        self._lf_autumn: List[Image.Image] = []
+        self._init_sprite_caches()
+
         # Precompute light positions if festive is active
         self._init_festive_lights()
+
+    def _get_grown_points(self) -> List[List[int]]:
+        """Return branch skeleton points unlocked by current contributions."""
+        pts = self.assets.points
+        if not pts:
+            mx0 = self.ax + 13
+            my0 = self.ay + 24
+            # Synthetic canopy anchor clusters for zero-asset procedural mode
+            clusters = [
+                (mx0 - 160, my0 - 170, 50), (mx0 + 170, my0 - 230, 80),
+                (mx0 - 120, my0 - 290, 120), (mx0 + 110, my0 - 340, 160),
+                (mx0 - 40, my0 - 410, 200), (mx0 + 50, my0 - 420, 220),
+                (mx0, my0 - 350, 180), (mx0 - 210, my0 - 220, 140),
+                (mx0 + 210, my0 - 280, 170),
+            ]
+            pts = []
+            for cx, cy, order in clusters:
+                for k in range(36):
+                    ang = (k * 2.39996)
+                    rad = 8.0 + (k % 9) * 8.5
+                    pts.append([int(cx + math.cos(ang) * rad * 1.4), int(cy + math.sin(ang) * rad * 0.75), order])
+        s_frac = 0.36 + 0.64 * (min(1.0, self.state.contrib / 1500.0) ** 0.7)
+        s_idx = int(s_frac * 255)
+        grown = [p for p in pts if p[2] <= s_idx and 15 <= p[1] <= 475]
+        return grown or pts[:40]
+
+    def _init_sprite_caches(self):
+        """Pre-slice and cache scaled/rotated blossom and leaf sprites once."""
+        fl_sheet = self.assets.get_image("fl")
+        if fl_sheet:
+            fw = fl_sheet.width // 5
+            fh = fl_sheet.height
+            for tile_idx in (0, 1, 2, 3):
+                tile = fl_sheet.crop((tile_idx * fw, 0, (tile_idx + 1) * fw, fh))
+                for sz, ang in ((28, -18), (34, 12), (24, 34)):
+                    sp = tile.resize((sz, sz), Image.Resampling.BILINEAR).rotate(ang, expand=True)
+                    self._fl_sprites.append(sp)
+
+        lf_sheet = self.assets.get_image("lf")
+        if lf_sheet:
+            lw = lf_sheet.width // 9
+            lh = lf_sheet.height
+            for tile_idx in (1, 2, 3, 8):
+                tile = lf_sheet.crop((tile_idx * lw, 0, (tile_idx + 1) * lw, lh))
+                for h_sz, ang in ((28, -22), (34, 18), (24, 42)):
+                    w_sz = max(8, int(h_sz * (lw / float(lh))))
+                    sp = tile.resize((w_sz, h_sz), Image.Resampling.BILINEAR).rotate(ang, expand=True)
+                    self._lf_summer.append(sp)
+            for tile_idx in (5, 4, 6, 0):
+                tile = lf_sheet.crop((tile_idx * lw, 0, (tile_idx + 1) * lw, lh))
+                for h_sz, ang in ((28, -25), (34, 15), (24, 40)):
+                    w_sz = max(8, int(h_sz * (lw / float(lh))))
+                    sp = tile.resize((w_sz, h_sz), Image.Resampling.BILINEAR).rotate(ang, expand=True)
+                    self._lf_autumn.append(sp)
 
     def _init_festive_lights(self):
         """Nestle festive fairy lights on visible grown branches."""
@@ -37,11 +96,7 @@ class BonsaiRenderer:
             self.lights = []
             return
 
-        pts = self.assets.points
-        s_idx = min(len(pts), int((self.state.contrib / 1500.0) * len(pts)))
-        grown = [p for p in pts if p[2] <= s_idx and 15 <= p[1] <= 475]
-        if not grown:
-            grown = pts[:30]
+        grown = self._get_grown_points()
 
         colors = [
             (255, 208, 55),   # Radiant Gold
@@ -153,8 +208,14 @@ class BonsaiRenderer:
         inact = self.state.inactive
 
         if self.state.season == "spring":
-            # Rich dewy emerald moss
+            # Rich dewy emerald moss dappled with fallen cherry petals
             draw.ellipse([mx0 - 188, my0 - 15.5, mx0 + 188, my0 + 15.5], fill=(36, 78, 38, 190))
+            for i in range(28):
+                ang = (i * 2.39996)
+                rad = math.sqrt((i + 1) / 29.0)
+                px = mx0 + math.cos(ang) * rad * 165
+                py = my0 + math.sin(ang) * rad * 11.5
+                draw.ellipse([px - 4, py - 2.5, px + 4, py + 2.5], fill=(255, 206, 220, 215))
         elif self.state.season == "summer":
             if inact < 3:
                 draw.ellipse([mx0 - 188, my0 - 15.5, mx0 + 188, my0 + 15.5], fill=(38, 86, 42, 210))
@@ -164,6 +225,13 @@ class BonsaiRenderer:
                 draw.ellipse([mx0 - 188, my0 - 15.5, mx0 + 188, my0 + 15.5], fill=(165, 135, 78, 230))
         elif self.state.season == "autumn":
             draw.ellipse([mx0 - 188, my0 - 15.5, mx0 + 188, my0 + 15.5], fill=(95, 75, 42, 220))
+            fall_cols = [(201, 42, 42, 230), (217, 72, 15, 230), (230, 119, 0, 235), (250, 176, 5, 235)]
+            for i in range(34):
+                ang = (i * 2.39996)
+                rad = math.sqrt((i + 1) / 35.0)
+                px = mx0 + math.cos(ang) * rad * 165
+                py = my0 + math.sin(ang) * rad * 11.5
+                draw.ellipse([px - 5, py - 2.8, px + 5, py + 2.8], fill=fall_cols[i % len(fall_cols)])
         elif self.state.season == "winter":
             # Winter snow cover
             draw.ellipse([mx0 - 188, my0 - 15.5, mx0 + 188, my0 + 15.5], fill=(235, 242, 252, 235))
@@ -385,62 +453,99 @@ class BonsaiRenderer:
         canvas.alpha_composite(trunk_frame, (int(M + sway_px * 0.4), M))
 
     def _draw_foliage(self, canvas: Image.Image, t_norm: float, sway: float, sway_px: float):
-        """Draw blossoms (spring), leaves (summer/autumn), or snow (winter) on branches."""
-        pts = self.assets.points
-        s_idx = min(len(pts), int((self.state.contrib / 1500.0) * len(pts)))
-        grown = [p for p in pts if p[2] <= s_idx]
+        """Draw blossoms (spring), leaves & cherries (summer), fall foliage (autumn), or snow (winter)."""
+        grown = self._get_grown_points()
 
         foliage_img = Image.new("RGBA", (self.cw, self.ch), (0, 0, 0, 0))
         draw = ImageDraw.Draw(foliage_img)
 
         season = self.state.season
         streak = self.state.streak
+        density = min(1.0, 0.28 + (streak / 90.0) * 0.72)
+
+        def _paste_sprites(sprites: List[Image.Image], count: int, step: int, y_offset: float = 0.0):
+            n_sp = len(sprites)
+            n_pts = len(grown)
+            for i in range(count):
+                p = grown[(i * step) % n_pts]
+                sp = sprites[i % n_sp]
+                bx = int(M + p[0] + sway_px * (1.0 - p[1] / 520.0) - sp.width * 0.5)
+                by = int(M + p[1] + y_offset - sp.height * 0.5)
+                foliage_img.alpha_composite(sp, (bx, by))
 
         if season == "spring":
-            # Cherry blossoms
-            fl_sprite = self.assets.get_image("fl")
-            n_fl = min(len(grown), int(15 + (streak / 200.0) * 120))
-            for i in range(n_fl):
-                p = grown[(i * 7) % len(grown)]
-                bx = M + p[0] + sway_px * (1.0 - p[1] / 500.0)
-                by = M + p[1]
-                # Flower bloom radius
-                r = 8.0 + (i % 5) * 1.5
-                draw.ellipse([bx - r, by - r * 0.85, bx + r, by + r * 0.85], fill=(255, 192, 208, 220))
-                draw.ellipse([bx - r * 0.6, by - r * 0.5, bx + r * 0.6, by + r * 0.5], fill=(255, 235, 242, 240))
-                draw.ellipse([bx - 1.5, by - 1.5, bx + 1.5, by + 1.5], fill=(225, 80, 110, 255))
+            n_fl = max(24, int(len(grown) * 0.72 * density))
+            if self._fl_sprites:
+                _paste_sprites(self._fl_sprites, n_fl, 5)
+            else:
+                for i in range(n_fl):
+                    p = grown[(i * 5) % len(grown)]
+                    bx = M + p[0] + sway_px * (1.0 - p[1] / 520.0)
+                    by = M + p[1]
+                    r = 9.0 + (i % 5) * 1.8
+                    draw.ellipse([bx - r, by - r * 0.85, bx + r, by + r * 0.85], fill=(255, 192, 210, 225))
+                    draw.ellipse([bx - r * 0.65, by - r * 0.55, bx + r * 0.65, by + r * 0.55], fill=(255, 236, 244, 240))
+                    draw.ellipse([bx - 2.0, by - 2.0, bx + 2.0, by + 2.0], fill=(225, 80, 115, 255))
 
         elif season == "summer":
-            # Rich green leaves
-            n_lf = min(len(grown), int(20 + (streak / 200.0) * 140))
-            for i in range(n_lf):
-                p = grown[(i * 9) % len(grown)]
-                bx = M + p[0] + sway_px * (1.0 - p[1] / 500.0)
-                by = M + p[1]
-                lw, lh = 12.0, 7.0
-                c = (42, 112, 52, 230) if i % 3 != 0 else (68, 148, 72, 235)
-                draw.ellipse([bx - lw, by - lh, bx + lw, by + lh], fill=c)
+            n_lf = max(28, int(len(grown) * 0.78 * density))
+            if self._lf_summer:
+                _paste_sprites(self._lf_summer, n_lf, 7)
+            else:
+                for i in range(n_lf):
+                    p = grown[(i * 7) % len(grown)]
+                    bx = M + p[0] + sway_px * (1.0 - p[1] / 520.0)
+                    by = M + p[1]
+                    lw, lh = 13.5, 8.0
+                    c = (42, 112, 52, 230) if i % 3 != 0 else (68, 148, 72, 235)
+                    draw.ellipse([bx - lw, by - lh, bx + lw, by + lh], fill=c)
+
+            # Hanging ripe cherries nestled under summer canopy
+            n_cherries = max(6, min(36, int(12 + (streak / 100.0) * 24)))
+            for i in range(n_cherries):
+                p = grown[(i * 29 + 11) % len(grown)]
+                if p[1] > 420:
+                    continue
+                bx = M + p[0] + sway_px * (1.0 - p[1] / 520.0)
+                by = M + p[1] + 6
+                # Curved stems
+                draw.line([(bx, by - 4), (bx - 5, by + 11)], fill=(65, 110, 42, 240), width=2)
+                draw.line([(bx, by - 4), (bx + 6, by + 13)], fill=(65, 110, 42, 240), width=2)
+                # Twin glossy cherries
+                for cx, cy in ((bx - 5, by + 12), (bx + 6, by + 14)):
+                    draw.ellipse([cx - 5.5, cy - 5.5, cx + 5.5, cy + 5.5], fill=(195, 20, 42, 255))
+                    draw.ellipse([cx - 4.0, cy - 4.0, cx + 2.5, cy + 2.5], fill=(230, 42, 65, 255))
+                    draw.ellipse([cx - 2.8, cy - 3.0, cx - 0.8, cy - 1.0], fill=(255, 235, 240, 240))
 
         elif season == "autumn":
-            # Blazing fall foliage
-            pal = [(201, 42, 42, 230), (217, 72, 15, 230), (230, 119, 0, 235), (250, 176, 5, 240)]
-            n_lf = min(len(grown), int(18 + (streak / 200.0) * 130))
-            for i in range(n_lf):
-                p = grown[(i * 11) % len(grown)]
-                bx = M + p[0] + sway_px * (1.0 - p[1] / 500.0)
-                by = M + p[1]
-                lw, lh = 11.5, 6.8
-                draw.ellipse([bx - lw, by - lh, bx + lw, by + lh], fill=pal[i % len(pal)])
+            n_lf = max(24, int(len(grown) * 0.70 * density))
+            if self._lf_autumn:
+                _paste_sprites(self._lf_autumn, n_lf, 7)
+            else:
+                pal = [(201, 42, 42, 230), (217, 72, 15, 230), (230, 119, 0, 235), (250, 176, 5, 240)]
+                for i in range(n_lf):
+                    p = grown[(i * 7) % len(grown)]
+                    bx = M + p[0] + sway_px * (1.0 - p[1] / 520.0)
+                    by = M + p[1]
+                    lw, lh = 13.0, 7.5
+                    draw.ellipse([bx - lw, by - lh, bx + lw, by + lh], fill=pal[i % len(pal)])
 
         elif season == "winter" and self.state.snow:
-            # Snow mounds on branches
-            for i in range(min(len(grown), 55)):
-                p = grown[(i * 8) % len(grown)]
-                bx = M + p[0] + sway_px * (1.0 - p[1] / 500.0)
-                by = M + p[1] - 4
-                sr = 7.0 + (i % 4) * 2.5
-                draw.ellipse([bx - sr, by - sr * 0.5, bx + sr, by + sr * 0.5], fill=(245, 248, 255, 230))
-                draw.ellipse([bx - sr * 0.6, by - sr * 0.35, bx + sr * 0.6, by + sr * 0.35], fill=(255, 255, 255, 245))
+            snow_img = self.assets.get_image("snow")
+            sn2_img = self.assets.get_image("sn2")
+            sx_off = int(M + sway_px * 0.4)
+            if snow_img:
+                foliage_img.alpha_composite(snow_img, (sx_off, M))
+            if sn2_img:
+                foliage_img.alpha_composite(sn2_img, (sx_off, M))
+            if not snow_img and not sn2_img:
+                for i in range(min(len(grown), 140)):
+                    p = grown[(i * 6) % len(grown)]
+                    bx = M + p[0] + sway_px * (1.0 - p[1] / 520.0)
+                    by = M + p[1] - 4
+                    sr = 8.0 + (i % 4) * 2.5
+                    draw.ellipse([bx - sr, by - sr * 0.5, bx + sr, by + sr * 0.5], fill=(235, 244, 255, 235))
+                    draw.ellipse([bx - sr * 0.6, by - sr * 0.35, bx + sr * 0.6, by + sr * 0.35], fill=(255, 255, 255, 248))
 
         canvas.alpha_composite(foliage_img)
 
@@ -454,26 +559,23 @@ class BonsaiRenderer:
             n = math.sin(seed * 12.9898) * 43758.5453
             return n - math.floor(n)
 
-        n_parts = 28
+        n_parts = 44 if season in ("spring", "autumn", "winter") else 0
         for i in range(n_parts):
             phase = (t_norm + i / float(n_parts)) % 1.0
-            x_start = 200 + R(i * 17.3) * 680
+            x_start = 140 + R(i * 17.3) * 800
             px = x_start + math.sin(phase * TAU * 1.5 + i) * 35.0 + phase * 65.0
-            py = 80 + phase * 620
+            py = 60 + phase * 640
 
             if season == "spring":
-                # Falling cherry petals
-                pr = 4.5
-                draw.ellipse([px - pr, py - pr * 0.6, px + pr, py + pr * 0.6], fill=(255, 205, 218, int(220 * (1 - phase * 0.2))))
+                pr = 4.5 + (i % 3) * 0.8
+                draw.ellipse([px - pr, py - pr * 0.6, px + pr, py + pr * 0.6], fill=(255, 200, 218, int(225 * (1 - phase * 0.2))))
             elif season == "autumn":
-                # Falling autumn leaves
-                cols = [(217, 72, 15), (230, 119, 0), (250, 176, 5)]
+                cols = [(201, 42, 42), (217, 72, 15), (230, 119, 0), (250, 176, 5)]
                 c = cols[i % len(cols)]
-                draw.ellipse([px - 5, py - 3, px + 5, py + 3], fill=(c[0], c[1], c[2], 215))
+                draw.ellipse([px - 5.5, py - 3.2, px + 5.5, py + 3.2], fill=(c[0], c[1], c[2], 225))
             elif season == "winter" and self.state.snow:
-                # Drifting snowflakes
-                sr = 1.8 + (i % 3) * 0.8
-                draw.ellipse([px - sr, py - sr, px + sr, py + sr], fill=(248, 252, 255, 220))
+                sr = 2.0 + (i % 3) * 1.0
+                draw.ellipse([px - sr, py - sr, px + sr, py + sr], fill=(242, 248, 255, 235))
 
         canvas.alpha_composite(part_img)
 
@@ -484,16 +586,19 @@ class BonsaiRenderer:
 
         now = t_norm * TAU
         for i, p in enumerate(self.lights):
-            b = 0.75 + 0.25 * math.sin(now * p["spd"] + p["ph"])
-            lx = M + p["x"] + sway_px * (1.0 - p["y"] / 500.0)
+            b = 0.72 + 0.28 * math.sin(now * p["spd"] + p["ph"])
+            lx = M + p["x"] + sway_px * (1.0 - p["y"] / 520.0)
             ly = M + p["y"]
             c = p["c"]
 
-            # Glowing halo
-            r_glow = 7.0 * b
-            draw.ellipse([lx - r_glow, ly - r_glow, lx + r_glow, ly + r_glow], fill=(c[0], c[1], c[2], int(95 * b)))
-            # Bright bulb center
-            draw.ellipse([lx - 2.5, ly - 2.5, lx + 2.5, ly + 2.5], fill=(255, 255, 255, int(240 * b)))
+            # Outer and inner radiant glow
+            r_outer = 12.0 * b
+            r_inner = 6.5 * b
+            draw.ellipse([lx - r_outer, ly - r_outer, lx + r_outer, ly + r_outer], fill=(c[0], c[1], c[2], int(55 * b)))
+            draw.ellipse([lx - r_inner, ly - r_inner, lx + r_inner, ly + r_inner], fill=(c[0], c[1], c[2], int(145 * b)))
+            # Colored jewel and bright filament center
+            draw.ellipse([lx - 3.0, ly - 3.0, lx + 3.0, ly + 3.0], fill=(c[0], c[1], c[2], 255))
+            draw.ellipse([lx - 1.6, ly - 1.6, lx + 1.6, ly + 1.6], fill=(255, 255, 255, int(245 * b)))
 
             # Specular pot rim reflection
             dx_rim = (lx - 545.0) / 185.0

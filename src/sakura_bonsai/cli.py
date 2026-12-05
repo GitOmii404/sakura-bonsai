@@ -116,7 +116,7 @@ def main():
             st = BonsaiState(
                 username="demo-user",
                 contrib=950,
-                streak=60,
+                streak=90,
                 inactive=0,
                 season=s,
                 festive=festive,
