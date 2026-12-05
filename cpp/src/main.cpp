@@ -1,6 +1,7 @@
 #include "../include/sakura_bonsai.hpp"
 #include <iostream>
 #include <string>
+#include <ctime>
 
 static void print_usage(const char* prog) {
     std::cout << "Sakura Bonsai C++ Renderer\n"
@@ -10,7 +11,6 @@ static void print_usage(const char* prog) {
               << "  --contrib <n>       Total contributions (default: 900)\n"
               << "  --streak <n>        Commit streak in days (default: 45)\n"
               << "  --inactive <n>      Inactive days (default: 0)\n"
-              << "  --season <season>   spring | summer | autumn | winter (default: spring)\n"
               << "  --festive           Enable festive fairy lights\n"
               << "  --output <path>     Output GIF file (default: bonsai.gif)\n"
               << "  --frames <n>        Number of frames (default: 24)\n"
@@ -21,6 +21,16 @@ static void print_usage(const char* prog) {
 
 int main(int argc, char* argv[]) {
     sakura::BonsaiState state;
+
+    // Automatically resolve season based on real-world calendar month
+    std::time_t now_time = std::time(nullptr);
+    std::tm* local_time = std::localtime(&now_time);
+    int current_month = local_time ? (local_time->tm_mon + 1) : 4;
+    if (current_month >= 3 && current_month <= 5) state.season = sakura::Season::Spring;
+    else if (current_month >= 6 && current_month <= 8) state.season = sakura::Season::Summer;
+    else if (current_month >= 9 && current_month <= 11) state.season = sakura::Season::Autumn;
+    else state.season = sakura::Season::Winter;
+
     std::string output_path = "bonsai.gif";
 
     for (int i = 1; i < argc; ++i) {
@@ -36,12 +46,6 @@ int main(int argc, char* argv[]) {
             state.streak = std::stoi(argv[++i]);
         } else if (arg == "--inactive" && i + 1 < argc) {
             state.inactive = std::stoi(argv[++i]);
-        } else if (arg == "--season" && i + 1 < argc) {
-            std::string s = argv[++i];
-            if (s == "summer") state.season = sakura::Season::Summer;
-            else if (s == "autumn") state.season = sakura::Season::Autumn;
-            else if (s == "winter") state.season = sakura::Season::Winter;
-            else state.season = sakura::Season::Spring;
         } else if (arg == "--festive") {
             state.festive = true;
         } else if (arg == "--output" && i + 1 < argc) {

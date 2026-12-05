@@ -15,6 +15,7 @@ class BonsaiState:
     inactive: int = 0           # Days since last contribution (causes droop, drought fissures, scorching)
     season: str = "auto"        # 'spring', 'summer', 'autumn', 'winter', or 'auto'
     theme: str = "Tokoname"     # 'Tokoname', 'Natural', 'JavaScript', 'Python', 'Rust', 'Go', 'Java', 'Dark'
+    pack: str = "default"       # Art pack name or directory ('default', 'code', 'minimal', or custom path)
     festive: Optional[bool] = None # None: auto-detect (Dec 1 - Jan 6), True: force on, False: force off
     snow: bool = True           # Snow enabled in winter
     width: int = 1080

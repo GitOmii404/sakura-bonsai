@@ -24,5 +24,12 @@ class TestBonsaiRenderer(unittest.TestCase):
             if os.path.exists(out_png):
                 os.remove(out_png)
 
+    def test_render_procedural_code_pack(self):
+        state = BonsaiState(contrib=350, streak=45, pack="code", width=540, height=385, scale=1.0)
+        renderer = BonsaiRenderer(state)
+        frame = renderer.render_frame(0.5)
+        self.assertEqual(frame.size, (540, 385))
+        self.assertEqual(frame.mode, "RGBA")
+
 if __name__ == "__main__":
     unittest.main()

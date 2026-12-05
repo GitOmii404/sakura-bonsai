@@ -21,7 +21,7 @@ class BonsaiRenderer:
 
     def __init__(self, state: BonsaiState):
         self.state = state
-        self.assets = get_assets()
+        self.assets = get_assets(getattr(state, "pack", "default"))
         self.cw = state.width
         self.ch = state.height
         self.pw = self.assets.width
@@ -79,6 +79,8 @@ class BonsaiRenderer:
         pot_img = self.assets.get_image("pot_weathered")
         if pot_img:
             canvas.alpha_composite(pot_img, (M, M))
+        else:
+            self._draw_procedural_pot(canvas)
 
         # 3. Seasonal Soil & Fallen Detritus
         self._draw_soil_season(canvas, t_norm)
@@ -234,10 +236,144 @@ class BonsaiRenderer:
 
         canvas.alpha_composite(moss_img)
 
+    def _draw_procedural_pot(self, canvas: Image.Image):
+        """Procedurally render an authentic Japanese Tokoname terracotta bonsai pot."""
+        pot_layer = Image.new("RGBA", (self.cw, self.ch), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(pot_layer)
+
+        mx0 = M + self.ax + 13
+        my0 = M + self.ay + 24
+        
+        top_y = my0
+        bot_y = my0 + 74
+        rx_top = 188
+        rx_bot = 162
+
+        # 1. Sculpted Arched Feet (Kumokura cloud feet)
+        draw.polygon([(mx0 - 150, bot_y), (mx0 - 105, bot_y), (mx0 - 110, bot_y + 26), (mx0 - 146, bot_y + 26)], fill=(75, 32, 22, 255))
+        draw.ellipse([mx0 - 148, bot_y + 18, mx0 - 108, bot_y + 27], fill=(55, 22, 14, 255))
+        draw.polygon([(mx0 + 105, bot_y), (mx0 + 150, bot_y), (mx0 + 146, bot_y + 26), (mx0 + 110, bot_y + 26)], fill=(75, 32, 22, 255))
+        draw.ellipse([mx0 + 108, bot_y + 18, mx0 + 148, bot_y + 27], fill=(55, 22, 14, 255))
+
+        # 2. Main Pot Body with subtle clay gradient shading
+        for y_step in range(int(bot_y - top_y)):
+            frac = y_step / float(bot_y - top_y)
+            y = int(top_y + y_step)
+            cur_rx = int(rx_top * (1.0 - frac) + rx_bot * frac)
+            r = int(128 - frac * 32)
+            g = int(58 - frac * 20)
+            b = int(42 - frac * 16)
+            draw.line([(mx0 - cur_rx, y), (mx0 + cur_rx, y)], fill=(r, g, b, 255), width=1)
+            draw.line([(mx0 - cur_rx, y), (mx0 - cur_rx + 8, y)], fill=(int(r * 0.7), int(g * 0.7), int(b * 0.7), 255))
+            draw.line([(mx0 + cur_rx - 8, y), (mx0 + cur_rx, y)], fill=(int(r * 0.8), int(g * 0.8), int(b * 0.8), 255))
+
+        # Bottom rounded hull
+        draw.ellipse([mx0 - rx_bot, bot_y - 12, mx0 + rx_bot, bot_y + 12], fill=(85, 36, 26, 255))
+
+        # 3. Outer Ceramic Rim & Lip (Tokoname satin clay bevel)
+        draw.ellipse([mx0 - rx_top - 3, top_y - 16, mx0 + rx_top + 3, top_y + 16], fill=(142, 64, 46, 255))
+        draw.ellipse([mx0 - rx_top, top_y - 14, mx0 + rx_top, top_y + 14], fill=(120, 52, 36, 255))
+        draw.ellipse([mx0 - rx_top + 4, top_y - 12, mx0 + rx_top - 4, top_y + 12], fill=(70, 30, 20, 255))
+
+        canvas.alpha_composite(pot_layer)
+
+    def _draw_procedural_tree(self, canvas: Image.Image, sway: float, sway_px: float):
+        """Procedurally render a gnarled ancient Japanese bonsai trunk."""
+        tree_layer = Image.new("RGBA", (self.cw, self.ch), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(tree_layer)
+
+        mx0 = M + self.ax + 13
+        my0 = M + self.ay + 24
+
+        contrib = self.state.contrib
+        if contrib < 50:
+            trunk_w = 8
+            max_h_reach = 0.4
+        elif contrib < 300:
+            trunk_w = 16
+            max_h_reach = 0.7
+        else:
+            trunk_w = 28 + min(12, int((contrib - 300) / 100))
+            max_h_reach = 1.0
+
+        bark_main = (64, 46, 36, 255)
+        bark_dark = (42, 30, 24, 255)
+        bark_hi = (88, 64, 48, 255)
+
+        # 1. Root flare (nebari - 根張り) anchoring into soil
+        draw.ellipse([mx0 - trunk_w * 1.5, my0 - 10, mx0 + trunk_w * 1.5, my0 + 8], fill=bark_dark)
+        draw.polygon([
+            (mx0 - trunk_w * 1.3, my0 + 2),
+            (mx0 - trunk_w * 0.7, my0 - 35),
+            (mx0 + trunk_w * 0.7, my0 - 35),
+            (mx0 + trunk_w * 1.3, my0 + 2)
+        ], fill=bark_main)
+
+        # 2. Main curved trunk segments (moyogi style - 模様木)
+        trunk_pts = [
+            (mx0, my0 - 15, trunk_w),
+            (mx0 - 12, my0 - 80, trunk_w * 0.88),
+            (mx0 - 4, my0 - 150, trunk_w * 0.76),
+            (mx0 + 16, my0 - 210, trunk_w * 0.65),
+            (mx0 + 10, my0 - 270, trunk_w * 0.52),
+            (mx0 - 8, my0 - 330, trunk_w * 0.40),
+            (mx0 - 2, my0 - 380, trunk_w * 0.30)
+        ]
+
+        for i in range(len(trunk_pts) - 1):
+            if (i / float(len(trunk_pts))) > max_h_reach:
+                break
+            p1 = trunk_pts[i]
+            p2 = trunk_pts[i + 1]
+            h_frac = (my0 - p1[1]) / 400.0
+            s1 = sway_px * h_frac
+            s2 = sway_px * ((my0 - p2[1]) / 400.0)
+            
+            x1, y1, w1 = p1[0] + s1, p1[1], p1[2]
+            x2, y2, w2 = p2[0] + s2, p2[1], p2[2]
+
+            draw.polygon([
+                (x1 - w1 * 0.5, y1),
+                (x2 - w2 * 0.5, y2),
+                (x2 + w2 * 0.5, y2),
+                (x1 + w1 * 0.5, y1)
+            ], fill=bark_main)
+            draw.line([(x1 - w1 * 0.4, y1), (x2 - w2 * 0.4, y2)], fill=bark_dark, width=max(1, int(w1 * 0.2)))
+            draw.line([(x1 + w1 * 0.2, y1), (x2 + w2 * 0.2, y2)], fill=bark_hi, width=max(1, int(w1 * 0.15)))
+
+        # 3. Primary branches branching out to foliage clusters
+        branches = [
+            (2, mx0 - 160, my0 - 170, max(2, int(trunk_w * 0.35))),
+            (3, mx0 + 170, my0 - 230, max(2, int(trunk_w * 0.32))),
+            (4, mx0 - 120, my0 - 290, max(2, int(trunk_w * 0.26))),
+            (5, mx0 + 110, my0 - 340, max(2, int(trunk_w * 0.22))),
+            (6, mx0 - 40, my0 - 410, max(2, int(trunk_w * 0.18))),
+            (6, mx0 + 50, my0 - 420, max(2, int(trunk_w * 0.18)))
+        ]
+
+        for b in branches:
+            idx, tx, ty, bw = b
+            if (idx / float(len(trunk_pts))) > max_h_reach:
+                continue
+            orig = trunk_pts[idx]
+            h_frac = (my0 - orig[1]) / 400.0
+            sx = orig[0] + sway_px * h_frac
+            sy = orig[1]
+            target_sway_x = tx + sway_px * ((my0 - ty) / 400.0)
+            
+            mid_x = (sx + target_sway_x) * 0.5 + (15 if tx > sx else -15)
+            mid_y = (sy + ty) * 0.5 - 10
+            
+            draw.line([(sx, sy), (mid_x, mid_y)], fill=bark_main, width=int(bw * 1.2))
+            draw.line([(mid_x, mid_y), (target_sway_x, ty)], fill=bark_main, width=int(bw))
+
+        canvas.alpha_composite(tree_layer)
+
     def _draw_tree_trunk(self, canvas: Image.Image, sway: float, sway_px: float):
         """Draw trunk skeleton masked by contributions level with sway physics."""
         tree_img = self.assets.get_image("tree")
         if not tree_img:
+            self._draw_procedural_tree(canvas, sway, sway_px)
             return
 
         # Growth scaling: contributions determine branch reach

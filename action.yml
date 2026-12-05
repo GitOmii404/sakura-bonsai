@@ -19,14 +19,14 @@ inputs:
     description: "Directory where the bonsai GIF/PNG will be saved"
     required: false
     default: "bonsai"
-  season:
-    description: "Season mode: auto, spring, summer, autumn, or winter"
-    required: false
-    default: "auto"
   theme:
     description: "Pot theme (Tokoname, Natural, Dark, etc.)"
     required: false
     default: "Tokoname"
+  pack:
+    description: "Art pack name or directory (default, code, minimal, or custom path)"
+    required: false
+    default: "default"
   bg:
     description: "Background: transparent, dark, or light"
     required: false
@@ -76,9 +76,6 @@ runs:
         GIF_FILE="$OUTPUT_DIR/bonsai.gif"
         
         EXTRA_FLAGS=""
-        if [ "${{ inputs.season }}" != "auto" ]; then
-          EXTRA_FLAGS="$EXTRA_FLAGS --season ${{ inputs.season }}"
-        fi
         if [ "${{ inputs.festive }}" = "true" ]; then
           EXTRA_FLAGS="$EXTRA_FLAGS --festive"
         elif [ "${{ inputs.festive }}" = "false" ]; then
@@ -90,6 +87,7 @@ runs:
           --token "${{ inputs.github_token }}" \
           --output "$GIF_FILE" \
           --theme "${{ inputs.theme }}" \
+          --pack "${{ inputs.pack }}" \
           --bg "${{ inputs.bg }}" \
           --scale "${{ inputs.scale }}" \
           --frames "${{ inputs.frames }}" \

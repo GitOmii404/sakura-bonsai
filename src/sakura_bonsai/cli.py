@@ -27,8 +27,8 @@ def main():
     p_render.add_argument("--user", "-u", type=str, default="bonsai-user", help="GitHub username")
     p_render.add_argument("--token", "-t", type=str, default=None, help="GitHub Personal Access Token (or GITHUB_TOKEN env var)")
     p_render.add_argument("--output", "-o", type=str, default="bonsai.gif", help="Output GIF or PNG path")
-    p_render.add_argument("--season", "-s", type=str, default="auto", choices=["auto", "spring", "summer", "autumn", "winter"], help="Season")
     p_render.add_argument("--theme", type=str, default="Tokoname", help="Pot theme (Tokoname, Natural, Dark, etc.)")
+    p_render.add_argument("--pack", "-p", type=str, default="default", help="Art pack name or custom directory path (default, code, minimal, or path)")
     p_render.add_argument("--contrib", "-c", type=int, default=None, help="Override total contributions")
     p_render.add_argument("--streak", type=int, default=None, help="Override commit streak")
     p_render.add_argument("--inactive", "-i", type=int, default=None, help="Override inactive days")
@@ -87,8 +87,9 @@ def main():
             contrib=contrib,
             streak=streak,
             inactive=inactive or 0,
-            season=args.season,
+            season="auto",
             theme=args.theme,
+            pack=args.pack,
             festive=args.festive,
             background=args.bg,
             scale=args.scale,

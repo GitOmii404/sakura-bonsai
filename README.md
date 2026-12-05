@@ -18,7 +18,8 @@
 ## ✨ Features
 
 - 🌿 **Activity-Driven Botanical Growth**: Branches, trunk girth, and roots mature with your total GitHub contributions (`Seedling` < 50, `Sapling` < 300, `Bonsai` ≥ 300).
-- 🌸 **Four Dynamic Seasons**:
+- 🌸 **Four Dynamic Seasons (Strictly Real-World Calendar Sync)**:
+  - Synchronizes automatically with real-world calendar months (`season: auto` cannot be overridden — your bonsai tree naturally matures through the year in real time).
   - **Spring (Mar–May)**: Soft cherry blossoms flutter on boughs while pink petals drift in the wind.
   - **Summer (Jun–Aug)**: Lush emerald leaves and hanging cherries flourish on the canopy.
   - **Autumn (Sep–Nov)**: Fiery crimson, blazing orange, and golden foliage carpet the pot.
@@ -33,6 +34,7 @@
   - Twinkling multi-colored bulbs nestled on branches with electrical crackle arcs.
   - Real-time colored specular reflections cast onto the front ceramic rim bevel.
 - ⚡ **Dual Engine**: High-fidelity procedural renderer in **Python** (Pillow) and ultra-fast native **C++17** executable.
+- 🎨 **Pluggable Art Packs & Procedural Fallback**: Decoupled asset architecture. Run with the default art pack, load private/custom packs (`--pack ./my-pack`), or run in pure procedural code mode (`--pack code`) with zero external image dependencies. See [ASSETS.md](ASSETS.md) for details.
 - 🌐 **Interactive Demo**: Live browser version included in `demo/index.html` (ready for GitHub Pages).
 
 ---
@@ -71,7 +73,6 @@ jobs:
         with:
           user: ${{ github.repository_owner }}
           output_dir: bonsai
-          season: auto      # Automatically syncs with astronomical seasons
           theme: Tokoname   # Handcrafted antique terracotta pot
           bg: transparent   # Blends with GitHub dark & light themes
           scale: 0.75
@@ -116,8 +117,11 @@ pip install -r requirements.txt
 # Render your profile's live bonsai
 python -m sakura_bonsai.cli render --user GitOmii404 --output bonsai.gif
 
+# Run in 100% procedural code mode (zero external image assets)
+python -m sakura_bonsai.cli render --user GitOmii404 --pack code --output bonsai.gif
+
 # Custom overrides
-python -m sakura_bonsai.cli render --user GitOmii404 --contrib 1200 --streak 65 --season spring --output sakura.gif
+python -m sakura_bonsai.cli render --user GitOmii404 --contrib 1200 --streak 65 --output sakura.gif
 
 # Export a single still high-resolution PNG
 python -m sakura_bonsai.cli render --user GitOmii404 --still --output bonsai.png
@@ -136,7 +140,7 @@ cmake --build build --config Release
 make
 
 # Run the C++ engine
-./build/sakura-bonsai --user GitOmii404 --contrib 900 --streak 45 --season spring --output bonsai.gif
+./build/sakura-bonsai --user GitOmii404 --contrib 900 --streak 45 --output bonsai.gif
 ```
 
 ---
@@ -148,13 +152,15 @@ make
 | `user` | GitHub username to track | `${{ github.repository_owner }}` |
 | `github_token` | GitHub token for GraphQL API | `${{ github.token }}` |
 | `output_dir` | Directory where `bonsai.gif` is saved | `bonsai` |
-| `season` | `auto`, `spring`, `summer`, `autumn`, or `winter` | `auto` |
+| `pack` | Art pack: `default`, `code`, `minimal`, or custom folder path | `default` |
 | `theme` | `Tokoname`, `Natural`, `Dark` | `Tokoname` |
 | `bg` | `transparent`, `dark`, or `light` | `transparent` |
 | `scale` | Resolution scale factor (e.g. `0.75` for web) | `0.75` |
 | `frames` | Number of frames in the looping GIF | `32` |
 | `fps` | Animation framerate | `20` |
 | `festive` | Enable holiday fairy lights (`true`, `false`, or empty for auto) | `""` |
+
+> **Note:** Seasons are **100% automated** (`season: auto`). The tree dynamically transitions with real-world calendar months and cannot be manually overridden—giving you an authentic living bonsai that matures in real time.
 
 ---
 
