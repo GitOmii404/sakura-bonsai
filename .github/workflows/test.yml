@@ -28,6 +28,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
+          pip install -e .
           pip install pytest
 
       - name: Run Python unit tests
@@ -35,8 +36,9 @@ jobs:
           pytest tests/ -v
 
       - name: Test CLI rendering
+        shell: bash
         run: |
-          python -m sakura_bonsai.cli render --user test-user --contrib 600 --streak 45 --frames 12 --output test_spring.gif
+          PYTHONPATH=src python -m sakura_bonsai.cli render --user test-user --contrib 600 --streak 45 --frames 12 --output test_spring.gif
           test -f test_spring.gif || exit 1
 
   cpp-build:
@@ -56,5 +58,11 @@ jobs:
         run: cmake --build build --config Release
 
       - name: Test C++ Executable
+        shell: bash
         run: |
-          ./build/sakura-bonsai --frames 12 --output cpp_winter.gif || ./build/Release/sakura-bonsai.exe --frames 12 --output cpp_winter.gif
+          if [ -f ./build/sakura-bonsai ]; then
+            ./build/sakura-bonsai --frames 12 --output cpp_winter.gif
+          else
+            ./build/Release/sakura-bonsai.exe --frames 12 --output cpp_winter.gif
+          fi
+          test -f cpp_winter.gif || exit 1
