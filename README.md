@@ -43,6 +43,7 @@
 
 Sakura Bonsai **automatically simulates real-world seasons** in sync with the calendar year (`season: auto`). Every day your profile workflow runs, the tree transitions naturally through all four seasons:
 
+<div align="center">
 <table>
   <tr>
     <th align="center">🌸 Spring (Mar – May)</th>
@@ -50,12 +51,12 @@ Sakura Bonsai **automatically simulates real-world seasons** in sync with the ca
   </tr>
   <tr>
     <td align="center">
-      <img src="examples/sample_spring.gif" width="420" alt="Sakura Bonsai Spring Simulation" /><br />
-      <em>Cherry blossoms in full bloom &amp; drifting pink petals</em>
+      <img src="examples/sample_spring.gif" width="350" alt="Sakura Bonsai Spring Simulation" /><br />
+      <em>Cherry blossoms &amp; drifting pink petals</em>
     </td>
     <td align="center">
-      <img src="examples/sample_summer.gif" width="420" alt="Sakura Bonsai Summer Simulation" /><br />
-      <em>Lush emerald leaf canopy &amp; ripe hanging cherries</em>
+      <img src="examples/sample_summer.gif" width="350" alt="Sakura Bonsai Summer Simulation" /><br />
+      <em>Lush emerald canopy &amp; hanging cherries</em>
     </td>
   </tr>
   <tr>
@@ -64,15 +65,16 @@ Sakura Bonsai **automatically simulates real-world seasons** in sync with the ca
   </tr>
   <tr>
     <td align="center">
-      <img src="examples/sample_autumn.gif" width="420" alt="Sakura Bonsai Autumn Simulation" /><br />
-      <em>Fiery crimson, amber &amp; golden foliage gusts</em>
+      <img src="examples/sample_autumn.gif" width="350" alt="Sakura Bonsai Autumn Simulation" /><br />
+      <em>Crimson, amber &amp; golden leaf gusts</em>
     </td>
     <td align="center">
-      <img src="examples/sample_winter.gif" width="420" alt="Sakura Bonsai Winter Simulation" /><br />
-      <em>Pillowy snow mantle, snowfall &amp; twinkling festive lights</em>
+      <img src="examples/sample_winter.gif" width="350" alt="Sakura Bonsai Winter Simulation" /><br />
+      <em>Snow mantle, snowfall &amp; festive lights</em>
     </td>
   </tr>
 </table>
+</div>
 
 ### 📅 12-Month Calendar Cycle
 
