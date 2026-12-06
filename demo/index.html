@@ -1254,7 +1254,7 @@ function build(){
  }
  document.getElementById('sh').textContent=funnyCherryNote;
  parts=[];var cnt=snowy?Math.round(t<1?35+25*t:t<2?60+35*(t-1):90-25*cl(t-2,0,1)):cool?4:spring?Math.min(30,Math.round(N/45)+Math.round(wilt*10))+Math.round(40*fallAmt*cf):summer?Math.round(wilt*12)+(t>2?3:0):autumn?Math.round(10+wilt*18+45*fallAmt*cf):6+Math.min(20,Math.round(NF/60))+Math.round(45*fallAmt*cf),R2=mul(77);
- for(var i=0;i<cnt;i++){var a=anchors.length?anchors[Math.floor(R2()*anchors.length)]:{x:R2()*PW,y:R2()*200};
+ for(var i=0;i<cnt;i++){var fallbackPt=prim.length?prim[Math.floor(R2()*prim.length)]:{x:AX,y:AY-140};var a=anchors.length?anchors[Math.floor(R2()*anchors.length)]:fallbackPt;
   parts.push({x:snowy?-30+R2()*(PW+60):a.x,y:snowy?-50+R2()*240:a.y,off:R2(),rot:R2()*6.28,i:i,u:R2()})}
 }
 var PET=new Path2D('M0 0C-.55 -.2 -.78 -.7 -.4 -.97C-.25 -1.04 -.08 -.98 0 -.9C.08 -.98 .25 -1.04 .4 -.97C.78 -.7 .55 -.2 0 0Z');

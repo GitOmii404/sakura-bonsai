@@ -298,7 +298,7 @@ class BonsaiRenderer:
         self._draw_foliage(canvas, t_norm, sway, sway_px)
 
         # 7. Dynamic Falling Particles (Petals / Leaves / Snowflakes)
-        self._draw_particles(canvas, t_norm)
+        self._draw_particles(canvas, t_norm, sway_px)
 
         # 8. Festive Fairy Lights & Rim Reflections
         if self.state.festive and self.lights:
@@ -770,33 +770,85 @@ class BonsaiRenderer:
 
         canvas.alpha_composite(foliage_img)
 
-    def _draw_particles(self, canvas: Image.Image, t_norm: float):
-        """Draw drifting seasonal particles (petals, leaves, snowflakes)."""
+    def _draw_particles(self, canvas: Image.Image, t_norm: float, sway_px: float = 0.0):
+        """Draw drifting seasonal particles: snow from sky; petals & leaves strictly from tree branches."""
         part_img = Image.new("RGBA", (self.cw, self.ch), (0, 0, 0, 0))
         draw = ImageDraw.Draw(part_img)
         season = self.state.season
+        if season not in ("spring", "autumn", "winter"):
+            return
 
         def R(seed):
             n = math.sin(seed * 12.9898) * 43758.5453
             return n - math.floor(n)
 
-        n_parts = 44 if season in ("spring", "autumn", "winter") else 0
+        gy_base = M + self.ph - 6
+        inact = self.state.inactive
+        inact_gust = (inact / 14.0) * 44.0
+
+        if season == "winter" and self.state.snow:
+            n_parts = 48
+            for i in range(n_parts):
+                u = R(i * 19.1 + 3)
+                phase = (t_norm + i / float(n_parts)) % 1.0
+                x_start = 60 + R(i * 17.3) * (self.pw - 40)
+                y_start = 15 + R(i * 23.7) * 70
+                gy = gy_base + (u - 0.5) * 16.0
+                px = x_start + math.sin(phase * TAU * 1.5 + i) * 26.0 - (36.0 + inact_gust) * phase
+                py = y_start + (gy - y_start) * phase
+                fade = min(1.0, phase * 7.0 + 0.15) * min(1.0, (1.0 - phase) * 4.5)
+                sr = 1.8 + (i % 3) * 0.9
+                draw.ellipse([px - sr, py - sr, px + sr, py + sr], fill=(242, 248, 255, int(235 * fade)))
+            canvas.alpha_composite(part_img)
+            return
+
+        # Spring petals and Autumn leaves MUST detach from grown canopy branches
+        grown = self._get_grown_points()
+        if not grown:
+            return
+
+        n_pts = len(grown)
+        n_parts = 40
         for i in range(n_parts):
-            phase = (t_norm + i / float(n_parts)) % 1.0
-            x_start = 140 + R(i * 17.3) * 800
-            px = x_start + math.sin(phase * TAU * 1.5 + i) * 35.0 + phase * 65.0
-            py = 60 + phase * 640
+            u = R(i * 29.3 + 7)
+            phase = (t_norm + u) % 1.0
+            # Sample evenly across the whole grown canopy (left, center, right, upper, lower)
+            pt = grown[int(((i + 0.5) / float(n_parts)) * n_pts) % n_pts]
+            x_start = M + pt[0] + sway_px * (1.0 - pt[1] / 520.0)
+            y_start = M + pt[1] + self._droop_px(pt[0], pt[1])
+            gy = gy_base + (R(i * 41.9) - 0.5) * 16.0
+
+            px = x_start + math.sin(phase * TAU * 2.0 + i) * 18.0 - (38.0 + inact_gust) * phase
+            py = y_start + (gy - y_start) * phase
+            fade = min(1.0, phase * 8.0 + 0.1) * min(1.0, (1.0 - phase) * 5.0)
+            alpha = int(225 * fade)
+            if alpha <= 2:
+                continue
+
+            rot = R(i * 13.7) * TAU + phase * TAU * 1.5
+            ca, sa = math.cos(rot), math.sin(rot)
 
             if season == "spring":
-                pr = 4.5 + (i % 3) * 0.8
-                draw.ellipse([px - pr, py - pr * 0.6, px + pr, py + pr * 0.6], fill=(255, 200, 218, int(225 * (1 - phase * 0.2))))
+                pr = 4.6 + (i % 3) * 0.8
+                col = (205, 165, 140, alpha) if inact >= 8 else (255, 200, 218, alpha)
+                pts_poly = [
+                    (px + ca * pr, py + sa * pr),
+                    (px - sa * pr * 0.55, py + ca * pr * 0.55),
+                    (px - ca * pr * 0.9, py - sa * pr * 0.9),
+                    (px + sa * pr * 0.55, py - ca * pr * 0.55),
+                ]
+                draw.polygon(pts_poly, fill=col)
             elif season == "autumn":
                 cols = [(201, 42, 42), (217, 72, 15), (230, 119, 0), (250, 176, 5)]
                 c = cols[i % len(cols)]
-                draw.ellipse([px - 5.5, py - 3.2, px + 5.5, py + 3.2], fill=(c[0], c[1], c[2], 225))
-            elif season == "winter" and self.state.snow:
-                sr = 2.0 + (i % 3) * 1.0
-                draw.ellipse([px - sr, py - sr, px + sr, py + sr], fill=(242, 248, 255, 235))
+                lr = 6.2 + (i % 3) * 1.1
+                pts_poly = [
+                    (px + ca * lr, py + sa * lr),
+                    (px - sa * lr * 0.48, py + ca * lr * 0.48),
+                    (px - ca * lr, py - sa * lr),
+                    (px + sa * lr * 0.48, py - ca * lr * 0.48),
+                ]
+                draw.polygon(pts_poly, fill=(c[0], c[1], c[2], alpha))
 
         canvas.alpha_composite(part_img)
 

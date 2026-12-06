@@ -67,5 +67,20 @@ class TestBonsaiRenderer(unittest.TestCase):
         drooping = np.array(BonsaiRenderer(BonsaiState(contrib=800, streak=45, inactive=12, season="spring")).render_frame(0.0))
         self.assertFalse(np.array_equal(healthy, drooping))
 
+    def test_spring_and_autumn_particles_stay_below_canopy_top(self):
+        # Spring petals and autumn leaves must detach from grown branches, never above the canopy top.
+        from PIL import Image
+        for season in ("spring", "autumn"):
+            state = BonsaiState(contrib=15, streak=15, season=season, festive=False)
+            renderer = BonsaiRenderer(state)
+            min_branch_y = min(40 + p[1] for p in renderer._get_grown_points())
+            for t_norm in (0.0, 0.3, 0.7):
+                part_canvas = Image.new("RGBA", (renderer.cw, renderer.ch), (0, 0, 0, 0))
+                renderer._draw_particles(part_canvas, t_norm, 0.0)
+                arr = np.array(part_canvas)
+                # Leave 10px margin for petal/leaf polygon radius at detachment
+                above = arr[: max(0, min_branch_y - 10), :, 3]
+                self.assertEqual(int((above > 0).sum()), 0)
+
 if __name__ == "__main__":
     unittest.main()
