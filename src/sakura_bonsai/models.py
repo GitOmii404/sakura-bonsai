@@ -44,9 +44,9 @@ class BonsaiState:
         if self.season == "auto":
             self.season = resolve_season()
             
-        # Resolve festive fairy lights
+        # Resolve festive fairy lights (only auto-enable during Winter holiday dates)
         if self.festive is None:
-            self.festive = is_festive_season()
+            self.festive = (self.season == "winter") and is_festive_season()
 
     @property
     def stage_name(self) -> str:

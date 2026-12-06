@@ -48,6 +48,8 @@ class TestBonsaiModels(unittest.TestCase):
         self.assertTrue(is_festive_season(datetime(2026, 12, 1)))
         self.assertTrue(is_festive_season(datetime(2027, 1, 6)))
         self.assertFalse(is_festive_season(datetime(2027, 1, 7)))
+        for non_winter in ("spring", "summer", "autumn"):
+            self.assertFalse(BonsaiState(season=non_winter).festive)
 
 if __name__ == "__main__":
     unittest.main()
