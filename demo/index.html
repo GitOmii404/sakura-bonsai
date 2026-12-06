@@ -2259,17 +2259,13 @@ function frame(now){
    var ug=birdPerchHop(loopT,gpS(0),gpS(1),loopT,reduce,22);
    drawUguisu(X,ug.x,ug.y,1.56,ug.d,ug.pitch,ug.wing);
   }else if(S.streak>=10){
-   // March (up to 5 butterflies + 2 bees) & April (up to 4 butterflies + 2 Barn Swallows) weaving above, below & around the tree!
+   // March, April & May: Only 2 vivid high-contrast butterflies weaving strictly in the TOP crown section!
    var mx=M+AX,pC=gpS(2),pR=gpS(4);
    var bSpecs=[
-    {pts:[{x:mx-55,y:58},{x:pC.x,y:pC.y-6},{x:mx+260*sc,y:195},{x:mx+185*sc,y:585},{x:mx-190*sc,y:625},{x:mx-315*sc,y:295}],ph:0.00,sip:1,cA:'rgba(255,168,42,0.95)',cB:'rgba(255,244,185,0.92)',s:1.18},
-    {pts:[{x:mx-355*sc,y:420},{x:mx-180*sc,y:92},{x:mx+215*sc,y:72},{x:mx+340*sc,y:385},{x:mx+60*sc,y:560},{x:mx-165*sc,y:650}],ph:0.22,sip:-1,cA:'rgba(116,192,252,0.94)',cB:'rgba(231,245,255,0.94)',s:1.04},
-    {pts:[{x:mx-245*sc,y:645},{x:mx-85*sc,y:555},{x:mx+245*sc,y:635},{x:mx+285*sc,y:265},{x:mx+25*sc,y:118},{x:mx-275*sc,y:240}],ph:0.47,sip:-1,cA:'rgba(255,158,199,0.95)',cB:'rgba(255,240,246,0.95)',s:1.08},
-    {pts:[{x:mx+125*sc,y:54},{x:pR.x,y:pR.y-5},{x:mx+365*sc,y:470},{x:mx-10*sc,y:648},{x:mx-345*sc,y:495},{x:mx-195*sc,y:145}],ph:0.68,sip:1,cA:'rgba(255,224,102,0.95)',cB:'rgba(255,255,255,0.92)',s:0.98},
-    {pts:[{x:mx+320*sc,y:150},{x:mx+315*sc,y:605},{x:mx+45*sc,y:420},{x:mx-295*sc,y:565},{x:mx-365*sc,y:195},{x:mx-15*sc,y:48}],ph:0.84,sip:-1,cA:'rgba(208,166,255,0.94)',cB:'rgba(243,232,255,0.94)',s:1.02}
+    {pts:[{x:mx-58*sc,y:56},{x:pC.x,y:Math.min(205,pC.y-6)},{x:mx+225*sc,y:118},{x:mx+255*sc,y:220},{x:mx+38*sc,y:176},{x:mx-235*sc,y:198}],ph:0.00,sip:1,cA:'rgba(0,153,255,0.96)',cB:'rgba(231,245,255,0.96)',s:1.24},
+    {pts:[{x:mx+215*sc,y:195},{x:mx+145*sc,y:58},{x:pR.x,y:Math.min(225,pR.y-6)},{x:mx-25*sc,y:112},{x:mx-250*sc,y:165},{x:mx-125*sc,y:68}],ph:0.42,sip:2,cA:'rgba(255,72,0,0.96)',cB:'rgba(255,243,191,0.96)',s:1.16}
    ];
-   var nBf=(S.t<2)?(S.streak>=25?5:4):(S.streak>=25?4:3);
-   for(var bi=0;bi<nBf;bi++){
+   for(var bi=0;bi<2;bi++){
     var bs=bSpecs[bi],bf=evalButterflyLoop(bs.pts,loopT,bs.ph,bs.sip,bi,now,reduce);
     drawButterfly(X,bf.x,bf.y,bf.dir,bf.tilt,bf.flap,bs.cA,bs.cB,bs.s);
    }
@@ -2286,12 +2282,12 @@ function frame(now){
    }
   }
  }else if(S.season=='summer'&&S.t<0.95&&inact<6&&S.streak>=10){
-  // May: 2 lingering Butterflies fluttering smoothly above & below late blooms
+  // May: Only 2 vivid high-contrast butterflies strictly in the TOP crown section
   var mxM=M+AX;
-  var bfM1=evalButterflyLoop([{x:mxM-55,y:68},{x:mxM+220*sc,y:150},{x:mxM+190*sc,y:545},{x:mxM-210*sc,y:575},{x:mxM-295*sc,y:240}],loopT,0.0,-1,0,now,reduce);
-  var bfM2=evalButterflyLoop([{x:mxM+255*sc,y:290},{x:mxM-190*sc,y:135},{x:mxM-255*sc,y:535},{x:mxM+65*sc,y:595},{x:mxM+295*sc,y:450}],loopT,0.45,-1,1,now,reduce);
-  drawButterfly(X,bfM1.x,bfM1.y,bfM1.dir,bfM1.tilt,bfM1.flap,'rgba(255,168,42,0.95)','rgba(255,244,185,0.90)',1.14);
-  drawButterfly(X,bfM2.x,bfM2.y,bfM2.dir,bfM2.tilt,bfM2.flap,'rgba(116,192,252,0.92)','rgba(231,245,255,0.92)',1.00);
+  var bfM1=evalButterflyLoop([{x:mxM-58*sc,y:58},{x:mxM+220*sc,y:118},{x:mxM+250*sc,y:215},{x:mxM+35*sc,y:174},{x:mxM-230*sc,y:196}],loopT,0.0,1,0,now,reduce);
+  var bfM2=evalButterflyLoop([{x:mxM+210*sc,y:192},{x:mxM+140*sc,y:60},{x:mxM-20*sc,y:115},{x:mxM-245*sc,y:166},{x:mxM-120*sc,y:70}],loopT,0.42,-1,1,now,reduce);
+  drawButterfly(X,bfM1.x,bfM1.y,bfM1.dir,bfM1.tilt,bfM1.flap,'rgba(0,153,255,0.96)','rgba(231,245,255,0.96)',1.22);
+  drawButterfly(X,bfM2.x,bfM2.y,bfM2.dir,bfM2.tilt,bfM2.flap,'rgba(255,72,0,0.96)','rgba(255,243,191,0.96)',1.14);
  }
  if(S.season=='summer'&&S._nest&&inact<6){
   function t2c(pt){var dx=(pt.x-AX)*sc,dy=(pt.y-AY)*sc;return{x:M+AX+dx-sw*dy,y:M+AY+dy-10};}

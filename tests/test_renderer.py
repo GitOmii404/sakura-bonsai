@@ -140,12 +140,13 @@ class TestBonsaiRenderer(unittest.TestCase):
             renderer._draw_seasonal_visitors(v_c, 0.25, 0.0, spring_month=spr_m)
             self.assertGreater(int((np.array(g_c)[:, :, 3] > 0).sum()), 200)
             self.assertGreater(int((np.array(v_c)[:, :, 3] > 0).sum()), 50)
-        # In March full bloom, 5 butterflies weave above, below & around both halves of the tree
-        v_mar = Image.new("RGBA", (renderer.cw, renderer.ch), (0, 0, 0, 0))
-        renderer._draw_seasonal_visitors(v_mar, 0.0, 0.0, spring_month=3)
+        # In March full bloom, 2 high-contrast butterflies stay strictly in the top crown section
+        r_day = BonsaiRenderer(BonsaiState(contrib=800, streak=45, inactive=0, season="spring", background="light"))
+        v_mar = Image.new("RGBA", (r_day.cw, r_day.ch), (0, 0, 0, 0))
+        r_day._draw_seasonal_visitors(v_mar, 0.0, 0.0, spring_month=3)
         arr_m = np.array(v_mar)
-        self.assertGreater(int((arr_m[:250, :, 3] > 0).sum()), 20)
-        self.assertGreater(int((arr_m[520:, :, 3] > 0).sum()), 20)
+        self.assertGreater(int((arr_m[:280, :, 3] > 0).sum()), 40)
+        self.assertEqual(int((arr_m[350:, :, 3] > 0).sum()), 0)
         f0 = np.array(renderer.render_frame(0.0))
         f1 = np.array(renderer.render_frame(1.0))
         self.assertTrue(np.array_equal(f0, f1))

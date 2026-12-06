@@ -2108,15 +2108,10 @@ class BonsaiRenderer:
                 mx = M + self.ax
                 p_c, p_r = gps(min(2, len(s_perches) - 1)), gps(min(4, len(s_perches) - 1))
                 b_specs = [
-                    ([(mx - 55 * sx_sc, 58 * sy_sc), (p_c[0], p_c[1] - 6), (mx + 260 * sx_sc, 195 * sy_sc), (mx + 185 * sx_sc, 585 * sy_sc), (mx - 190 * sx_sc, 625 * sy_sc), (mx - 315 * sx_sc, 295 * sy_sc)], 0.00, 1, (255, 168, 42, 242), (255, 244, 185, 232), 1.18),
-                    ([(mx - 355 * sx_sc, 420 * sy_sc), (mx - 180 * sx_sc, 92 * sy_sc), (mx + 215 * sx_sc, 72 * sy_sc), (mx + 340 * sx_sc, 385 * sy_sc), (mx + 60 * sx_sc, 560 * sy_sc), (mx - 165 * sx_sc, 650 * sy_sc)], 0.22, -1, (116, 192, 252, 240), (231, 245, 255, 235), 1.04),
-                    ([(mx - 245 * sx_sc, 645 * sy_sc), (mx - 85 * sx_sc, 555 * sy_sc), (mx + 245 * sx_sc, 635 * sy_sc), (mx + 285 * sx_sc, 265 * sy_sc), (mx + 25 * sx_sc, 118 * sy_sc), (mx - 275 * sx_sc, 240 * sy_sc)], 0.47, -1, (255, 158, 199, 242), (255, 240, 246, 238), 1.08),
-                    ([(mx + 125 * sx_sc, 54 * sy_sc), (p_r[0], p_r[1] - 5), (mx + 365 * sx_sc, 470 * sy_sc), (mx - 10 * sx_sc, 648 * sy_sc), (mx - 345 * sx_sc, 495 * sy_sc), (mx - 195 * sx_sc, 145 * sy_sc)], 0.68, 1, (255, 224, 102, 242), (255, 255, 255, 235), 0.98),
-                    ([(mx + 320 * sx_sc, 150 * sy_sc), (mx + 315 * sx_sc, 605 * sy_sc), (mx + 45 * sx_sc, 420 * sy_sc), (mx - 295 * sx_sc, 565 * sy_sc), (mx - 365 * sx_sc, 195 * sy_sc), (mx - 15 * sx_sc, 48 * sy_sc)], 0.84, -1, (208, 166, 255, 240), (243, 232, 255, 235), 1.02),
+                    ([(mx - 58 * sx_sc, 56 * sy_sc), (p_c[0], min(205 * sy_sc, p_c[1] - 6)), (mx + 225 * sx_sc, 118 * sy_sc), (mx + 255 * sx_sc, 220 * sy_sc), (mx + 38 * sx_sc, 176 * sy_sc), (mx - 235 * sx_sc, 198 * sy_sc)], 0.00, 1, (0, 153, 255, 245), (231, 245, 255, 245), 1.24),
+                    ([(mx + 215 * sx_sc, 195 * sy_sc), (mx + 145 * sx_sc, 58 * sy_sc), (p_r[0], min(225 * sy_sc, p_r[1] - 6)), (mx - 25 * sx_sc, 112 * sy_sc), (mx - 250 * sx_sc, 165 * sy_sc), (mx - 125 * sx_sc, 68 * sy_sc)], 0.42, 2, (255, 72, 0, 245), (255, 243, 191, 245), 1.16),
                 ]
-                n_bf = (5 if self.state.streak >= 25 else 4) if spr_m == 3 else (4 if self.state.streak >= 25 else 3)
-                for bi in range(n_bf):
-                    pts_b, ph_b, sip_b, c_a, c_b, sc_b = b_specs[bi]
+                for bi, (pts_b, ph_b, sip_b, c_a, c_b, sc_b) in enumerate(b_specs):
                     bx_i, by_i, _, _, fl_i = self._eval_butterfly_loop(pts_b, t_norm, ph_b, sip_b, bi)
                     self._draw_butterfly(draw, bx_i, by_i, fl_i, c_a, c_b, sc_b)
                 if spr_m == 3:
