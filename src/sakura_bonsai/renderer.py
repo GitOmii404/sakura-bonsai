@@ -16,6 +16,30 @@ from .assets import get_assets
 TAU = 2.0 * math.pi
 M = 40  # Margin offset in canvas coordinates
 
+LANG_COLORS: Dict[str, Tuple[int, int, int]] = {
+    "Python": (53, 114, 165),
+    "JavaScript": (241, 224, 90),
+    "TypeScript": (49, 120, 198),
+    "Rust": (222, 165, 132),
+    "Go": (0, 173, 216),
+    "Java": (176, 114, 25),
+    "C++": (243, 75, 125),
+    "C": (110, 118, 129),
+    "HTML": (227, 76, 38),
+    "CSS": (86, 61, 124),
+    "Shell": (137, 224, 81),
+    "Ruby": (204, 52, 45),
+    "Swift": (240, 81, 56),
+    "Kotlin": (169, 123, 255),
+}
+
+def _lang_color(name: str) -> Tuple[int, int, int]:
+    """Deterministically resolve an RGB accent color for any programming language."""
+    if name in LANG_COLORS:
+        return LANG_COLORS[name]
+    h = sum((i + 1) * ord(ch) for i, ch in enumerate(name))
+    return (80 + (h * 53) % 155, 80 + (h * 97) % 155, 80 + (h * 139) % 155)
+
 class BonsaiRenderer:
     """Core procedural rendering engine for Sakura Bonsai."""
 
@@ -28,13 +52,134 @@ class BonsaiRenderer:
         self.ph = self.assets.height
         self.ax, self.ay = self.assets.anchor
 
+        self._s_frac = 0.36 + 0.64 * (min(1.0, self.state.contrib / 1500.0) ** 0.7)
+        self._s_idx = int(round(self._s_frac * 255))
+        self._top_langs = self._resolve_top_languages()
+
         self._fl_sprites: List[Image.Image] = []
         self._lf_summer: List[Image.Image] = []
         self._lf_autumn: List[Image.Image] = []
         self._init_sprite_caches()
 
+        self._themed_pot = self._build_themed_pot()
+        self._masked_tree = self._build_masked_tree()
+        self._masked_snow = self._apply_growth_mask(self.assets.get_image("snow"), snow_progress=0.85)
+        self._masked_sn2 = self._apply_growth_mask(self.assets.get_image("sn2"), snow_progress=0.85)
+
         # Precompute light positions if festive is active
         self._init_festive_lights()
+
+    def _resolve_top_languages(self) -> List[Tuple[str, float, Tuple[int, int, int]]]:
+        """Return top 3 languages sorted deterministically by percentage descending."""
+        langs = getattr(self.state, "languages", None) or {}
+        ordered = sorted(langs.items(), key=lambda kv: (-float(kv[1]), kv[0]))[:3]
+        return [(name, float(pct), _lang_color(name)) for name, pct in ordered if float(pct) > 0]
+
+    def _droop_px(self, x: float, y: float) -> float:
+        """Compute downward branch droop in pixels from inactivity."""
+        inact = self.state.inactive
+        if inact < 2:
+            return 0.0
+        dist_x = abs(x - self.ax) / 480.0
+        height_w = max(0.1, 1.0 - max(0.0, y - 60.0) / 520.0)
+        return dist_x * (0.45 + 0.55 * height_w) * min(1.0, inact / 14.0) * 28.0
+
+    def _apply_growth_mask(
+        self, img: Optional[Image.Image], snow_progress: Optional[float] = None
+    ) -> Optional[Image.Image]:
+        """Mask tree/snow layer by bi.png branch growth threshold and optional nz.png snow density."""
+        if img is None:
+            return None
+        bi_img = self.assets.get_image("bi")
+        if bi_img is None or (self._s_frac >= 0.999 and snow_progress is None):
+            return img
+
+        src = np.array(img, dtype=np.float32)
+        bi_arr = np.array(bi_img.resize(img.size, Image.Resampling.BILINEAR), dtype=np.float32)
+        if bi_arr.ndim == 3:
+            bi_arr = bi_arr[:, :, 0]
+        if self._s_frac >= 0.999:
+            k = np.ones_like(bi_arr)
+        else:
+            k = np.clip((self._s_idx - bi_arr) / 5.0 + 0.5, 0.0, 1.0)
+
+        if snow_progress is not None:
+            nz_img = self.assets.get_image("nz")
+            if nz_img is not None:
+                nz_arr = np.array(nz_img.resize(img.size, Image.Resampling.BILINEAR), dtype=np.float32)
+                if nz_arr.ndim == 3:
+                    nz_arr = nz_arr[:, :, 0]
+                k *= np.clip((snow_progress * 1.25 - nz_arr / 255.0) * 6.0, 0.0, 1.0)
+
+        src[:, :, 3] = np.clip(src[:, :, 3] * k, 0, 255)
+        return Image.fromarray(src.astype(np.uint8), mode="RGBA")
+
+    def _build_masked_tree(self) -> Optional[Image.Image]:
+        """Build contribution-grown trunk image with optional inactivity droop warp."""
+        tree_img = self._apply_growth_mask(self.assets.get_image("tree"))
+        if tree_img is None:
+            return None
+        if self.state.inactive < 3:
+            return tree_img
+
+        # Apply progressive downward branch sag on outer canopy wings
+        arr = np.array(tree_img)
+        h, w, _ = arr.shape
+        xs = np.arange(w, dtype=np.float32)
+        droop_factor = min(1.0, self.state.inactive / 14.0)
+        # No sag at trunk center (|x - ax| <= 75), smooth increase toward outer wings
+        wing = np.clip((np.abs(xs - float(self.ax)) - 75.0) / 400.0, 0.0, 1.0)
+        dy_col = np.round((wing ** 1.3) * droop_factor * 20.0).astype(np.int32)
+
+        out = np.zeros_like(arr)
+        ys = np.arange(h, dtype=np.int32)[:, None]
+        src_y = ys - dy_col[None, :]
+        valid = (src_y >= 0) & (src_y < h)
+        # Keep pot-rim/root base anchored below y=480
+        valid &= (ys < 490) | (dy_col[None, :] == 0)
+        safe_y = np.clip(src_y, 0, h - 1)
+        out[ys, np.arange(w)[None, :]] = np.where(
+            valid[:, :, None], arr[safe_y, np.arange(w)[None, :]], arr[ys, np.arange(w)[None, :]]
+        )
+        return Image.fromarray(out, mode="RGBA")
+
+    def _build_themed_pot(self) -> Optional[Image.Image]:
+        """Apply state.theme ('Tokoname', 'Natural', 'Dark', or language glaze) to pot sprite."""
+        theme = (self.state.theme or "Tokoname").strip()
+        theme_low = theme.lower()
+
+        if theme_low == "natural":
+            base_pot = self.assets.get_image("pot") or self.assets.get_image("pot_weathered")
+        else:
+            base_pot = self.assets.get_image("pot_weathered") or self.assets.get_image("pot")
+
+        if base_pot is None:
+            return None
+
+        if theme_low in ("tokoname", "natural"):
+            pot = base_pot.copy()
+        elif theme_low == "dark":
+            arr = np.array(base_pot, dtype=np.float32)
+            alpha = arr[:, :, 3] > 10
+            lum = 0.2126 * arr[:, :, 0] + 0.7152 * arr[:, :, 1] + 0.0722 * arr[:, :, 2]
+            t = np.clip(lum / 180.0, 0.0, 1.0)
+            arr[:, :, 0] = np.where(alpha, 24.0 + 52.0 * (t ** 0.9), arr[:, :, 0])
+            arr[:, :, 1] = np.where(alpha, 26.0 + 54.0 * (t ** 0.9), arr[:, :, 1])
+            arr[:, :, 2] = np.where(alpha, 32.0 + 64.0 * (t ** 0.9), arr[:, :, 2])
+            pot = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), mode="RGBA")
+        else:
+            # Language or custom ceramic glaze tint
+            glaze = _lang_color(theme)
+            arr = np.array(base_pot, dtype=np.float32)
+            alpha = arr[:, :, 3] > 10
+            lum = (0.2126 * arr[:, :, 0] + 0.7152 * arr[:, :, 1] + 0.0722 * arr[:, :, 2]) / 180.0
+            t = np.clip(lum, 0.18, 1.25)
+            for ch in range(3):
+                target = glaze[ch] * t
+                arr[:, :, ch] = np.where(alpha, arr[:, :, ch] * 0.42 + target * 0.58, arr[:, :, ch])
+            pot = Image.fromarray(np.clip(arr, 0, 255).astype(np.uint8), mode="RGBA")
+
+        return pot
 
     def _get_grown_points(self) -> List[List[int]]:
         """Return branch skeleton points unlocked by current contributions."""
@@ -42,7 +187,6 @@ class BonsaiRenderer:
         if not pts:
             mx0 = self.ax + 13
             my0 = self.ay + 24
-            # Synthetic canopy anchor clusters for zero-asset procedural mode
             clusters = [
                 (mx0 - 160, my0 - 170, 50), (mx0 + 170, my0 - 230, 80),
                 (mx0 - 120, my0 - 290, 120), (mx0 + 110, my0 - 340, 160),
@@ -56,9 +200,7 @@ class BonsaiRenderer:
                     ang = (k * 2.39996)
                     rad = 8.0 + (k % 9) * 8.5
                     pts.append([int(cx + math.cos(ang) * rad * 1.4), int(cy + math.sin(ang) * rad * 0.75), order])
-        s_frac = 0.36 + 0.64 * (min(1.0, self.state.contrib / 1500.0) ** 0.7)
-        s_idx = int(s_frac * 255)
-        grown = [p for p in pts if p[2] <= s_idx and 15 <= p[1] <= 475]
+        grown = [p for p in pts if p[2] <= self._s_idx and 15 <= p[1] <= 475]
         return grown or pts[:40]
 
     def _init_sprite_caches(self):
@@ -130,12 +272,15 @@ class BonsaiRenderer:
         # 1. Ground Contact Shadow
         self._draw_contact_shadow(canvas)
 
-        # 2. Weathered Tokoname Pot
-        pot_img = self.assets.get_image("pot_weathered")
-        if pot_img:
-            canvas.alpha_composite(pot_img, (M, M))
+        # 2. Themed Bonsai Pot (Tokoname, Natural, Dark, or Language Glaze)
+        if self._themed_pot is not None:
+            canvas.alpha_composite(self._themed_pot, (M, M))
         else:
             self._draw_procedural_pot(canvas)
+
+        # 2b. Deterministic Language Potter's Hanko & Glaze Accents
+        if self._top_langs:
+            self._draw_language_accents(canvas)
 
         # 3. Seasonal Soil & Fallen Detritus
         self._draw_soil_season(canvas, t_norm)
@@ -143,9 +288,10 @@ class BonsaiRenderer:
         # 4. Ancient Wabi-Sabi Creeping Moss over Rim
         self._draw_moss_creep(canvas)
 
-        # 5. Tree Trunk with Sway Physics
-        sway = math.sin(t_norm * TAU) * 0.016
-        sway_px = math.sin(t_norm * TAU) * 6.0
+        # 5. Tree Trunk with Sway Physics (reduced sway under inactivity stress)
+        sway_scale = 1.0 - 0.5 * min(1.0, self.state.inactive / 10.0)
+        sway = math.sin(t_norm * TAU) * 0.016 * sway_scale
+        sway_px = math.sin(t_norm * TAU) * 6.0 * sway_scale
         self._draw_tree_trunk(canvas, sway, sway_px)
 
         # 6. Seasonal Foliage (Blossoms / Leaves / Snow Mounds)
@@ -304,44 +450,104 @@ class BonsaiRenderer:
 
         canvas.alpha_composite(moss_img)
 
+    def _draw_language_accents(self, canvas: Image.Image):
+        """Render deterministic programming-language ceramic seal & top-3 legend."""
+        layer = Image.new("RGBA", (self.cw, self.ch), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(layer)
+
+        mx0 = M + self.ax + 13
+        my0 = M + self.ay + 24
+
+        # Subtle glazed ceramic hanko stamps on front of pot (up to 3 top languages)
+        n_langs = len(self._top_langs)
+        for idx, (name, pct, rgb) in enumerate(self._top_langs):
+            sx = mx0 - (n_langs - 1) * 14 + idx * 28
+            sy = my0 + 46
+            if 0 <= sx < self.cw and 0 <= sy < self.ch:
+                draw.rounded_rectangle(
+                    [sx - 8, sy - 8, sx + 8, sy + 8],
+                    radius=3,
+                    fill=(rgb[0], rgb[1], rgb[2], 210),
+                    outline=(255, 248, 240, 175),
+                    width=1,
+                )
+
+        # Compact top-3 language indicator row tucked cleanly below pot shadow
+        bar_y = min(self.ch - 22, my0 + 118)
+        if bar_y > 0 and self.cw >= 320:
+            x_cursor = max(16, min(self.cw - 240, mx0 - 115))
+            for name, pct, rgb in self._top_langs:
+                label = f"{name} {int(round(pct))}%"
+                if x_cursor + 70 > self.cw - 8:
+                    break
+                draw.ellipse([x_cursor, bar_y + 3, x_cursor + 8, bar_y + 11], fill=(rgb[0], rgb[1], rgb[2], 235))
+                text_col = (230, 235, 242, 220) if self.state.background == "dark" else (110, 95, 102, 220)
+                draw.text((x_cursor + 12, bar_y), label, fill=text_col)
+                x_cursor += 16 + len(label) * 6 + 10
+
+        canvas.alpha_composite(layer)
+
     def _draw_procedural_pot(self, canvas: Image.Image):
-        """Procedurally render an authentic Japanese Tokoname terracotta bonsai pot."""
+        """Procedurally render a Japanese bonsai pot respecting state.theme."""
         pot_layer = Image.new("RGBA", (self.cw, self.ch), (0, 0, 0, 0))
         draw = ImageDraw.Draw(pot_layer)
 
         mx0 = M + self.ax + 13
         my0 = M + self.ay + 24
-        
+
         top_y = my0
         bot_y = my0 + 74
         rx_top = 188
         rx_bot = 162
 
+        theme_low = (self.state.theme or "Tokoname").strip().lower()
+        if theme_low == "dark":
+            body_top = (58, 60, 68)
+            foot_col = (34, 36, 42, 255)
+            rim_hi = (78, 80, 90, 255)
+            rim_mid = (52, 54, 62, 255)
+        elif theme_low == "natural":
+            body_top = (154, 126, 98)
+            foot_col = (98, 78, 58, 255)
+            rim_hi = (170, 142, 114, 255)
+            rim_mid = (142, 116, 90, 255)
+        elif theme_low == "tokoname":
+            body_top = (128, 58, 42)
+            foot_col = (75, 32, 22, 255)
+            rim_hi = (142, 64, 46, 255)
+            rim_mid = (120, 52, 36, 255)
+        else:
+            c = _lang_color(self.state.theme)
+            body_top = (int(c[0] * 0.72), int(c[1] * 0.72), int(c[2] * 0.72))
+            foot_col = (int(c[0] * 0.45), int(c[1] * 0.45), int(c[2] * 0.45), 255)
+            rim_hi = (min(255, int(c[0] * 0.85)), min(255, int(c[1] * 0.85)), min(255, int(c[2] * 0.85)), 255)
+            rim_mid = (body_top[0], body_top[1], body_top[2], 255)
+
         # 1. Sculpted Arched Feet (Kumokura cloud feet)
-        draw.polygon([(mx0 - 150, bot_y), (mx0 - 105, bot_y), (mx0 - 110, bot_y + 26), (mx0 - 146, bot_y + 26)], fill=(75, 32, 22, 255))
-        draw.ellipse([mx0 - 148, bot_y + 18, mx0 - 108, bot_y + 27], fill=(55, 22, 14, 255))
-        draw.polygon([(mx0 + 105, bot_y), (mx0 + 150, bot_y), (mx0 + 146, bot_y + 26), (mx0 + 110, bot_y + 26)], fill=(75, 32, 22, 255))
-        draw.ellipse([mx0 + 108, bot_y + 18, mx0 + 148, bot_y + 27], fill=(55, 22, 14, 255))
+        draw.polygon([(mx0 - 150, bot_y), (mx0 - 105, bot_y), (mx0 - 110, bot_y + 26), (mx0 - 146, bot_y + 26)], fill=foot_col)
+        draw.ellipse([mx0 - 148, bot_y + 18, mx0 - 108, bot_y + 27], fill=(foot_col[0] // 2, foot_col[1] // 2, foot_col[2] // 2, 255))
+        draw.polygon([(mx0 + 105, bot_y), (mx0 + 150, bot_y), (mx0 + 146, bot_y + 26), (mx0 + 110, bot_y + 26)], fill=foot_col)
+        draw.ellipse([mx0 + 108, bot_y + 18, mx0 + 148, bot_y + 27], fill=(foot_col[0] // 2, foot_col[1] // 2, foot_col[2] // 2, 255))
 
         # 2. Main Pot Body with subtle clay gradient shading
         for y_step in range(int(bot_y - top_y)):
             frac = y_step / float(bot_y - top_y)
             y = int(top_y + y_step)
             cur_rx = int(rx_top * (1.0 - frac) + rx_bot * frac)
-            r = int(128 - frac * 32)
-            g = int(58 - frac * 20)
-            b = int(42 - frac * 16)
+            r = max(0, int(body_top[0] * (1.0 - 0.25 * frac)))
+            g = max(0, int(body_top[1] * (1.0 - 0.30 * frac)))
+            b = max(0, int(body_top[2] * (1.0 - 0.32 * frac)))
             draw.line([(mx0 - cur_rx, y), (mx0 + cur_rx, y)], fill=(r, g, b, 255), width=1)
             draw.line([(mx0 - cur_rx, y), (mx0 - cur_rx + 8, y)], fill=(int(r * 0.7), int(g * 0.7), int(b * 0.7), 255))
             draw.line([(mx0 + cur_rx - 8, y), (mx0 + cur_rx, y)], fill=(int(r * 0.8), int(g * 0.8), int(b * 0.8), 255))
 
         # Bottom rounded hull
-        draw.ellipse([mx0 - rx_bot, bot_y - 12, mx0 + rx_bot, bot_y + 12], fill=(85, 36, 26, 255))
+        draw.ellipse([mx0 - rx_bot, bot_y - 12, mx0 + rx_bot, bot_y + 12], fill=foot_col)
 
-        # 3. Outer Ceramic Rim & Lip (Tokoname satin clay bevel)
-        draw.ellipse([mx0 - rx_top - 3, top_y - 16, mx0 + rx_top + 3, top_y + 16], fill=(142, 64, 46, 255))
-        draw.ellipse([mx0 - rx_top, top_y - 14, mx0 + rx_top, top_y + 14], fill=(120, 52, 36, 255))
-        draw.ellipse([mx0 - rx_top + 4, top_y - 12, mx0 + rx_top - 4, top_y + 12], fill=(70, 30, 20, 255))
+        # 3. Outer Ceramic Rim & Lip
+        draw.ellipse([mx0 - rx_top - 3, top_y - 16, mx0 + rx_top + 3, top_y + 16], fill=rim_hi)
+        draw.ellipse([mx0 - rx_top, top_y - 14, mx0 + rx_top, top_y + 14], fill=rim_mid)
+        draw.ellipse([mx0 - rx_top + 4, top_y - 12, mx0 + rx_top - 4, top_y + 12], fill=foot_col)
 
         canvas.alpha_composite(pot_layer)
 
@@ -428,29 +634,23 @@ class BonsaiRenderer:
             sx = orig[0] + sway_px * h_frac
             sy = orig[1]
             target_sway_x = tx + sway_px * ((my0 - ty) / 400.0)
-            
+            droop_y = self._droop_px(tx - M, ty - M)
+
             mid_x = (sx + target_sway_x) * 0.5 + (15 if tx > sx else -15)
-            mid_y = (sy + ty) * 0.5 - 10
-            
+            mid_y = (sy + ty) * 0.5 - 10 + droop_y * 0.45
+
             draw.line([(sx, sy), (mid_x, mid_y)], fill=bark_main, width=int(bw * 1.2))
-            draw.line([(mid_x, mid_y), (target_sway_x, ty)], fill=bark_main, width=int(bw))
+            draw.line([(mid_x, mid_y), (target_sway_x, ty + droop_y)], fill=bark_main, width=int(bw))
 
         canvas.alpha_composite(tree_layer)
 
     def _draw_tree_trunk(self, canvas: Image.Image, sway: float, sway_px: float):
-        """Draw trunk skeleton masked by contributions level with sway physics."""
-        tree_img = self.assets.get_image("tree")
-        if not tree_img:
+        """Draw trunk skeleton masked by contributions level (bi.png) with sway & droop."""
+        if self._masked_tree is None:
             self._draw_procedural_tree(canvas, sway, sway_px)
             return
 
-        # Growth scaling: contributions determine branch reach
-        pts = self.assets.points
-        s_idx = min(len(pts), int((self.state.contrib / 1500.0) * len(pts)))
-        
-        # Apply sway transformation
-        trunk_frame = tree_img.copy()
-        canvas.alpha_composite(trunk_frame, (int(M + sway_px * 0.4), M))
+        canvas.alpha_composite(self._masked_tree, (int(M + sway_px * 0.4), M))
 
     def _draw_foliage(self, canvas: Image.Image, t_norm: float, sway: float, sway_px: float):
         """Draw blossoms (spring), leaves & cherries (summer), fall foliage (autumn), or snow (winter)."""
@@ -461,7 +661,10 @@ class BonsaiRenderer:
 
         season = self.state.season
         streak = self.state.streak
+        inact = self.state.inactive
         density = min(1.0, 0.28 + (streak / 90.0) * 0.72)
+        inact_drop = 0.85 if inact >= 12 else (0.50 if inact >= 8 else (0.20 if inact >= 3 else 0.0))
+        density *= (1.0 - inact_drop)
 
         def _paste_sprites(sprites: List[Image.Image], count: int, step: int, y_offset: float = 0.0):
             n_sp = len(sprites)
@@ -469,83 +672,101 @@ class BonsaiRenderer:
             for i in range(count):
                 p = grown[(i * step) % n_pts]
                 sp = sprites[i % n_sp]
+                droop = self._droop_px(p[0], p[1])
                 bx = int(M + p[0] + sway_px * (1.0 - p[1] / 520.0) - sp.width * 0.5)
-                by = int(M + p[1] + y_offset - sp.height * 0.5)
+                by = int(M + p[1] + y_offset + droop - sp.height * 0.5)
                 foliage_img.alpha_composite(sp, (bx, by))
 
         if season == "spring":
-            n_fl = max(24, int(len(grown) * 0.72 * density))
+            n_fl = max(8, int(len(grown) * 0.72 * density))
             if self._fl_sprites:
                 _paste_sprites(self._fl_sprites, n_fl, 5)
             else:
                 for i in range(n_fl):
                     p = grown[(i * 5) % len(grown)]
+                    droop = self._droop_px(p[0], p[1])
                     bx = M + p[0] + sway_px * (1.0 - p[1] / 520.0)
-                    by = M + p[1]
+                    by = M + p[1] + droop
                     r = 9.0 + (i % 5) * 1.8
-                    draw.ellipse([bx - r, by - r * 0.85, bx + r, by + r * 0.85], fill=(255, 192, 210, 225))
+                    petal_col = (195, 145, 130, 210) if inact >= 8 else (255, 192, 210, 225)
+                    draw.ellipse([bx - r, by - r * 0.85, bx + r, by + r * 0.85], fill=petal_col)
                     draw.ellipse([bx - r * 0.65, by - r * 0.55, bx + r * 0.65, by + r * 0.55], fill=(255, 236, 244, 240))
                     draw.ellipse([bx - 2.0, by - 2.0, bx + 2.0, by + 2.0], fill=(225, 80, 115, 255))
 
         elif season == "summer":
-            n_lf = max(28, int(len(grown) * 0.78 * density))
+            n_lf = max(10, int(len(grown) * 0.78 * density))
             if self._lf_summer:
                 _paste_sprites(self._lf_summer, n_lf, 7)
             else:
                 for i in range(n_lf):
                     p = grown[(i * 7) % len(grown)]
+                    droop = self._droop_px(p[0], p[1])
                     bx = M + p[0] + sway_px * (1.0 - p[1] / 520.0)
-                    by = M + p[1]
+                    by = M + p[1] + droop
                     lw, lh = 13.5, 8.0
-                    c = (42, 112, 52, 230) if i % 3 != 0 else (68, 148, 72, 235)
+                    if inact >= 8:
+                        c = (138, 108, 52, 220)
+                    else:
+                        c = (42, 112, 52, 230) if i % 3 != 0 else (68, 148, 72, 235)
                     draw.ellipse([bx - lw, by - lh, bx + lw, by + lh], fill=c)
 
             # Hanging ripe cherries nestled under summer canopy
-            n_cherries = max(6, min(36, int(12 + (streak / 100.0) * 24)))
+            n_cherries = max(4, min(36, int((12 + (streak / 100.0) * 24) * (1.0 - inact_drop * 0.7))))
             for i in range(n_cherries):
                 p = grown[(i * 29 + 11) % len(grown)]
                 if p[1] > 420:
                     continue
+                droop = self._droop_px(p[0], p[1])
                 bx = M + p[0] + sway_px * (1.0 - p[1] / 520.0)
-                by = M + p[1] + 6
-                # Curved stems
+                by = M + p[1] + droop + 6
                 draw.line([(bx, by - 4), (bx - 5, by + 11)], fill=(65, 110, 42, 240), width=2)
                 draw.line([(bx, by - 4), (bx + 6, by + 13)], fill=(65, 110, 42, 240), width=2)
-                # Twin glossy cherries
                 for cx, cy in ((bx - 5, by + 12), (bx + 6, by + 14)):
                     draw.ellipse([cx - 5.5, cy - 5.5, cx + 5.5, cy + 5.5], fill=(195, 20, 42, 255))
                     draw.ellipse([cx - 4.0, cy - 4.0, cx + 2.5, cy + 2.5], fill=(230, 42, 65, 255))
                     draw.ellipse([cx - 2.8, cy - 3.0, cx - 0.8, cy - 1.0], fill=(255, 235, 240, 240))
 
         elif season == "autumn":
-            n_lf = max(24, int(len(grown) * 0.70 * density))
+            n_lf = max(8, int(len(grown) * 0.70 * density))
             if self._lf_autumn:
                 _paste_sprites(self._lf_autumn, n_lf, 7)
             else:
                 pal = [(201, 42, 42, 230), (217, 72, 15, 230), (230, 119, 0, 235), (250, 176, 5, 240)]
                 for i in range(n_lf):
                     p = grown[(i * 7) % len(grown)]
+                    droop = self._droop_px(p[0], p[1])
                     bx = M + p[0] + sway_px * (1.0 - p[1] / 520.0)
-                    by = M + p[1]
+                    by = M + p[1] + droop
                     lw, lh = 13.0, 7.5
                     draw.ellipse([bx - lw, by - lh, bx + lw, by + lh], fill=pal[i % len(pal)])
 
         elif season == "winter" and self.state.snow:
-            snow_img = self.assets.get_image("snow")
-            sn2_img = self.assets.get_image("sn2")
             sx_off = int(M + sway_px * 0.4)
-            if snow_img:
-                foliage_img.alpha_composite(snow_img, (sx_off, M))
-            if sn2_img:
-                foliage_img.alpha_composite(sn2_img, (sx_off, M))
-            if not snow_img and not sn2_img:
+            if self._masked_snow is not None:
+                foliage_img.alpha_composite(self._masked_snow, (sx_off, M))
+            if self._masked_sn2 is not None:
+                foliage_img.alpha_composite(self._masked_sn2, (sx_off, M))
+            if self._masked_snow is None and self._masked_sn2 is None:
                 for i in range(min(len(grown), 140)):
                     p = grown[(i * 6) % len(grown)]
+                    droop = self._droop_px(p[0], p[1])
                     bx = M + p[0] + sway_px * (1.0 - p[1] / 520.0)
-                    by = M + p[1] - 4
+                    by = M + p[1] + droop - 4
                     sr = 8.0 + (i % 4) * 2.5
                     draw.ellipse([bx - sr, by - sr * 0.5, bx + sr, by + sr * 0.5], fill=(235, 244, 255, 235))
                     draw.ellipse([bx - sr * 0.6, by - sr * 0.35, bx + sr * 0.6, by + sr * 0.35], fill=(255, 255, 255, 248))
+
+        # Deterministic language-colored botanical blossom/dew highlights on canopy
+        if self._top_langs and season != "winter":
+            n_acc = min(36, max(9, len(grown) // 25))
+            for i in range(n_acc):
+                lang_rgb = self._top_langs[i % len(self._top_langs)][2]
+                p = grown[(i * 19 + 3) % len(grown)]
+                droop = self._droop_px(p[0], p[1])
+                bx = M + p[0] + sway_px * (1.0 - p[1] / 520.0)
+                by = M + p[1] + droop
+                draw.ellipse([bx - 3.5, by - 3.5, bx + 3.5, by + 3.5], fill=(lang_rgb[0], lang_rgb[1], lang_rgb[2], 210))
+                draw.ellipse([bx - 1.4, by - 1.4, bx + 1.4, by + 1.4], fill=(255, 255, 255, 220))
 
         canvas.alpha_composite(foliage_img)
 
@@ -587,8 +808,9 @@ class BonsaiRenderer:
         now = t_norm * TAU
         for i, p in enumerate(self.lights):
             b = 0.72 + 0.28 * math.sin(now * p["spd"] + p["ph"])
+            droop = self._droop_px(p["x"], p["y"])
             lx = M + p["x"] + sway_px * (1.0 - p["y"] / 520.0)
-            ly = M + p["y"]
+            ly = M + p["y"] + droop
             c = p["c"]
 
             # Outer and inner radiant glow

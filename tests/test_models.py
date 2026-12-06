@@ -26,10 +26,28 @@ class TestBonsaiModels(unittest.TestCase):
         self.assertEqual(resolve_season(datetime(2026, 10, 10)), "autumn")
         self.assertEqual(resolve_season(datetime(2026, 1, 5)), "winter")
 
+    def test_season_calendar_boundaries(self):
+        # Feb/Mar transition (including leap year Feb 29)
+        self.assertEqual(resolve_season(datetime(2024, 2, 29)), "winter")
+        self.assertEqual(resolve_season(datetime(2026, 2, 28)), "winter")
+        self.assertEqual(resolve_season(datetime(2026, 3, 1)), "spring")
+        # Spring/Summer/Autumn/Winter transitions
+        self.assertEqual(resolve_season(datetime(2026, 5, 31)), "spring")
+        self.assertEqual(resolve_season(datetime(2026, 6, 1)), "summer")
+        self.assertEqual(resolve_season(datetime(2026, 8, 31)), "summer")
+        self.assertEqual(resolve_season(datetime(2026, 9, 1)), "autumn")
+        self.assertEqual(resolve_season(datetime(2026, 11, 30)), "autumn")
+        self.assertEqual(resolve_season(datetime(2026, 12, 1)), "winter")
+
     def test_festive_detection(self):
         self.assertTrue(is_festive_season(datetime(2026, 12, 15)))
         self.assertTrue(is_festive_season(datetime(2026, 1, 3)))
         self.assertFalse(is_festive_season(datetime(2026, 6, 1)))
+        # Exact holiday boundaries (Dec 1 - Jan 6)
+        self.assertFalse(is_festive_season(datetime(2026, 11, 30)))
+        self.assertTrue(is_festive_season(datetime(2026, 12, 1)))
+        self.assertTrue(is_festive_season(datetime(2027, 1, 6)))
+        self.assertFalse(is_festive_season(datetime(2027, 1, 7)))
 
 if __name__ == "__main__":
     unittest.main()

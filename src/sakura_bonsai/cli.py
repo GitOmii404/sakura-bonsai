@@ -39,12 +39,14 @@ def main():
     p_render.add_argument("--frames", "-f", type=int, default=32, help="Number of animation frames in looping GIF")
     p_render.add_argument("--fps", type=int, default=24, help="Frames per second")
     p_render.add_argument("--still", action="store_true", help="Render a still PNG instead of GIF")
+    p_render.add_argument("--strict", action="store_true", help="Fail if live GitHub stats cannot be fetched (disallow mock fallback)")
 
     # 2. collect command
     p_collect = subparsers.add_parser("collect", help="Fetch and inspect GitHub contribution stats")
     p_collect.add_argument("--user", "-u", type=str, required=True, help="GitHub username")
     p_collect.add_argument("--token", "-t", type=str, default=None, help="GitHub token")
     p_collect.add_argument("--output", "-o", type=str, default=None, help="Output JSON path")
+    p_collect.add_argument("--strict", action="store_true", help="Fail if live GitHub stats cannot be fetched (disallow mock fallback)")
 
     # 3. demo command
     p_demo = subparsers.add_parser("demo", help="Generate sample animations for all 4 seasons")
@@ -54,7 +56,7 @@ def main():
 
     if args.command == "collect":
         collector = GitHubCollector(token=args.token)
-        stats = collector.collect(args.user)
+        stats = collector.collect(args.user, allow_mock=not args.strict)
         output_json = json.dumps(stats, indent=2)
         if args.output:
             with open(args.output, "w", encoding="utf-8") as f:
@@ -68,25 +70,36 @@ def main():
         contrib = args.contrib
         streak = args.streak
         inactive = args.inactive
+        longest_streak = 0
+        consistency_pct = 0.0
+        data_source = "manual"
         langs = {}
 
         if contrib is None or streak is None:
             collector = GitHubCollector(token=args.token)
             logger.info(f"Fetching GitHub stats for @{args.user}...")
-            stats = collector.collect(args.user)
+            stats = collector.collect(args.user, allow_mock=not args.strict)
             if contrib is None:
                 contrib = stats.get("contrib", 450)
             if streak is None:
                 streak = stats.get("streak", 25)
             if inactive is None:
                 inactive = stats.get("inactive", 0)
+            longest_streak = stats.get("longest_streak", 0)
+            consistency_pct = stats.get("consistency_pct", 0.0)
+            data_source = stats.get("source", "unknown")
             langs = stats.get("languages", {})
+            if stats.get("is_fallback"):
+                logger.warning(f"⚠️ Using fallback stats ({data_source}): {stats.get('warning', '')}")
 
         state = BonsaiState(
             username=args.user,
             contrib=contrib,
             streak=streak,
+            longest_streak=longest_streak,
+            consistency_pct=consistency_pct,
             inactive=inactive or 0,
+            data_source=data_source,
             season="auto",
             theme=args.theme,
             pack=args.pack,
@@ -98,7 +111,11 @@ def main():
             languages=langs
         )
 
-        logger.info(f"🌸 Bonsai: @{state.username} | {state.stage_name} | Contrib: {state.contrib} | Streak: {state.streak}d | Inactive: {state.inactive}d | Season: {state.season.title()}")
+        logger.info(
+            f"🌸 Bonsai: @{state.username} | {state.stage_name} | Contrib: {state.contrib} | "
+            f"Streak: {state.streak}d (Best: {state.longest_streak}d, Consistency: {state.consistency_pct}%) | "
+            f"Inactive: {state.inactive}d | Season: {state.season.title()} | Theme: {state.theme} | Source: {state.data_source}"
+        )
 
         if args.still or args.output.lower().endswith(".png"):
             out = render_bonsai_png(state, args.output)

@@ -12,7 +12,10 @@ class BonsaiState:
     username: str = "bonsai-user"
     contrib: int = 900          # Total contributions (determines branch growth & maturity)
     streak: int = 45            # Consecutive commit streak (determines blossoms, leaves, moss creep)
+    longest_streak: int = 0     # Longest commit streak in the contribution window
+    consistency_pct: float = 0.0 # Rolling active contribution days percentage (0-100)
     inactive: int = 0           # Days since last contribution (causes droop, drought fissures, scorching)
+    data_source: str = "manual" # 'github_graphql', 'github_rest', 'mock', or 'manual'
     season: str = "auto"        # 'spring', 'summer', 'autumn', 'winter', or 'auto'
     theme: str = "Tokoname"     # 'Tokoname', 'Natural', 'JavaScript', 'Python', 'Rust', 'Go', 'Java', 'Dark'
     pack: str = "default"       # Art pack name or directory ('default', 'code', 'minimal', or custom path)
