@@ -82,5 +82,25 @@ class TestBonsaiRenderer(unittest.TestCase):
                 above = arr[: max(0, min_branch_y - 10), :, 3]
                 self.assertEqual(int((above > 0).sum()), 0)
 
+    def test_summer_mejiro_bird_family_renders_when_active(self):
+        from PIL import Image
+        active = BonsaiRenderer(BonsaiState(contrib=800, streak=60, inactive=0, season="summer"))
+        inactive = BonsaiRenderer(BonsaiState(contrib=800, streak=60, inactive=8, season="summer"))
+        c_act = Image.new("RGBA", (active.cw, active.ch), (0, 0, 0, 0))
+        c_inact = Image.new("RGBA", (inactive.cw, inactive.ch), (0, 0, 0, 0))
+        active._draw_seasonal_visitors(c_act, 0.25, 0.0)
+        inactive._draw_seasonal_visitors(c_inact, 0.25, 0.0)
+        arr_act = np.array(c_act)
+        self.assertGreater(int((arr_act[:, :, 3] > 0).sum()), 0)
+        self.assertGreater(int((arr_act[:, : active.cw // 2, 3] > 0).sum()), 0)
+        self.assertGreater(int((arr_act[:, active.cw // 2 :, 3] > 0).sum()), 0)
+        self.assertEqual(int((np.array(c_inact)[:, :, 3] > 0).sum()), 0)
+
+    def test_summer_bird_loop_is_seamless_at_boundary(self):
+        renderer = BonsaiRenderer(BonsaiState(contrib=900, streak=60, inactive=0, season="summer"))
+        f0 = np.array(renderer.render_frame(0.0))
+        f1 = np.array(renderer.render_frame(1.0))
+        self.assertTrue(np.array_equal(f0, f1))
+
 if __name__ == "__main__":
     unittest.main()

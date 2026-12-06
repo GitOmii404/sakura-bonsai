@@ -20,8 +20,8 @@
 - 🌿 **Activity-Driven Botanical Growth**: Branches, trunk girth, and roots mature with your total GitHub contributions (`Seedling` < 50, `Sapling` < 300, `Bonsai` ≥ 300).
 - 🌸 **Four Dynamic Seasons (Strictly Real-World Calendar Sync)**:
   - Synchronizes automatically with real-world calendar months (`season: auto` cannot be overridden — your bonsai tree naturally matures through the year in real time).
-  - **Spring (Mar–May)**: Soft cherry blossoms flutter on boughs while pink petals drift in the wind.
-  - **Summer (Jun–Aug)**: Lush emerald leaves and hanging cherries flourish on the canopy.
+  - **Spring (Mar–May)**: Soft cherry blossoms flutter on boughs while pink petals drift and a swallowtail butterfly visits the blooms.
+  - **Summer (Jun–Aug)**: Lush emerald canopy with morning dew, soft summer rain, drifting breeze leaves, and a growing *Mejiro* bird family (nest building → chicks → 6 birds flying & playing).
   - **Autumn (Sep–Nov)**: Fiery crimson, blazing orange, and golden foliage carpet the pot.
   - **Winter (Dec–Feb)**: Pillowy snow mounds blanket the branches with crystalline snowflakes drifting down.
 - 🏺 **Antique Weathered Tokoname Pot**:
@@ -47,16 +47,16 @@ Sakura Bonsai **automatically simulates real-world seasons** in sync with the ca
 <table>
   <tr>
     <th align="center">🌸 Spring (Mar – May)</th>
-    <th align="center">🍒 Summer (Jun – Aug)</th>
+    <th align="center">🌿 Summer (Jun – Aug)</th>
   </tr>
   <tr>
     <td align="center">
       <img src="examples/sample_spring.gif" width="350" alt="Sakura Bonsai Spring Simulation" /><br />
-      <em>Cherry blossoms &amp; drifting pink petals</em>
+      <em>Cherry blossoms, drifting petals &amp; pollinator butterfly</em>
     </td>
     <td align="center">
       <img src="examples/sample_summer.gif" width="350" alt="Sakura Bonsai Summer Simulation" /><br />
-      <em>Lush emerald canopy &amp; hanging cherries</em>
+      <em>Emerald canopy, woven nest &amp; Mejiro family</em>
     </td>
   </tr>
   <tr>
@@ -80,8 +80,8 @@ Sakura Bonsai **automatically simulates real-world seasons** in sync with the ca
 
 | Months | Active Season | Simulated Atmosphere |
 | :--- | :--- | :--- |
-| **March – May** | 🌸 **Spring** | Soft pink sakura blossoms cover the boughs while petals drift across the pot. |
-| **June – August** | 🍒 **Summer** | Dense emerald foliage flourishes with glossy twin cherries hanging from branches. |
+| **March – May** | 🌸 **Spring** | Soft pink sakura blossoms cover the boughs while petals drift and a butterfly visits the blooms. |
+| **June – August** | 🌿 **Summer** | Dense emerald foliage with morning dew, *Tsuyu* rain, and a growing *Mejiro* bird family (nest → chicks → 6 birds flying & playing). |
 | **September – November** | 🍁 **Autumn** | Canopy shifts to crimson, burnt orange, and gold with falling leaves carpeting the soil. |
 | **December – February** | ❄️ **Winter** | Snow settles over the branches and pot soil as crystalline snowflakes drift downward. |
 | **Dec 1 – Jan 6** | 🕯️ **Holiday Window** | Twinkling multi-colored fairy lights automatically illuminate the branches with rim reflections. |

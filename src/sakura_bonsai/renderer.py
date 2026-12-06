@@ -6,6 +6,7 @@ and dynamic festive lights.
 """
 
 import math
+from datetime import datetime
 import numpy as np
 from PIL import Image, ImageDraw
 from typing import Tuple, List, Dict, Any, Optional
@@ -265,6 +266,7 @@ class BonsaiRenderer:
 
     def render_frame(self, t_norm: float) -> Image.Image:
         """Render a single frame for phase t_norm in [0, 1]."""
+        t_norm = t_norm % 1.0
         # Canvas layers:
         # Base RGBA canvas (1080 x 770)
         canvas = Image.new("RGBA", (self.cw, self.ch), (0, 0, 0, 0))
@@ -297,8 +299,12 @@ class BonsaiRenderer:
         # 6. Seasonal Foliage (Blossoms / Leaves / Snow Mounds)
         self._draw_foliage(canvas, t_norm, sway, sway_px)
 
-        # 7. Dynamic Falling Particles (Petals / Leaves / Snowflakes)
+        # 7. Dynamic Falling Particles (Petals / Leaves / Snowflakes / Summer Fireflies)
         self._draw_particles(canvas, t_norm, sway_px)
+
+        # 7b. Ecological Visitors (Spring blossom butterfly; Summer perched Mejiro songbird)
+        if self.state.season in ("spring", "summer") and self.state.inactive < 6:
+            self._draw_seasonal_visitors(canvas, t_norm, sway_px)
 
         # 8. Festive Fairy Lights & Rim Reflections
         if self.state.festive and self.lights:
@@ -710,21 +716,20 @@ class BonsaiRenderer:
                         c = (42, 112, 52, 230) if i % 3 != 0 else (68, 148, 72, 235)
                     draw.ellipse([bx - lw, by - lh, bx + lw, by + lh], fill=c)
 
-            # Hanging ripe cherries nestled under summer canopy
-            n_cherries = max(4, min(36, int((12 + (streak / 100.0) * 24) * (1.0 - inact_drop * 0.7))))
-            for i in range(n_cherries):
-                p = grown[(i * 29 + 11) % len(grown)]
-                if p[1] > 420:
-                    continue
-                droop = self._droop_px(p[0], p[1])
-                bx = M + p[0] + sway_px * (1.0 - p[1] / 520.0)
-                by = M + p[1] + droop + 6
-                draw.line([(bx, by - 4), (bx - 5, by + 11)], fill=(65, 110, 42, 240), width=2)
-                draw.line([(bx, by - 4), (bx + 6, by + 13)], fill=(65, 110, 42, 240), width=2)
-                for cx, cy in ((bx - 5, by + 12), (bx + 6, by + 14)):
-                    draw.ellipse([cx - 5.5, cy - 5.5, cx + 5.5, cy + 5.5], fill=(195, 20, 42, 255))
-                    draw.ellipse([cx - 4.0, cy - 4.0, cx + 2.5, cy + 2.5], fill=(230, 42, 65, 255))
-                    draw.ellipse([cx - 2.8, cy - 3.0, cx - 0.8, cy - 1.0], fill=(255, 235, 240, 240))
+            if inact < 6:
+                # Morning dew sparkles & golden midsummer sunbeam glints on upper canopy
+                for i in range(0, min(len(grown), 320), 14):
+                    p = grown[i]
+                    if p[1] > 320:
+                        continue
+                    droop = self._droop_px(p[0], p[1])
+                    bx = M + p[0] + sway_px * (1.0 - p[1] / 520.0)
+                    by = M + p[1] + droop
+                    if i % 28 == 0:
+                        draw.ellipse([bx - 14, by - 14, bx + 14, by + 14], fill=(255, 232, 130, 26))
+                    else:
+                        draw.ellipse([bx - 2.0, by - 2.0, bx + 2.0, by + 2.0], fill=(235, 252, 248, 210))
+                        draw.ellipse([bx - 0.9, by - 0.9, bx + 0.9, by + 0.9], fill=(255, 255, 255, 245))
 
         elif season == "autumn":
             n_lf = max(8, int(len(grown) * 0.70 * density))
@@ -775,7 +780,7 @@ class BonsaiRenderer:
         part_img = Image.new("RGBA", (self.cw, self.ch), (0, 0, 0, 0))
         draw = ImageDraw.Draw(part_img)
         season = self.state.season
-        if season not in ("spring", "autumn", "winter"):
+        if season not in ("spring", "summer", "autumn", "winter"):
             return
 
         def R(seed):
@@ -838,6 +843,43 @@ class BonsaiRenderer:
                     (px + sa * pr * 0.55, py - ca * pr * 0.55),
                 ]
                 draw.polygon(pts_poly, fill=col)
+            elif season == "summer":
+                if i % 6 == 0:
+                    # Occasional lush green leaf drifting down in the summer breeze
+                    lr = 6.0 + (i % 3) * 1.0
+                    pts_poly = [
+                        (px + ca * lr, py + sa * lr),
+                        (px - sa * lr * 0.48, py + ca * lr * 0.48),
+                        (px - ca * lr, py - sa * lr),
+                        (px + sa * lr * 0.48, py - ca * lr * 0.48),
+                    ]
+                    c_lf = (52, 132, 58, alpha) if i % 12 == 0 else (76, 156, 76, alpha)
+                    draw.polygon(pts_poly, fill=c_lf)
+                elif i % 6 == 3:
+                    # Gentle early-summer Tsuyu mist raindrops
+                    rx = x_start - phase * 26.0
+                    ry = 40.0 + phase * (gy - 40.0)
+                    r_alpha = int(135 * fade)
+                    draw.line([(rx, ry - 7), (rx - 2, ry + 7)], fill=(145, 205, 245, r_alpha), width=1)
+                elif self.state.background == "dark":
+                    # Nocturnal summer fireflies (Hotaru) appear ONLY in night/dark background mode
+                    fy = y_start + math.sin(phase * TAU * 3.0 + i * 1.7) * 20.0 - phase * 26.0
+                    fx = x_start + math.cos(phase * TAU * 2.0 + i) * 32.0 - phase * 14.0
+                    pulse = 0.5 + 0.5 * abs(math.sin(t_norm * TAU + i * 2.1))
+                    f_alpha = int(210 * fade * pulse)
+                    if f_alpha > 4:
+                        r_glow = 6.5 + (i % 3) * 1.5
+                        draw.ellipse([fx - r_glow, fy - r_glow, fx + r_glow, fy + r_glow],
+                                     fill=(205, 255, 75, int(f_alpha * 0.45)))
+                        draw.ellipse([fx - 2.2, fy - 2.2, fx + 2.2, fy + 2.2],
+                                     fill=(255, 255, 230, f_alpha))
+                else:
+                    # Daytime sunlit pollen motes drifting softly in warm summer air
+                    my = y_start + math.sin(phase * TAU * 2.0 + i * 1.7) * 14.0 - phase * 18.0
+                    mx = x_start + math.cos(phase * TAU * 1.5 + i) * 22.0 - phase * 14.0
+                    m_alpha = int(145 * fade)
+                    if m_alpha > 4:
+                        draw.ellipse([mx - 1.8, my - 1.8, mx + 1.8, my + 1.8], fill=(245, 210, 110, m_alpha))
             elif season == "autumn":
                 cols = [(201, 42, 42), (217, 72, 15), (230, 119, 0), (250, 176, 5)]
                 c = cols[i % len(cols)]
@@ -851,6 +893,252 @@ class BonsaiRenderer:
                 draw.polygon(pts_poly, fill=(c[0], c[1], c[2], alpha))
 
         canvas.alpha_composite(part_img)
+
+    def _draw_mejiro_bird(
+        self,
+        draw: ImageDraw.ImageDraw,
+        bx: float,
+        by: float,
+        scale: float = 1.0,
+        direction: int = 1,
+        wing_flap: Optional[float] = None,
+        carry: Optional[str] = None,
+    ):
+        """Draw a Japanese Mejiro (white-eye) songbird perched or flying."""
+        if not (-55 <= bx <= self.cw + 55 and -55 <= by <= self.ch + 55):
+            return
+        d = 1.0 if direction >= 0 else -1.0
+        s = scale
+
+        if wing_flap is None:
+            draw.line([(bx - 2.2 * d * s, by + 3.4 * s), (bx - 3.4 * d * s, by + 7.8 * s)], fill=(36, 26, 18, 255), width=max(1, int(1.3 * s)))
+            draw.line([(bx + 2.2 * d * s, by + 3.4 * s), (bx + 1.2 * d * s, by + 7.8 * s)], fill=(36, 26, 18, 255), width=max(1, int(1.3 * s)))
+
+        # Tail feathers & moss-olive body with pale wingbar highlight
+        draw.polygon(
+            [(bx - 6 * d * s, by), (bx - 16.5 * d * s, by + 3.8 * s), (bx - 13.2 * d * s, by - 1.5 * s)],
+            fill=(54, 88, 34, 255),
+            outline=(30, 47, 20, 255),
+        )
+        draw.ellipse([bx - 8.6 * s, by - 5.6 * s, bx + 8.6 * s, by + 5.6 * s], fill=(118, 172, 62, 255), outline=(30, 47, 20, 255))
+        draw.line([(bx - 4.5 * s, by - 1.8 * s), (bx + 4.2 * s, by - 1.6 * s)], fill=(198, 224, 140, 255), width=max(1, int(1.2 * s)))
+        draw.ellipse([bx - 4.2 * s, by, bx + 6.4 * s, by + 4.8 * s], fill=(248, 242, 218, 255))
+        draw.ellipse([bx + 2.2 * d * s - 3.0 * s, by - 0.8 * s, bx + 2.2 * d * s + 5.2 * s, by + 3.2 * s], fill=(250, 222, 72, 255))
+
+        # Head, white eye-ring, pupil & beak
+        hx = bx + 6.2 * d * s
+        hy = by - 3.9 * s
+        draw.ellipse([hx - 4.4 * s, hy - 4.4 * s, hx + 4.4 * s, hy + 4.4 * s], fill=(130, 184, 70, 255), outline=(30, 47, 20, 255))
+        ex = hx + 1.3 * d * s
+        ey = hy - 0.4 * s
+        draw.ellipse([ex - 2.0 * s, ey - 2.0 * s, ex + 2.0 * s, ey + 2.0 * s], fill=(255, 255, 255, 255))
+        draw.ellipse([ex - 1.05 * s, ey - 1.05 * s, ex + 1.05 * s, ey + 1.05 * s], fill=(20, 16, 14, 255))
+        draw.polygon(
+            [(hx + 3.9 * d * s, hy - 0.8 * s), (hx + 7.8 * d * s, hy + 0.4 * s), (hx + 3.9 * d * s, hy + 1.3 * s)],
+            fill=(42, 36, 32, 255),
+        )
+        if carry == "twig":
+            draw.line([(hx + 5.2 * d * s, hy + 0.4 * s), (hx + 13.5 * d * s, hy - 1.6 * s)], fill=(110, 75, 43, 255), width=2)
+        elif carry == "food":
+            draw.ellipse([hx + 6.2 * d * s - 1.8 * s, hy - 1.1 * s, hx + 6.2 * d * s + 1.8 * s, hy + 2.5 * s], fill=(229, 72, 77, 255))
+
+        if wing_flap is not None:
+            wy = math.sin(wing_flap) * 13.2 * s
+            draw.polygon(
+                [(bx - 2 * d * s, by - 1 * s), (bx - 6 * d * s, by + wy), (bx - 12.2 * d * s, by + wy * 0.9), (bx + 2.2 * d * s, by)],
+                fill=(99, 148, 52, 255),
+                outline=(30, 47, 20, 255),
+            )
+
+    def _draw_bird_nest(self, draw: ImageDraw.ImageDraw, nx: float, ny: float, stage: int, t_norm: float):
+        """Draw woven twig-and-moss cup nest (stage: 5=May eggs, 6=June chicks, 7+=July fledged)."""
+        if not (25 <= nx <= self.cw - 25 and 25 <= ny <= self.ch - 25):
+            return
+        ns = 1.22
+        draw.ellipse([nx - 18 * ns, ny + 2 * ns, nx + 18 * ns, ny + 12 * ns], fill=(20, 12, 6, 84))
+        draw.ellipse([nx - 15 * ns, ny - 8 * ns, nx + 15 * ns, ny + 4 * ns], fill=(59, 37, 20, 255))
+
+        if stage == 5:
+            for idx, ex in enumerate((-5, 0, 5)):
+                col = (232, 239, 242, 255) if idx % 2 == 0 else (242, 236, 225, 255)
+                draw.ellipse([nx + (ex - 3.2) * ns, ny - 7 * ns, nx + (ex + 3.2) * ns, ny + 1 * ns], fill=col)
+        elif stage == 6:
+            for idx, cx in enumerate((-6, 0, 6)):
+                chirp = abs(math.sin(t_norm * TAU * 4.0 + idx * 1.4)) * 2.4
+                draw.ellipse([nx + (cx - 4.2) * ns, ny - (8 + chirp * 0.4) * ns, nx + (cx + 4.2) * ns, ny - chirp * 0.4 * ns], fill=(137, 173, 84, 255))
+                draw.ellipse([nx + (cx - 2.6) * ns, ny - (7.5 + chirp * 0.4) * ns, nx + (cx + 2.6) * ns, ny - (2 + chirp * 0.4) * ns], fill=(246, 233, 178, 255))
+                draw.polygon([(nx + (cx - 1.6) * ns, ny - (7 + chirp) * ns), (nx + cx * ns, ny - (10.8 + chirp) * ns), (nx + (cx + 1.6) * ns, ny - (7 + chirp) * ns)], fill=(245, 159, 42, 255))
+
+        draw.chord([nx - 17 * ns, ny - 11 * ns, nx + 17 * ns, ny + 11 * ns], start=0, end=180, fill=(110, 73, 41, 255), outline=(61, 38, 18, 255))
+        draw.ellipse([nx - 13 * ns, ny - 1 * ns, nx - 4 * ns, ny + 3 * ns], fill=(86, 125, 56, 255))
+        draw.ellipse([nx + 3 * ns, ny, nx + 13 * ns, ny + 4 * ns], fill=(86, 125, 56, 255))
+
+    @staticmethod
+    def _bird_perch_hop(u: float, p_a: Tuple[float, float], p_b: Tuple[float, float], t_norm: float, mid_ax: float, arc_h: float = 32.0):
+        """Seamless 1-periodic branch-to-branch hop between two distinct perches."""
+        u = u % 1.0
+        ax_p, ay_p = p_a
+        bx_p, by_p = p_b
+        wing_t = t_norm * TAU * 12.0
+        if u < 0.30:
+            bob = math.sin((u / 0.30) * TAU) * 1.4
+            d = (1 if bx_p >= ax_p else -1) if u > 0.22 else (1 if ax_p < mid_ax else -1)
+            return ax_p, ay_p + bob, d, None
+        if u < 0.46:
+            q = (u - 0.30) / 0.16
+            s = 0.5 - 0.5 * math.cos(math.pi * q)
+            return (
+                ax_p + (bx_p - ax_p) * s,
+                ay_p + (by_p - ay_p) * s - math.sin(math.pi * q) * arc_h,
+                1 if bx_p >= ax_p else -1,
+                (wing_t + q * TAU * 3.0) if q < 0.92 else None,
+            )
+        if u < 0.78:
+            bob = math.sin(((u - 0.46) / 0.32) * TAU) * 1.4
+            d = (1 if ax_p >= bx_p else -1) if u > 0.68 else (1 if bx_p < mid_ax else -1)
+            return bx_p, by_p + bob, d, None
+        if u < 0.94:
+            q = (u - 0.78) / 0.16
+            s = 0.5 - 0.5 * math.cos(math.pi * q)
+            return (
+                bx_p + (ax_p - bx_p) * s,
+                by_p + (ay_p - by_p) * s - math.sin(math.pi * q) * (arc_h * 0.9),
+                1 if ax_p >= bx_p else -1,
+                (wing_t + q * TAU * 3.0) if q < 0.92 else None,
+            )
+        bob3 = math.sin(((u - 0.94) / 0.06) * math.pi) * 0.8
+        return ax_p, ay_p + bob3, (1 if ax_p < mid_ax else -1), None
+
+    @staticmethod
+    def _bird_visit_loop(
+        u: float,
+        entry: Tuple[float, float],
+        perch: Tuple[float, float],
+        exit_pt: Tuple[float, float],
+        t_norm: float,
+        carry_in: Optional[str] = None,
+    ):
+        """Seamless 1-periodic flight: enter -> land on branch -> rest -> take off in new direction."""
+        wing_t = t_norm * TAU * 10.0
+        if u < 0.34:
+            q = u / 0.34
+            s = 1.0 - (1.0 - q) ** 2.1
+            cx, cy = (entry[0] + perch[0]) * 0.5, min(entry[1], perch[1]) - 38.0
+            inv = 1.0 - s
+            bx = inv * inv * entry[0] + 2.0 * inv * s * cx + s * s * perch[0]
+            by = inv * inv * entry[1] + 2.0 * inv * s * cy + s * s * perch[1]
+            return bx, by, (1 if perch[0] >= entry[0] else -1), (wing_t if q < 0.94 else None), carry_in
+        if u < 0.62:
+            bob = math.sin(((u - 0.34) / 0.28) * TAU) * 1.4
+            d = (1 if perch[0] >= entry[0] else -1) if u < 0.48 else (1 if exit_pt[0] >= perch[0] else -1)
+            return perch[0], perch[1] + bob, d, None, None
+        if u < 0.95:
+            q = (u - 0.62) / 0.33
+            s = q ** 1.65
+            cx, cy = (perch[0] + exit_pt[0]) * 0.5, min(perch[1], exit_pt[1]) - 46.0
+            inv = 1.0 - s
+            bx = inv * inv * perch[0] + 2.0 * inv * s * cx + s * s * exit_pt[0]
+            by = inv * inv * perch[1] + 2.0 * inv * s * cy + s * s * exit_pt[1]
+            return bx, by, (1 if exit_pt[0] >= perch[0] else -1), wing_t, None
+        return None
+
+    def _draw_seasonal_visitors(self, canvas: Image.Image, t_norm: float, sway_px: float):
+        """Draw spring blossom pollinator butterfly and summer Mejiro bird family lifecycle."""
+        vis_img = Image.new("RGBA", (self.cw, self.ch), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(vis_img)
+        grown = self._get_grown_points()
+
+        # 1. Summer: Woven nest + Mejiro family (May: pair/eggs; June: chicks/feeding; July+: 6 birds across branches & directions)
+        if self.state.season == "summer" and self.state.streak >= 5 and self.state.inactive < 6 and grown:
+            cur_month = datetime.now().month
+            stage = cur_month if cur_month in (5, 6) else 7
+
+            def to_canvas(pt: Tuple[float, float], y_off: float = -10.0) -> Tuple[float, float]:
+                return (
+                    M + pt[0] + sway_px * (1.0 - pt[1] / 520.0),
+                    M + pt[1] + self._droop_px(pt[0], pt[1]) + y_off,
+                )
+
+            nest_cands = [p for p in grown if self.ax + 10 < p[0] < self.ax + 115 and 210 < p[1] < 305]
+            if not nest_cands:
+                nest_cands = [p for p in grown if 180 < p[1] < self.ay - 150]
+            nest_pt = nest_cands[len(nest_cands) // 3] if nest_cands else grown[0]
+            nx, ny = to_canvas(nest_pt, -5.0)
+            self._draw_bird_nest(draw, nx, ny, stage, t_norm)
+
+            zones = [
+                [p for p in grown if p[0] < self.ax - 210 and 300 < p[1] < 410],
+                [p for p in grown if self.ax - 210 <= p[0] < self.ax - 65 and 165 < p[1] < 245],
+                [p for p in grown if self.ax - 65 <= p[0] <= self.ax + 65 and 60 < p[1] < 145],
+                [p for p in grown if self.ax + 20 <= p[0] <= self.ax + 130 and 205 < p[1] < 290],
+                [p for p in grown if self.ax + 145 < p[0] <= self.ax + 290 and 145 < p[1] < 235],
+                [p for p in grown if p[0] > self.ax + 250 and 290 < p[1] < 405],
+            ]
+            perch_pts = [sorted(z, key=lambda p: p[1])[0] for z in zones if z]
+            if not perch_pts:
+                perch_pts = [nest_pt]
+            perches = [to_canvas(p, -10.0) for p in perch_pts]
+            mid_ax = M + self.ax
+
+            def gp(i: int) -> Tuple[float, float]:
+                return perches[i % len(perches)]
+
+            if stage == 5:
+                bx, by, d, fl = self._bird_perch_hop(t_norm, (nx - 24, ny - 3), gp(min(1, len(perches) - 1)), t_norm, mid_ax, 28.0)
+                self._draw_mejiro_bird(draw, bx, by, scale=1.62, direction=d, wing_flap=fl)
+                vis = self._bird_visit_loop((t_norm + 0.15) % 1.0, (self.cw + 75.0, 125.0), (nx + 24, ny - 3), (-75.0, 75.0), t_norm, "twig")
+                if vis:
+                    self._draw_mejiro_bird(draw, vis[0], vis[1], scale=1.58, direction=vis[2], wing_flap=vis[3], carry=vis[4])
+            elif stage == 6:
+                bx, by, d, fl = self._bird_perch_hop(t_norm, (nx - 24, ny - 4), gp(min(2, len(perches) - 1)), t_norm, mid_ax, 34.0)
+                self._draw_mejiro_bird(draw, bx, by, scale=1.64, direction=d, wing_flap=fl)
+                vis = self._bird_visit_loop((t_norm + 0.25) % 1.0, (-75.0, 285.0), (nx + 24, ny - 4), (self.cw + 75.0, 70.0), t_norm, "food")
+                if vis:
+                    self._draw_mejiro_bird(draw, vis[0], vis[1], scale=1.60, direction=vis[2], wing_flap=vis[3], carry=vis[4])
+            else:
+                n_fam = 6 if self.state.streak >= 35 else (4 if self.state.streak >= 15 else 2)
+                if n_fam >= 1:
+                    bx, by, d, fl = self._bird_perch_hop(t_norm, gp(0), gp(1), t_norm, mid_ax, 32.0)
+                    self._draw_mejiro_bird(draw, bx, by, scale=1.64, direction=d, wing_flap=fl)
+                if n_fam >= 2:
+                    vis = self._bird_visit_loop((t_norm + 0.18) % 1.0, (-75.0, 205.0), gp(4), (self.cw + 75.0, 65.0), t_norm)
+                    if vis:
+                        self._draw_mejiro_bird(draw, vis[0], vis[1], scale=1.58, direction=vis[2], wing_flap=vis[3])
+                if n_fam >= 3:
+                    bx, by, d, fl = self._bird_perch_hop((t_norm + 0.50) % 1.0, gp(2), gp(4), t_norm, mid_ax, 36.0)
+                    self._draw_mejiro_bird(draw, bx, by, scale=1.54, direction=d, wing_flap=fl)
+                if n_fam >= 4:
+                    vis = self._bird_visit_loop((t_norm + 0.62) % 1.0, (self.cw + 75.0, 85.0), gp(0), (-75.0, 355.0), t_norm)
+                    if vis:
+                        self._draw_mejiro_bird(draw, vis[0], vis[1], scale=1.44, direction=vis[2], wing_flap=vis[3])
+                if n_fam >= 5:
+                    bx, by, d, fl = self._bird_perch_hop((t_norm + 0.28) % 1.0, gp(5), gp(3), t_norm, mid_ax, 34.0)
+                    self._draw_mejiro_bird(draw, bx, by, scale=1.48, direction=d, wing_flap=fl)
+                if n_fam >= 6:
+                    a5 = t_norm * TAU
+                    fx5 = mid_ax + math.sin(a5) * min(365.0, self.cw * 0.35)
+                    fy5 = 150.0 + math.sin(2.0 * a5) * 76.0 - math.cos(a5) * 32.0
+                    d5 = 1 if math.cos(a5) >= 0 else -1
+                    self._draw_mejiro_bird(draw, fx5, fy5, scale=1.40, direction=d5, wing_flap=t_norm * TAU * 10.0)
+
+        # 2. Spring: Pollinator Swallowtail Butterfly hovering among blooming cherry blossoms
+        if self.state.season == "spring" and self.state.streak >= 10 and self.state.inactive < 6:
+            ba = t_norm * TAU
+            bfx = M + self.ax + math.sin(ba) * min(235.0, self.cw * 0.24)
+            bfy = M + 135.0 + math.sin(ba * 2.0) * 44.0
+            flap = 0.25 + 0.75 * abs(math.cos(t_norm * TAU * 8.0))
+            if 20 <= bfx <= self.cw - 20 and 20 <= bfy <= self.ch - 20:
+                for side in (-1, 1):
+                    wx = side * flap * 13.5
+                    draw.polygon(
+                        [(bfx, bfy), (bfx + wx, bfy - 11), (bfx + wx * 1.08, bfy + 2), (bfx + wx * 0.45, bfy + 7)],
+                        fill=(255, 168, 42, 240),
+                        outline=(44, 22, 10, 230),
+                    )
+                    draw.ellipse([bfx + wx * 0.55 - 1.8, bfy - 5.2, bfx + wx * 0.55 + 1.8, bfy - 1.6], fill=(255, 244, 185, 230))
+                draw.ellipse([bfx - 1.6, bfy - 4.8, bfx + 1.6, bfy + 4.8], fill=(43, 29, 20, 255))
+
+        canvas.alpha_composite(vis_img)
 
     def _draw_festive_lights(self, canvas: Image.Image, t_norm: float, sway: float, sway_px: float):
         """Draw fairy lights with harmonic twinkle and specular rim reflections."""

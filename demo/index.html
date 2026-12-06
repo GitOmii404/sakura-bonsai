@@ -67,14 +67,14 @@ button:hover{filter:brightness(1.07)}
   <div class="row"><label>Time of year <output id="so"></output></label>
    <span class="hint" id="sdesc"></span>
    <div style="display:flex;gap:6px;margin:8px 0 6px 0;flex-wrap:wrap">
-    <button type="button" class="btn-season" onclick="window.setSeasonMonth('7')" style="font-weight:600;background:#ffeef2;border:1px solid #ff8fa3;border-radius:14px;padding:3px 10px;cursor:pointer;color:#a81d37">🍒 Summer Cherries (July)</button>
+    <button type="button" class="btn-season" onclick="window.setSeasonMonth('7')" style="font-weight:600;background:#eef8f0;border:1px solid #6ab87a;border-radius:14px;padding:3px 10px;cursor:pointer;color:#1d632d">🌿 Summer Canopy (July)</button>
     <button type="button" class="btn-season" onclick="window.setSeasonMonth('3')" style="border-radius:14px;padding:3px 10px;cursor:pointer;border:1px solid #ccc;background:#fdf6f8">🌸 Spring Bloom</button>
     <button type="button" class="btn-season" onclick="window.setSeasonMonth('9')" style="border-radius:14px;padding:3px 10px;cursor:pointer;border:1px solid #ccc;background:#fff8ed">🍁 Autumn</button>
     <button type="button" class="btn-season" onclick="window.setSeasonMonth('12')" style="border-radius:14px;padding:3px 10px;cursor:pointer;border:1px solid #ccc;background:#f0f8ff">❄️ Winter Festive</button>
     <button type="button" class="btn-season" onclick="window.setSeasonMonth('auto')" style="border-radius:14px;padding:3px 10px;cursor:pointer;border:1px solid #ddd;background:#f9f9f9">🔄 Today</button>
    </div>
    <details open><summary class="hint">Preview month & season</summary>
-    <select id="month" aria-label="Preview month"><option value="auto" selected>Automatic (today)</option><option value="1">January (frost, deep snow & festive lights)</option><option value="2">February (early spring buds)</option><option value="3">March (full bloom)</option><option value="4">April (falling petals)</option><option value="5">May (fresh leaves)</option><option value="6">June (lush green)</option><option value="7">July (cherries ripen)</option><option value="8">August (amber & golden foliage transition)</option><option value="9">September (peak fiery crimson & autumn blaze)</option><option value="10">October (late autumn gusts & leaf fall)</option><option value="11">November (winter snowfall & festive lights)</option><option value="12">December (festive lights & deep snow)</option></select></details></div>
+    <select id="month" aria-label="Preview month"><option value="auto" selected>Automatic (today)</option><option value="1">January (frost, deep snow & festive lights)</option><option value="2">February (early spring buds)</option><option value="3">March (full bloom)</option><option value="4">April (falling petals)</option><option value="5">May (fresh shoots, dew &amp; last blossoms)</option><option value="6">June (Tsuyu summer rain &amp; wet sheen)</option><option value="7">July (Komorebi sunbeams, breeze &amp; Mejiro)</option><option value="8">August (amber & golden foliage transition)</option><option value="9">September (peak fiery crimson & autumn blaze)</option><option value="10">October (late autumn gusts & leaf fall)</option><option value="11">November (winter snowfall & festive lights)</option><option value="12">December (festive lights & deep snow)</option></select></details></div>
   <div class="row"><label for="festive" style="justify-content:flex-start"><input type="checkbox" id="festive" checked style="width:auto;margin:0 8px 0 0">Festive lights (Winter: Nov, Dec, Jan)</label><span class="hint">200 Christmas fairy lights: each streak day lights one more glowing bulb (no wires)</span></div>
   <button id="push">Push commit (water the tree)</button>
  </div>
@@ -95,7 +95,7 @@ var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matc
 var TZ=(function(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return ''}})();
 var SOUTH=/^(Australia\/(?!Darwin)|Pacific\/(Auckland|Chatham|Fiji|Tongatapu|Apia)|America\/(Sao_Paulo|Argentina|Buenos_Aires|Santiago|Montevideo|Asuncion|La_Paz|Lima|Bahia|Fortaleza|Recife|Maceio|Belem|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Rio_Branco|Araguaina)|Africa\/(Johannesburg|Maputo|Harare|Lusaka|Windhoek|Gaborone|Maseru|Mbabane|Blantyre|Luanda|Lubumbashi|Dar_es_Salaam)|Indian\/(Mauritius|Reunion|Antananarivo|Comoro|Mayotte)|Antarctica\/)/;
 var TROP=/^(Asia\/(Kolkata|Calcutta|Colombo|Dhaka|Bangkok|Ho_Chi_Minh|Saigon|Jakarta|Pontianak|Makassar|Singapore|Kuala_Lumpur|Kuching|Manila|Yangon|Rangoon|Phnom_Penh|Vientiane|Dubai|Muscat|Riyadh|Kuwait|Qatar|Bahrain|Karachi|Brunei|Dili)|Africa\/(Lagos|Accra|Nairobi|Addis_Ababa|Kampala|Abidjan|Dakar|Dar_es_Salaam|Kinshasa|Luanda|Maputo|Lusaka|Harare|Douala|Libreville|Djibouti|Mogadishu|Khartoum|Juba|Bamako|Ouagadougou|Niamey|Lome|Cotonou|Freetown|Monrovia|Conakry|Bangui|Kigali|Bujumbura|Lubumbashi|Blantyre|Antananarivo)|America\/(Bogota|Caracas|Panama|Guayaquil|Lima|Havana|Costa_Rica|Guatemala|Managua|Tegucigalpa|El_Salvador|Santo_Domingo|Jamaica|Puerto_Rico|Port_of_Spain|Manaus|Belem|Fortaleza|Recife|Bahia|Maceio|Porto_Velho|Rio_Branco|Guyana|Paramaribo|Cayenne|Barbados|Martinique|Nassau)|Pacific\/(Honolulu|Guam|Fiji|Tahiti|Port_Moresby|Samoa|Apia|Tongatapu|Noumea|Majuro)|Indian\/(Maldives|Mauritius|Reunion|Mayotte|Comoro|Antananarivo|Chagos)|Australia\/Darwin)/;
-var PHASE={spring:['First buds','Full bloom','Petals fall'],summer:['Fresh leaves','Lush and green','Cherries ripen'],autumn:['Leaves turn','Peak colour','Leaves fall'],winter:['First snowfall','Festive snowfall','Frost & deep snow'],dry:['Cool and thin','Cool and bare','Buds appear']};
+var PHASE={spring:['First buds','Full bloom & butterfly','Petals fall'],summer:['Fresh leaves & dew','Summer rain & sheen','Emerald canopy & breeze'],autumn:['Leaves turn','Peak colour','Leaves fall'],winter:['First snowfall','Festive snowfall','Frost & deep snow'],dry:['Cool and thin','Cool and bare','Buds appear']};
 /* three months per season, month by month. Winter is Nov, Dec, Jan with snowfall. */
 function calendar(){
  var d=new Date(),m0=d.getMonth(),day=d.getDate(),dim=new Date(d.getFullYear(),m0+1,0).getDate();
@@ -242,52 +242,6 @@ function drawCherry(ctx,cx,cy,cr,isMummy,c0,c1,c2,inact,variant){
   ctx.moveTo(-cr*0.55,-cr*0.25);ctx.quadraticCurveTo(-cr*0.05,0,-cr*0.22,cr*0.6);
   ctx.stroke();
 
-  // --- COMICAL FACES ON DRIED PRUNES ---
-  if(inact>=12){
-   // STAGE 4 (12-14 days): Completely Knocked Out Cartoon Mummy (X X) + Tongue Out (P)
-   ctx.strokeStyle='rgba(255,240,225,0.92)';ctx.lineWidth=1.3;
-   // Left 'X' eye
-   ctx.beginPath();
-   ctx.moveTo(-cr*0.55,-cr*0.25);ctx.lineTo(-cr*0.2,-cr*0.02);
-   ctx.moveTo(-cr*0.2,-cr*0.25);ctx.lineTo(-cr*0.55,-cr*0.02);
-   // Right 'X' eye
-   ctx.moveTo(cr*0.2,-cr*0.25);ctx.lineTo(cr*0.55,-cr*0.02);
-   ctx.moveTo(cr*0.55,-cr*0.25);ctx.lineTo(cr*0.2,-cr*0.02);
-   ctx.stroke();
-
-   // Dopey sticking out pink tongue hanging to the side (X P)
-   ctx.fillStyle='rgb(220,90,110)';
-   ctx.beginPath();
-   ctx.ellipse(cr*0.12,cr*0.38,cr*0.28,cr*0.22,0.3,0,TAU);
-   ctx.fill();
-   ctx.strokeStyle='rgba(40,10,15,0.85)';ctx.lineWidth=0.7;ctx.stroke();
-   // Center tongue crease
-   ctx.beginPath();ctx.moveTo(cr*0.12,cr*0.26);ctx.lineTo(cr*0.16,cr*0.48);ctx.stroke();
-  }else{
-   // STAGE 3 (8-10 days): Grumpy Wrinkled Raisin Grandpa ( > < ) with squiggly frown
-   ctx.strokeStyle='rgba(255,235,215,0.92)';ctx.lineWidth=1.3;
-   // Left '>' squinting eye
-   ctx.beginPath();
-   ctx.moveTo(-cr*0.55,-cr*0.22);ctx.lineTo(-cr*0.28,-cr*0.1);ctx.lineTo(-cr*0.55,0.02);
-   // Right '<' squinting eye
-   ctx.moveTo(cr*0.55,-cr*0.22);ctx.lineTo(cr*0.28,-cr*0.1);ctx.lineTo(cr*0.55,0.02);
-   ctx.stroke();
-
-   // Furrowed grumpy eyebrow ridges
-   ctx.strokeStyle='rgba(20,5,8,0.9)';ctx.lineWidth=1.0;
-   ctx.beginPath();
-   ctx.moveTo(-cr*0.6,-cr*0.32);ctx.lineTo(-cr*0.22,-cr*0.24);
-   ctx.moveTo(cr*0.6,-cr*0.32);ctx.lineTo(cr*0.22,-cr*0.24);
-   ctx.stroke();
-
-   // Squiggly annoyed frown mouth
-   ctx.strokeStyle='rgba(255,230,210,0.88)';ctx.lineWidth=1.1;
-   ctx.beginPath();
-   ctx.moveTo(-cr*0.35,cr*0.32);
-   ctx.quadraticCurveTo(-cr*0.12,cr*0.18,0,cr*0.28);
-   ctx.quadraticCurveTo(cr*0.18,cr*0.38,cr*0.35,cr*0.24);
-   ctx.stroke();
-  }
   ctx.restore();
  }else{
   // --- HEALTHY / PLUMP GLOSSY TRANSLUCENT CHERRY ---
@@ -323,92 +277,15 @@ function drawCherry(ctx,cx,cy,cr,isMummy,c0,c1,c2,inact,variant){
    ctx.beginPath();ctx.arc(-cr*0.48,-cr*0.42,1.6,0,TAU);ctx.fill();
   }
 
-  // --- COMICAL FACES ON HEALTHY / THIRSTY CHERRIES ---
-  if(inact>=3){
-   // STAGE 2 (3-5 days): Sweating & Panting Face ( • o • ) + 💧
-   // Wide panicked cartoon eyes
-   ctx.fillStyle='#ffffff';
-   ctx.beginPath();
-   ctx.ellipse(-cr*0.38,-cr*0.12,cr*0.22,cr*0.28,0,0,TAU);
-   ctx.ellipse(cr*0.38,-cr*0.12,cr*0.22,cr*0.28,0,0,TAU);
-   ctx.fill();
-   // Nervous pinpoint pupils
-   ctx.fillStyle='rgb(25,5,8)';
-   ctx.beginPath();
-   ctx.arc(-cr*0.36,-cr*0.1,cr*0.1,0,TAU);
-   ctx.arc(cr*0.36,-cr*0.1,cr*0.1,0,TAU);
-   ctx.fill();
+  // Subtle vertical cherry suture / lobe crease & warm lower-rim bounce light
+  ctx.strokeStyle='rgba(40,10,14,0.16)';ctx.lineWidth=0.9;
+  ctx.beginPath();
+  ctx.moveTo(0,-cr*0.52);
+  ctx.quadraticCurveTo(variant===1?-cr*0.08:cr*0.08,cr*0.22,0,cr*0.96);
+  ctx.stroke();
 
-   // Panting open mouth with pink tongue
-   ctx.fillStyle='rgb(45,10,18)';
-   ctx.beginPath();ctx.ellipse(0,cr*0.24,cr*0.24,cr*0.28,0,0,TAU);ctx.fill();
-   ctx.fillStyle='rgb(240,110,130)';
-   ctx.beginPath();ctx.ellipse(0,cr*0.34,cr*0.18,cr*0.14,0,0,TAU);ctx.fill();
-
-   // Big bright cartoon blue sweat droplet dripping down the side (💧)
-   ctx.save();
-   ctx.translate(cr*0.72,-cr*0.38);
-   ctx.fillStyle='rgb(70,210,255)';
-   ctx.beginPath();
-   ctx.moveTo(0,-cr*0.42);
-   ctx.bezierCurveTo(-cr*0.2,-cr*0.1,-cr*0.26,cr*0.18,0,cr*0.28);
-   ctx.bezierCurveTo(cr*0.26,cr*0.18,cr*0.2,-cr*0.1,0,-cr*0.42);
-   ctx.fill();
-   // Sweat drop white glint
-   ctx.fillStyle='rgba(255,255,255,0.85)';
-   ctx.beginPath();ctx.arc(-cr*0.06,-cr*0.02,1.1,0,TAU);ctx.fill();
-   ctx.restore();
-  }else{
-   // STAGE 1 (0-2 days): Ultra Cute Happy Anime Twins! ( • ‿ • ) and ( ^ ‿ • )
-   // Rosy blush circles
-   ctx.fillStyle='rgba(255,140,180,0.65)';
-   ctx.beginPath();
-   ctx.arc(-cr*0.56,cr*0.12,cr*0.22,0,TAU);
-   ctx.arc(cr*0.56,cr*0.12,cr*0.22,0,TAU);
-   ctx.fill();
-
-   if(variant===1){
-    // Right cherry: Playful Winking Buddy ( ^ ‿ • )
-    // Winking eye '^'
-    ctx.strokeStyle='rgba(28,4,8,0.92)';ctx.lineWidth=1.3;
-    ctx.beginPath();
-    ctx.moveTo(-cr*0.48,-cr*0.12);
-    ctx.lineTo(-cr*0.35,-cr*0.24);
-    ctx.lineTo(-cr*0.22,-cr*0.12);
-    ctx.stroke();
-
-    // Sparkling open eye '•'
-    ctx.fillStyle='rgba(28,4,8,0.92)';
-    ctx.beginPath();ctx.arc(cr*0.35,-cr*0.16,cr*0.18,0,TAU);ctx.fill();
-    ctx.fillStyle='#ffffff';
-    ctx.beginPath();ctx.arc(cr*0.32,-cr*0.2,1.2,0,TAU);ctx.fill();
-
-    // Open cheerful grin
-    ctx.fillStyle='rgba(28,4,8,0.92)';
-    ctx.beginPath();ctx.arc(0,cr*0.12,cr*0.26,0.1,Math.PI-0.1);ctx.fill();
-    ctx.fillStyle='rgb(255,140,160)';
-    ctx.beginPath();ctx.ellipse(0,cr*0.22,cr*0.16,cr*0.1,0,0,TAU);ctx.fill();
-   }else{
-    // Left cherry: Sweet Anime Smile ( • ‿ • )
-    // Two big sparkly anime eyes with white catchlight dots
-    ctx.fillStyle='rgba(28,4,8,0.92)';
-    ctx.beginPath();
-    ctx.arc(-cr*0.35,-cr*0.15,cr*0.18,0,TAU);
-    ctx.arc(cr*0.35,-cr*0.15,cr*0.18,0,TAU);
-    ctx.fill();
-    ctx.fillStyle='#ffffff';
-    ctx.beginPath();
-    ctx.arc(-cr*0.38,-cr*0.2,1.3,0,TAU);
-    ctx.arc(cr*0.32,-cr*0.2,1.3,0,TAU);
-    ctx.fill();
-
-    // Cute curved smile
-    ctx.strokeStyle='rgba(28,4,8,0.92)';ctx.lineWidth=1.2;
-    ctx.beginPath();
-    ctx.arc(0,cr*0.06,cr*0.24,0.2,Math.PI-0.2);
-    ctx.stroke();
-   }
-  }
+  ctx.strokeStyle='rgba(255,220,210,'+(inact>=3?0.08:0.24)+')';ctx.lineWidth=1.1;
+  ctx.beginPath();ctx.arc(0,cr*0.15,cr*0.76,0.45,Math.PI-0.45);ctx.stroke();
  }
  ctx.restore();
 }
@@ -467,6 +344,10 @@ function build(){
  }
  if(cool)NF=Math.min(vis.length,Math.round(P*lg*(t<1?.3:.12)*(1-.55*wilt)));
  var L=vis.slice(0,N),LF=vis.slice(0,NF),cf=spring?cl(N/(.8*A.pts.length),0,1):cl(NF/(1.1*A.pts.length),0,1);
+ if(summer&&t<1&&inact<6&&mult>0.1){
+  // May: ~8% lingering late-spring cherry blossoms nestled among fresh new green shoots
+  L=prim.filter(function(r){return r.q>0.91&&r.u<0.75}).slice(0,Math.max(12,Math.round(P*0.08*mult)));
+ }
  /* buds: first buds in spring, buds appear at the end of winter */
  var budAmt=spring?Math.max(0,.9-.45*t):(win&&t>2.15?cl((t-2.15)/.85,0,1)*(.3+.7*Math.min(1,st/60))*.55:0);
  var buds=budAmt>0?prim.slice(spring?origN:0).filter(function(r){return r.u2<budAmt}):[];
@@ -574,54 +455,65 @@ function build(){
   var nSp=Math.round(sk*1.2*sp);prim.filter(function(r){return r.u2>.4}).slice(0,nSp).forEach(function(r){var x=r.x+M,y=r.y+M,h=3+4*r.s;
    FX.strokeStyle='rgba(235,246,255,.92)';FX.lineWidth=1;FX.beginPath();FX.moveTo(x-h,y);FX.lineTo(x+h,y);FX.moveTo(x,y-h);FX.lineTo(x,y+h);FX.moveTo(x-h*.55,y-h*.55);FX.lineTo(x+h*.55,y+h*.55);FX.moveTo(x-h*.55,y+h*.55);FX.lineTo(x+h*.55,y-h*.55);FX.stroke()})}
 
- /* summer cherries: develop across summer (May green fruitlets, June blushing, July ripe juicy cherries), shriveling into comical raisin mummies when neglected */
- if(summer){
-  var ripe = cl((t - 0.8) / 1.6, 0, 1);
-  // Size progression: May (t<1) ~ 7.5px, June (t<2) ~ 9.5px, July (t>=2) ~ 11.5px
-  var baseCr = t < 1 ? (6.8 + t * 1.5) : (t < 2 ? (8.3 + (t - 1) * 2.2) : 11.2);
-  var baseNC = Math.round((36 + 48 * Math.min(1, t / 2.0)) * Math.min(1, S.streak / 40 + 0.5));
-  var fruitDrop = inact >= 12 ? 0.68 : (inact >= 8 ? 0.38 : (inact >= 3 ? 0.15 : 0));
-  var nC = Math.round(baseNC * (1 - fruitDrop));
-  var k = 0;
-  // Color palette: Early summer green -> Mid summer yellow/peach blush -> Late summer rich ruby crimson
-  var c0 = t < 1 ? mx([145,185,55],[175,195,60],t) : mx([175,195,60],[192,22,46],cl((t-1)/1.2,0,1));
-  var c1 = t < 1 ? mx([105,140,38],[125,145,45],t) : mx([125,145,45],[110,8,26],cl((t-1)/1.2,0,1));
-  var c2 = t < 1 ? mx([190,225,95],[220,230,120],t) : mx([220,230,120],[246,88,106],cl((t-1)/1.2,0,1));
-  var isMummy = inact >= 8;
-
-  for(var i=0;i<prim.length&&k<nC;i++){
-   var r=prim[i];if(r.u<.32)continue;k++;
-   var x=r.x+M,y=r.y+M+6;
-   var cr=isMummy?(inact>=12 ? baseCr*0.78 : baseCr*0.88) : baseCr;
-   var stemCol=isMummy?'rgb(75,45,28)':(inact>=3?'rgb(115,100,48)':'rgb(72,115,50)');
-
-   var R_stem=mul(r.x*13+r.y*37+i*7);
-   var sLen=16+R_stem()*8;
-   var sCurv1=(R_stem()-0.5)*10, sCurv2=(R_stem()-0.5)*10;
-   var cx1=x-cr*0.9+(R_stem()-0.5)*4, cy1=y+sLen;
-   var cx2=x+cr*0.9+(R_stem()-0.5)*4, cy2=y+sLen+(R_stem()-0.5)*5;
-
-   FX.strokeStyle=stemCol;
-   FX.lineWidth=isMummy?1.1:1.5;
-   FX.beginPath();
-   FX.moveTo(x,y-4);FX.quadraticCurveTo(x+sCurv1-3,y+sLen*0.45,cx1,cy1-cr*0.65);
-   FX.moveTo(x,y-4);FX.quadraticCurveTo(x+sCurv2+3,y+sLen*0.45,cx2,cy2-cr*0.65);
-   FX.stroke();
-
-   // Pedicel bract node at branch junction
-   FX.fillStyle=isMummy?'rgb(65,38,22)':'rgb(95,78,48)';
-   FX.beginPath();FX.ellipse(x,y-4,2.2,1.4,0,0,TAU);FX.fill();
-
-   // Draw happy / sweating / grumpy / KO twin cherries!
-   drawCherry(FX,cx1,cy1,cr,isMummy,c0,c1,c2,inact,0);
-   drawCherry(FX,cx2,cy2,cr,isMummy,c0,c1,c2,inact,1);
+ /* summer canopy: (1) May lingering blooms & dew; (2) June Tsuyu rain sheen & wet pot; (3) July Komorebi sunbeams & Mejiro */
+ S._perch=null;
+ if(summer&&inact<6){
+  var R_sm=mul(43);
+  if(t<1){
+   // May: Morning dew sparkles (4-point diamond glints) on fresh shoots
+   for(var i=0;i<28&&i<LF.length;i++){
+    var dr=LF[Math.floor((i*19)%LF.length)];
+    var dx=dr.x+M,dy=dr.y+M,dh=3.2+R_sm()*2.2;
+    FX.strokeStyle='rgba(255,255,255,0.88)';FX.lineWidth=1.0;
+    FX.beginPath();FX.moveTo(dx-dh,dy);FX.lineTo(dx+dh,dy);FX.moveTo(dx,dy-dh);FX.lineTo(dx,dy+dh);FX.stroke();
+    FX.fillStyle='rgba(235,255,245,0.95)';FX.beginPath();FX.arc(dx,dy,1.4,0,TAU);FX.fill();
+   }
+  }else if(t<2){
+   // June (Tsuyu): Wet rain-darkened moss sheen & glistening water highlights along the ceramic pot rim
+   var rx0=M+AX+13,ry0=M+AY+24;
+   PX.save();
+   PX.fillStyle='rgba(12,35,28,0.22)';
+   PX.beginPath();PX.ellipse(rx0,ry0,186,15,0,0,TAU);PX.fill();
+   PX.strokeStyle='rgba(215,242,255,0.52)';PX.lineWidth=2.6;
+   PX.beginPath();PX.ellipse(rx0,ry0+2,185,15.0,0,0.08*Math.PI,0.92*Math.PI);PX.stroke();
+   for(var i=0;i<22;i++){
+    var ang=0.14*Math.PI+R_sm()*0.72*Math.PI;
+    var bx=rx0+Math.cos(ang)*185,by=ry0+Math.sin(ang)*15.2+1;
+    PX.fillStyle='rgba(235,248,255,0.85)';
+    PX.beginPath();PX.arc(bx,by,1.8+R_sm()*1.2,0,TAU);PX.fill();
+   }
+   PX.restore();
   }
+  // Pick a sturdy inner branch fork for the nest + 6 well-spaced perches across all limbs for the Mejiro family
+  S._perches=[];S._nest=null;
+  if(S.streak>=5&&inact<6&&prim.length){
+   var nestCands=prim.filter(function(r){return r.x>AX+10&&r.x<AX+115&&r.y>210&&r.y<305});
+   if(!nestCands.length)nestCands=prim.filter(function(r){return r.y>180&&r.y<AY-150});
+   if(nestCands.length)S._nest=nestCands[Math.floor(nestCands.length*0.4)];
+   var zones=[
+    function(r){return r.x<AX-210&&r.y>300&&r.y<410},               // P0: Far-left lower limb
+    function(r){return r.x>=AX-210&&r.x<AX-65&&r.y>165&&r.y<245},     // P1: Mid-left upper branch
+    function(r){return r.x>=AX-65&&r.x<=AX+65&&r.y>60&&r.y<145},      // P2: Crown apex
+    function(r){return r.x>=AX+20&&r.x<=AX+130&&r.y>205&&r.y<290},    // P3: Inner-right nest limb
+    function(r){return r.x>AX+145&&r.x<=AX+290&&r.y>145&&r.y<235},    // P4: Upper-right canopy
+    function(r){return r.x>AX+250&&r.y>290&&r.y<405}                  // P5: Far-right lower limb
+   ];
+   zones.forEach(function(fn){
+    var zc=prim.filter(fn);
+    if(zc.length){zc.sort(function(a,b){return a.y-b.y});S._perches.push(zc[0])}
+   });
+   if(!S._perches.length){
+    var fb=prim.filter(function(r){return r.y>130&&r.y<AY-120});
+    if(fb.length)S._perches.push(fb[0]);
+   }
+  }
+  S._perch=S._perches.length?S._perches[0]:null;
  }
  /* spring: petals fall (month 3). autumn: leaves fall (month 3). both also with a very long streak */
- var mfall=spring?cl(t-2,0,1):autumn?cl((t-1.8)/1.2,0,1)*.85:0,fallAmt=Math.max((spring||autumn)?tt:0,mfall),carpet=((spring||autumn)&&(fallAmt>0||(spring&&inact>=6))||(summer&&inact>=6))&&cf>.03;
- if(carpet){var R3=mul(5),nc=Math.round((22+190*fallAmt)*cf);for(var i=0;i<nc;i++){var a=R3()*TAU,dd=Math.sqrt(R3()),dx=Math.cos(a)*dd*178,cx=M+AX+13+dx,cy=M+AY+24+Math.sin(a)*dd*11,d=8+5*R3();
+ var mfall=spring?cl(t-2,0,1):autumn?cl((t-1.8)/1.2,0,1)*.85:0,fallAmt=Math.max((spring||autumn)?tt:0,mfall),carpet=((spring||autumn)&&(fallAmt>0||(spring&&inact>=6))||(summer&&(t<1||inact>=6)))&&cf>.03;
+ if(carpet){var R3=mul(5),nc=Math.round((summer&&t<1?18:(22+190*fallAmt))*cf);for(var i=0;i<nc;i++){var a=R3()*TAU,dd=Math.sqrt(R3()),dx=Math.cos(a)*dd*178,cx=M+AX+13+dx,cy=M+AY+24+Math.sin(a)*dd*11,d=8+5*R3();
   if(Math.abs(dx)<30&&R3()<.85)continue;
-  carpetItem(FX,spring,cx,cy,d,R3()*TAU,.34+.2*R3(),Math.floor(R3()*5))}}
+  carpetItem(FX,(spring||(summer&&t<1&&inact<6)),cx,cy,d,R3()*TAU,.34+.2*R3(),Math.floor(R3()*5))}}
  /* festive lights, 1 Dec to 6 Jan: fairy lights nestled STRICTLY on grown, visible branches & trunk */
  var lit=0,K=0;
  if(S.festiveOn){
@@ -1229,15 +1121,15 @@ function build(){
  document.getElementById('bll').textContent=spring?'Blossoms':(summer||autumn)?'Leaves':snowy?'Snow cover':'Buds';
  document.getElementById('bl').textContent=S._n;
  document.getElementById('md').textContent=(win||S.contrib<10)?'Dormant':S.festiveOn?(inact>=8?'Cracking & Dim':inact>=3?'Dimming':'Festive Sparkle'):inact>=12?(summer?'Desiccated':(spring&&t>=2?'Barren':'Parched')):inact>=8?(summer?'Scorched':'Wilting'):inact>=3?(summer?'Heat Stressed':'Thirsty'):(spring&&t<1)?'Waking':'Thriving';
- var baseSeasonNote=({spring:'More days, more blossoms. Past 80 days even more petals fall',summer:'More days, lusher leaves and more cherries',autumn:'More days, richer colour. Past 80 days more leaves fall',winter:'More days, more frost sparkle and heavier winter snowfall'})[se];
+ var baseSeasonNote=({spring:'More days, more blossoms & butterfly pollination. Past 80 days even more petals fall',summer:'More days, denser emerald foliage, summer breeze & perched Mejiro',autumn:'More days, richer colour. Past 80 days more leaves fall',winter:'More days, more frost sparkle and heavier winter snowfall'})[se];
  var funnyCherryNote;
  if(summer){
   if(t<1){
-   funnyCherryNote=inact>=8?'🍒 Baby cherries shriveled into grumpy green peppercorns! (ಠ_ಠ)':inact>=3?'🍒 Baby cherries sweating in early summer heat! 💧':'🍒 Baby green cherries peeking through fresh foliage! ( • ‿ • )';
+   funnyCherryNote=inact>=8?'🌿 Young summer foliage drying under drought stress!':'🌿 May: Pair of Mejiro weaving their nest & eggs among fresh shoots!';
   }else if(t<2){
-   funnyCherryNote=inact>=8?'🍒 Blushing cherries wrinkled into sour raisins! ( > < )':inact>=3?'🍒 Cherries panting & sweating under the hot sun! 💧':'🍒 Cheerful blushing cherries growing plump & rosy! ( ^ ‿ • )';
+   funnyCherryNote=inact>=8?'🌿 Summer canopy parched from missed commits!':'🌿 June: Hatchlings in the nest! Parents swoop in & out during Tsuyu rain!';
   }else{
-   funnyCherryNote=inact>=12?'🍒 Knocked-Out Mummies: Cartoon K.O. prunes with X-eyes & tongue out! (X P)':inact>=8?'🍒 Grumpy Raisin Grandpas: "In my day, developers watered their bonsai!" ( > < )':inact>=3?'🍒 Heat Stressed Cherries: Sweating & panting profusely! ( • o • ) 💧':'🍒 Plump juicy cherries vibing happily in the summer sun! ( • ‿ • ) & ( ^ ‿ • )';
+   funnyCherryNote=inact>=12?'🌿 Desiccated summer foliage — push a commit to water!':inact>=8?'🌿 Drought-stressed summer canopy!':inact>=3?'🌿 Heat-stressed summer canopy — needs watering soon!':'🌿 July: Growing family of 6 Mejiro birds flying, playing & perching across the canopy!';
   }
  }else if(autumn){
   if(inact>=12){
@@ -1250,10 +1142,10 @@ function build(){
    funnyCherryNote=t<1?'🍁 Early Autumn: Leaves turning warm golden amber & ochre!':(t<2?'🍁 Peak Autumn Blaze: Fiery crimson & radiant scarlet canopy!':'🍁 Late Autumn: Rich russet tones & natural leaf fall in the wind!');
   }
  }else{
-  funnyCherryNote=baseSeasonNote + ' • 💡 Tip: Click [🍒 Summer Cherries] or [🍁 Autumn] to preview seasonal states!';
+  funnyCherryNote=baseSeasonNote + ' • 💡 Tip: Click [🌿 Summer Canopy] or [🍁 Autumn] to preview seasonal states!';
  }
  document.getElementById('sh').textContent=funnyCherryNote;
- parts=[];var cnt=snowy?Math.round(t<1?35+25*t:t<2?60+35*(t-1):90-25*cl(t-2,0,1)):cool?4:spring?Math.min(30,Math.round(N/45)+Math.round(wilt*10))+Math.round(40*fallAmt*cf):summer?Math.round(wilt*12)+(t>2?3:0):autumn?Math.round(10+wilt*18+45*fallAmt*cf):6+Math.min(20,Math.round(NF/60))+Math.round(45*fallAmt*cf),R2=mul(77);
+ parts=[];var cnt=snowy?Math.round(t<1?35+25*t:t<2?60+35*(t-1):90-25*cl(t-2,0,1)):cool?4:spring?Math.min(30,Math.round(N/45)+Math.round(wilt*10))+Math.round(40*fallAmt*cf):summer?42+Math.round(t*6)+Math.round(wilt*12):autumn?Math.round(10+wilt*18+45*fallAmt*cf):6+Math.min(20,Math.round(NF/60))+Math.round(45*fallAmt*cf),R2=mul(77);
  for(var i=0;i<cnt;i++){var fallbackPt=prim.length?prim[Math.floor(R2()*prim.length)]:{x:AX,y:AY-140};var a=anchors.length?anchors[Math.floor(R2()*anchors.length)]:fallbackPt;
   parts.push({x:snowy?-30+R2()*(PW+60):a.x,y:snowy?-50+R2()*240:a.y,off:R2(),rot:R2()*6.28,i:i,u:R2()})}
 }
@@ -1527,19 +1419,288 @@ function drawFestiveLights(X,now){
   }
  }
 }
+function drawMejiro(ctx,x,y,scB,dir,wingFlap,carry){
+ ctx.save();ctx.translate(x,y);ctx.scale(dir*scB,scB);
+ if(wingFlap==null){
+  ctx.strokeStyle='#241a12';ctx.lineWidth=1.25;
+  ctx.beginPath();ctx.moveTo(-2.2,3.4);ctx.lineTo(-3.4,7.8);ctx.moveTo(2.2,3.4);ctx.lineTo(1.2,7.8);ctx.stroke();
+ }
+ // Tail feathers
+ ctx.fillStyle='#365822';ctx.strokeStyle='#1e2f14';ctx.lineWidth=0.85;
+ ctx.beginPath();ctx.moveTo(-6,0);ctx.lineTo(-16.5,3.8);ctx.lineTo(-13.2,-1.5);ctx.closePath();ctx.fill();ctx.stroke();
+ // Body (moss-olive with soft wingbar highlight so birds stand out against foliage)
+ ctx.fillStyle='#76ac3e';
+ ctx.beginPath();ctx.ellipse(0,0,8.6,5.6,-0.16,0,TAU);ctx.fill();ctx.stroke();
+ ctx.strokeStyle='#c6e08c';ctx.lineWidth=1.0;
+ ctx.beginPath();ctx.moveTo(-4.5,-1.8);ctx.quadraticCurveTo(0,-0.4,4.2,-1.6);ctx.stroke();
+ // Cream belly & lemon-yellow throat
+ ctx.fillStyle='#f8f2da';
+ ctx.beginPath();ctx.ellipse(1.5,2.2,5.6,3.2,-0.1,0,TAU);ctx.fill();
+ ctx.fillStyle='#fade48';
+ ctx.beginPath();ctx.ellipse(5.3,0.6,2.9,2.1,0.1,0,TAU);ctx.fill();
+ // Head, signature Mejiro white eye-ring, pupil & beak
+ ctx.fillStyle='#82b846';ctx.strokeStyle='#1e2f14';ctx.lineWidth=0.85;
+ ctx.beginPath();ctx.arc(6.2,-3.9,4.4,0,TAU);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#ffffff';
+ ctx.beginPath();ctx.arc(7.5,-4.3,1.95,0,TAU);ctx.fill();
+ ctx.fillStyle='#14100e';
+ ctx.beginPath();ctx.arc(7.6,-4.3,1.05,0,TAU);ctx.fill();
+ ctx.fillStyle='#2a2420';
+ ctx.beginPath();ctx.moveTo(10.1,-4.5);ctx.lineTo(14.0,-3.4);ctx.lineTo(10.1,-2.6);ctx.closePath();ctx.fill();
+ if(carry==='twig'){
+  ctx.strokeStyle='#6e4b2b';ctx.lineWidth=1.4;
+  ctx.beginPath();ctx.moveTo(11.4,-3.4);ctx.lineTo(19.5,-5.4);ctx.stroke();
+ }else if(carry==='food'){
+  ctx.fillStyle='#e5484d';
+  ctx.beginPath();ctx.arc(13.8,-3.1,1.65,0,TAU);ctx.fill();
+ }
+ if(wingFlap!=null){
+  var wy=Math.sin(wingFlap)*13.2;
+  ctx.fillStyle='#639434';ctx.strokeStyle='#1e2f14';ctx.lineWidth=0.9;
+  ctx.beginPath();ctx.moveTo(-2,-1);ctx.quadraticCurveTo(-5,wy-2,-11.8,wy);ctx.quadraticCurveTo(-4,wy*0.35+2,2.2,0);ctx.closePath();ctx.fill();ctx.stroke();
+ }
+ ctx.restore();
+}
+function drawBirdNest(ctx,x,y,t,loopT,reduce){
+ ctx.save();ctx.translate(x,y);ctx.scale(1.22,1.22);
+ ctx.fillStyle='rgba(20,12,6,0.34)';
+ ctx.beginPath();ctx.ellipse(0,7,18,5,0,0,TAU);ctx.fill();
+ ctx.fillStyle='#3b2514';
+ ctx.beginPath();ctx.ellipse(0,-2,15,6,0,0,TAU);ctx.fill();
+ if(t<1){
+  if(t>=0.2){
+   [-5,0,5].forEach(function(ex,idx){
+    ctx.fillStyle=idx%2===0?'#e8eff2':'#f2ece1';
+    ctx.beginPath();ctx.ellipse(ex,-3+(idx===1?-1:0),3.2,4.2,idx*0.2-0.2,0,TAU);ctx.fill();
+    ctx.fillStyle='rgba(120,100,85,0.45)';
+    ctx.beginPath();ctx.arc(ex+0.8,-4,0.7,0,TAU);ctx.fill();
+   });
+  }
+ }else if(t<2){
+  [-6,0,6].forEach(function(cx,idx){
+   var chirp=reduce?0:Math.abs(Math.sin(loopT*TAU*10+idx*1.4))*2.4;
+   ctx.fillStyle='#89ad54';
+   ctx.beginPath();ctx.arc(cx,-4-chirp*0.4,4.2,0,TAU);ctx.fill();
+   ctx.fillStyle='#f6e9b2';
+   ctx.beginPath();ctx.arc(cx,-5-chirp*0.4,2.8,0,TAU);ctx.fill();
+   ctx.fillStyle='#f59f2a';
+   ctx.beginPath();ctx.moveTo(cx-1.6,-7-chirp);ctx.lineTo(cx,-10.8-chirp);ctx.lineTo(cx+1.6,-7-chirp);ctx.closePath();ctx.fill();
+   ctx.fillStyle='#1b1512';
+   ctx.beginPath();ctx.arc(cx-1.3,-5.8-chirp*0.4,0.7,0,TAU);ctx.arc(cx+1.3,-5.8-chirp*0.4,0.7,0,TAU);ctx.fill();
+  });
+ }
+ ctx.fillStyle='#6e4929';ctx.strokeStyle='#3d2612';ctx.lineWidth=1.0;
+ ctx.beginPath();ctx.moveTo(-17,-2);ctx.quadraticCurveTo(-15,10,0,11);ctx.quadraticCurveTo(15,10,17,-2);ctx.quadraticCurveTo(0,3,-17,-2);ctx.fill();ctx.stroke();
+ ctx.strokeStyle='#8c6239';ctx.lineWidth=1.1;
+ for(var k=-12;k<=12;k+=6){
+  ctx.beginPath();ctx.moveTo(k-4,1);ctx.quadraticCurveTo(k,5,k+5,2);ctx.stroke();
+ }
+ ctx.fillStyle='#567d38';
+ ctx.beginPath();ctx.ellipse(-9,1,4.5,2.2,-0.2,0,TAU);ctx.ellipse(8,2,5,2.2,0.2,0,TAU);ctx.fill();
+ ctx.restore();
+}
+function birdPerchHop(u,pA,pB,loopT,reduce,arcH){
+ if(u<0.30){
+  var b=reduce?0:Math.sin((u/0.30)*TAU)*1.4;
+  var d=(pB.x>=pA.x)?(u>0.22?1:(pA.x<M+AX?1:-1)):(u>0.22?-1:(pA.x<M+AX?1:-1));
+  return{x:pA.x,y:pA.y+b,d:d,flap:null};
+ }else if(u<0.46){
+  var q=(u-0.30)/0.16,s=0.5-0.5*Math.cos(Math.PI*q);
+  return{x:pA.x+(pB.x-pA.x)*s,y:pA.y+(pB.y-pA.y)*s-Math.sin(Math.PI*q)*arcH,d:pB.x>=pA.x?1:-1,flap:q<0.92?(reduce?0.4:(loopT*TAU*22+q*TAU*3)):null};
+ }else if(u<0.78){
+  var b2=reduce?0:Math.sin(((u-0.46)/0.32)*TAU)*1.4;
+  var d2=(pA.x>=pB.x)?(u>0.68?1:(pB.x<M+AX?1:-1)):(u>0.68?-1:(pB.x<M+AX?1:-1));
+  return{x:pB.x,y:pB.y+b2,d:d2,flap:null};
+ }else if(u<0.94){
+  var q2=(u-0.78)/0.16,s2=0.5-0.5*Math.cos(Math.PI*q2);
+  return{x:pB.x+(pA.x-pB.x)*s2,y:pB.y+(pA.y-pB.y)*s2-Math.sin(Math.PI*q2)*(arcH*0.9),d:pA.x>=pB.x?1:-1,flap:q2<0.92?(reduce?0.4:(loopT*TAU*22+q2*TAU*3)):null};
+ }
+ var b3=reduce?0:Math.sin(((u-0.94)/0.06)*Math.PI)*0.8;
+ return{x:pA.x,y:pA.y+b3,d:pA.x<M+AX?1:-1,flap:null};
+}
+function birdVisitLoop(u,entry,perch,exitPt,loopT,reduce,carryIn){
+ if(u<0.34){
+  var q=u/0.34,s=1-Math.pow(1-q,2.1);
+  var cx=(entry.x+perch.x)*0.5,cy=Math.min(entry.y,perch.y)-38;
+  var inv=1-s;
+  var bx=inv*inv*entry.x+2*inv*s*cx+s*s*perch.x;
+  var by=inv*inv*entry.y+2*inv*s*cy+s*s*perch.y;
+  return{x:bx,y:by,d:perch.x>=entry.x?1:-1,flap:q<0.94?(reduce?0.4:loopT*TAU*20):null,carry:carryIn};
+ }else if(u<0.62){
+  var b=reduce?0:Math.sin(((u-0.34)/0.28)*TAU)*1.4;
+  var d=(u<0.48)?(perch.x>=entry.x?1:-1):(exitPt.x>=perch.x?1:-1);
+  return{x:perch.x,y:perch.y+b,d:d,flap:null,carry:false};
+ }else if(u<0.95){
+  var q2=(u-0.62)/0.33,s2=Math.pow(q2,1.65);
+  var cx2=(perch.x+exitPt.x)*0.5,cy2=Math.min(perch.y,exitPt.y)-46;
+  var inv2=1-s2;
+  var bx2=inv2*inv2*perch.x+2*inv2*s2*cx2+s2*s2*exitPt.x;
+  var by2=inv2*inv2*perch.y+2*inv2*s2*cy2+s2*s2*exitPt.y;
+  return{x:bx2,y:by2,d:exitPt.x>=perch.x?1:-1,flap:reduce?0.4:loopT*TAU*20,carry:false};
+ }
+ return null;
+}
 function frame(now){
- var inact=S.inactive||0,ph=(now/3200)%1,sw=.012*Math.sin(ph*TAU)*(1-.5*Math.min(1,inact/10));if(reduce){ph=0;sw=0}
+ var inact=S.inactive||0,loopT=reduce?0:(now/6400)%1,ph=(loopT*2)%1,sw=.012*Math.sin(ph*TAU)*(1-.5*Math.min(1,inact/10));if(reduce){ph=0;sw=0}
  X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,CW,CH);X.drawImage(PC,0,0);X.drawImage(GC,0,0);
- X.save();X.translate(M+AX,M+AY);X.transform(1,0,-sw,1,0,0);X.scale(sc,sc);X.translate(-AX,-AY);X.drawImage(FL,-M,-M);if(S.festiveOn&&lights.length){drawFestiveLights(X,now)}X.restore();
+ X.save();X.translate(M+AX,M+AY);X.transform(1,0,-sw,1,0,0);X.scale(sc,sc);X.translate(-AX,-AY);X.drawImage(FL,-M,-M);if(S.festiveOn&&lights.length){drawFestiveLights(X,now)}
+ if(S.season=='summer'&&S._nest&&inact<6){
+  drawBirdNest(X,M+S._nest.x,M+S._nest.y-5,S.t,loopT,reduce);
+ }
+ X.restore();
  var GY=M+PH-2,wilt=Math.min(1,S.inactive/10);
  parts.forEach(function(p){var tt=(ph+p.off)%1,px=M+AX+(p.x-AX)*sc,py=M+AY+(p.y-AY)*sc,gust=(S.season=='winter'&&S.snow)?(inact/14)*55*tt:(S.season=='autumn')?(inact/14)*48*tt:0,y=py+(GY+(p.u-.5)*18-py)*tt,x=px+Math.sin(tt*TAU*2+p.i)*18-(40+gust)*tt,th=p.rot+tt*TAU*2,a=Math.min(Math.min(1,(1-tt)*5),tt*8+.2);
   X.globalAlpha=a;X.save();X.translate(x,y);X.rotate(th);
   if(S.season=='winter'&&S.snow){var r=1.6+p.u*2.2;X.beginPath();X.arc(0,0,r,0,TAU);X.fillStyle=p.u>.7?'rgba(255,255,255,.98)':'rgba(240,248,255,.88)';X.fill();if(p.u>.82){X.strokeStyle='rgba(255,255,255,.92)';X.lineWidth=.7;X.beginPath();X.moveTo(-r*1.3,0);X.lineTo(r*1.3,0);X.moveTo(0,-r*1.3);X.lineTo(0,r*1.3);X.stroke()}}
-  else if(S.season=='summer'||S.season=='autumn'||S.season=='winter'){var lw=I.lf.width/9,lh=I.lf.height,asp=lw/lh,hh=12+6*p.u,v=(S.season=='autumn')?(inact>=8?7:(inact>=4?(p.i%2===0?7:4):[4,5,6][p.i%3])):(S.season=='summer'||S.season=='winter'||p.u<wilt)?7:[4,5,6][p.i%3];X.scale(1,.75);X.drawImage(I.lf,v*lw,0,lw,lh,-hh*asp/2,-hh/2,hh*asp,hh)}
+  else if(S.season=='summer'&&inact<5&&(S.t>=1&&S.t<2?(p.i%5!==0):(p.i%3!==0))){
+   X.restore();X.save();
+   var scEl=document.getElementById('sc');
+   var isNight=(scEl&&scEl.dataset.bg==='d')||(scEl&&scEl.dataset.bg==='t'&&((document.documentElement.dataset.theme==='dark')||(document.documentElement.dataset.theme!=='light'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)));
+   if(S.t>=1&&S.t<2){
+    // June Tsuyu: Crisp diagonal summer rainfall across sky + branch drips + ground puddle ripples
+    if(p.i%3===0){
+     // Branch water droplet dripping straight down from foliage
+     var dy=py+(GY-py)*tt;
+     X.translate(px,dy);X.globalAlpha=a*0.78;
+     X.fillStyle='rgba(165,220,255,0.9)';
+     X.beginPath();X.ellipse(0,0,1.5,3.2,0,0,TAU);X.fill();
+    }else{
+     // Full-sky diagonal rain streak + landing splash ripple near ground
+     var rPhase=(now/950+p.off)%1;
+     var rx=M+p.u*PW-rPhase*70,ry=rPhase*(GY+10);
+     X.translate(rx,ry);X.rotate(0.18);X.globalAlpha=0.42+0.25*p.u;
+     X.strokeStyle=isNight?'rgba(155,210,255,0.85)':'rgba(95,155,215,0.72)';X.lineWidth=1.4;
+     X.beginPath();X.moveTo(0,-10);X.lineTo(0,10);X.stroke();
+     if(rPhase>0.92){
+      var rp=(rPhase-0.92)/0.08;
+      X.restore();X.save();X.translate(rx,GY);X.globalAlpha=(1-rp)*0.55;
+      X.strokeStyle=isNight?'rgba(165,220,255,0.8)':'rgba(105,165,220,0.7)';X.lineWidth=1.1;
+      X.beginPath();X.ellipse(0,0,3+rp*10,1+rp*3,0,0,TAU);X.stroke();
+     }
+    }
+   }else if(isNight&&S.t>=0.9&&(p.i%2===0)){
+    // Nocturnal Hotaru fireflies appear ONLY in night/dark mode
+    var fy=py+Math.sin(tt*TAU*3+p.i*1.7)*22-tt*30,fx=px+Math.cos(tt*TAU*2+p.i)*34-tt*16;
+    var pulse=0.45+0.55*Math.abs(Math.sin(now/520+p.i*2.1));
+    X.translate(fx,fy);X.globalAlpha=a*pulse;
+    var rad=8+p.u*5;
+    var gF=X.createRadialGradient(0,0,0,0,0,rad);
+    gF.addColorStop(0,'rgba(255,255,235,0.98)');
+    gF.addColorStop(0.32,'rgba(205,255,75,0.78)');
+    gF.addColorStop(1,'rgba(205,255,75,0)');
+    X.fillStyle=gF;X.beginPath();X.arc(0,0,rad,0,TAU);X.fill();
+   }else if(S.t<1&&(p.i%5===1)){
+    // May lingering pink blossom petal drifting down in late-spring breeze
+    X.translate(x,y);X.rotate(th);X.globalAlpha=a*0.9;
+    X.scale(8+p.u*4,(8+p.u*4)*.7);X.fillStyle='rgb(250,214,226)';X.fill(PET);
+   }else if(!isNight){
+    // Daytime sunlit golden pollen / air motes drifting gently
+    var my=py+Math.sin(tt*TAU*2+p.i*1.7)*14-tt*18,mx=px+Math.cos(tt*TAU*1.5+p.i)*22-tt*14;
+    X.translate(mx,my);X.globalAlpha=a*0.72;
+    X.fillStyle='rgba(245,195,75,0.92)';
+    X.beginPath();X.arc(0,0,1.9+p.u*1.4,0,TAU);X.fill();
+   }
+  }
+  else if(S.season=='summer'||S.season=='autumn'||S.season=='winter'){var lw=I.lf.width/9,lh=I.lf.height,asp=lw/lh,hh=12+6*p.u,v=(S.season=='autumn')?(inact>=8?7:(inact>=4?(p.i%2===0?7:4):[4,5,6][p.i%3])):(S.season=='summer'||S.season=='winter'||p.u<wilt)?(S.season=='summer'&&inact<4?(p.i%2===0?2:3):7):[4,5,6][p.i%3];X.scale(1,.75);X.drawImage(I.lf,v*lw,0,lw,lh,-hh*asp/2,-hh/2,hh*asp,hh)}
   else if(p.u>.5&&S.season=='spring'&&p.u>=wilt){X.scale(1,.7);var d=7+4*p.u;X.drawImage(I.fl,(p.i%4)*112,0,112,112,-d,-d,2*d,2*d)}
   else{X.scale(8+p.u*4,(8+p.u*4)*.7);var petalCol='rgb(250,214,226)';if(S.season=='autumn'||p.u<wilt||(S.season=='spring'&&inact>=6&&p.u<.85)){petalCol=inact>=11?'rgb(145,95,62)':inact>=7?'rgb(175,120,78)':'rgb(196,140,86)'};X.fillStyle=petalCol;X.fill(PET)}
   X.restore()});
  X.globalAlpha=1;
+ if(S.season=='summer'&&S.t>=2&&inact<6){
+  // July Daytime Komorebi: warm golden diagonal sunlight shafts streaming across the canopy
+  var scEl2=document.getElementById('sc');
+  var isNight2=(scEl2&&scEl2.dataset.bg==='d')||(scEl2&&scEl2.dataset.bg==='t'&&((document.documentElement.dataset.theme==='dark')||(document.documentElement.dataset.theme!=='light'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)));
+  if(!isNight2){
+   X.save();
+   var shimmer=reduce?1:(0.82+0.18*Math.sin(now/1600));
+   [[-160,90,110],[20,60,130],[190,110,95]].forEach(function(ray){
+    var xTop=M+AX+ray[0],xBot=xTop+165,wRay=ray[2];
+    var gRay=X.createLinearGradient(xTop,0,xBot,CH*0.82);
+    gRay.addColorStop(0,'rgba(255,232,140,'+(0.16*shimmer)+')');
+    gRay.addColorStop(0.55,'rgba(255,222,115,'+(0.09*shimmer)+')');
+    gRay.addColorStop(1,'rgba(255,215,100,0)');
+    X.fillStyle=gRay;
+    X.beginPath();X.moveTo(xTop-wRay*0.4,0);X.lineTo(xTop+wRay*0.4,0);X.lineTo(xBot+wRay*0.8,CH*0.84);X.lineTo(xBot-wRay*0.5,CH*0.84);X.closePath();X.fill();
+   });
+   X.restore();
+  }
+ }
+ if(((S.season=='spring'&&S.t>=0.35&&S.t<=2.4)||(S.season=='summer'&&S.t<0.95))&&inact<6&&S.streak>=10){
+  // Pollinator Swallowtail Butterfly attracted to blooming sakura flowers (Spring & lingering May blooms)
+  var bt=(now/7500)%1,ba=bt*TAU;
+  var bfx=M+AX+Math.sin(ba)*235*sc,bfy=M+135*sc+Math.sin(ba*2)*48*sc;
+  var flap=reduce?0.80:(0.24+0.76*Math.abs(Math.cos(now*0.015)));
+  var bdir=Math.cos(ba)>=0?1:-1;
+  X.save();X.translate(bfx,bfy);X.rotate(Math.sin(ba*2)*0.25);X.scale(bdir*1.15,1.15);
+  // Left & Right delicate golden-amber patterned wings
+  for(var w=-1;w<=1;w+=2){
+   X.save();X.scale(flap*(w<0?0.74:1.0),1);
+   X.fillStyle='rgba(255,168,42,0.95)';
+   X.beginPath();X.moveTo(0,0);X.bezierCurveTo(-6*w,-13,-16*w,-11,-12*w,-1);X.bezierCurveTo(-14*w,6,-8*w,9,0,2);X.fill();
+   X.strokeStyle='rgba(44,22,10,0.90)';X.lineWidth=1.1;X.stroke();
+   X.fillStyle='rgba(255,244,185,0.90)';
+   X.beginPath();X.arc(-7*w,-4.8,2.0,0,TAU);X.fill();
+   X.restore();
+  }
+  X.fillStyle='#2b1d14';
+  X.beginPath();X.ellipse(0,1,1.3,4.2,0,0,TAU);X.fill();
+  X.restore();
+ }
+ if(S.season=='summer'&&S._nest&&inact<6){
+  function t2c(pt){var dx=(pt.x-AX)*sc,dy=(pt.y-AY)*sc;return{x:M+AX+dx-sw*dy,y:M+AY+dy-10};}
+  var nestC=t2c(S._nest);
+  var P=(S._perches.length?S._perches:[S._nest]).map(t2c);
+  function gp(i){return P[i%P.length];}
+  if(S.t<1){
+   // May: Mate hops gently between inner branch & nest rim; Partner brings twigs from Right -> lands on nest -> departs Top-Left
+   var h1=birdPerchHop(loopT,{x:nestC.x-24,y:nestC.y-3},gp(Math.min(1,P.length-1)),loopT,reduce,28);
+   drawMejiro(X,h1.x,h1.y,1.62,h1.d,h1.flap,false);
+   var v1=birdVisitLoop((loopT+0.15)%1,{x:CW+75,y:125},{x:nestC.x+24,y:nestC.y-3},{x:-75,y:75},loopT,reduce,'twig');
+   if(v1)drawMejiro(X,v1.x,v1.y,1.58,v1.d,v1.flap,v1.carry);
+  }else if(S.t<2){
+   // June: Parent 1 hops between crown lookout & nest; Parent 2 arrives from Lower-Left with food -> feeds chicks -> exits Top-Right
+   var h2=birdPerchHop(loopT,{x:nestC.x-24,y:nestC.y-4},gp(Math.min(2,P.length-1)),loopT,reduce,34);
+   drawMejiro(X,h2.x,h2.y,1.64,h2.d,h2.flap,false);
+   var v2=birdVisitLoop((loopT+0.25)%1,{x:-75,y:285},{x:nestC.x+24,y:nestC.y-4},{x:CW+75,y:70},loopT,reduce,'food');
+   if(v2)drawMejiro(X,v2.x,v2.y,1.60,v2.d,v2.flap,v2.carry);
+  }else{
+   // July: Up to 6 Mejiro family birds hopping across all limbs & flying seamlessly in ALL directions
+   var nFam=S.streak>=35?6:(S.streak>=15?4:2);
+   // 1. Hopper A: Far-Left (P0) <-> Mid-Left Upper (P1)
+   if(nFam>=1){
+    var b0=birdPerchHop(loopT,gp(0),gp(1),loopT,reduce,32);
+    drawMejiro(X,b0.x,b0.y,1.64,b0.d,b0.flap,false);
+   }
+   // 2. Visitor A: Enters Mid-Left -> lands on Upper-Right (P4) -> exits Top-Right
+   if(nFam>=2){
+    var b1=birdVisitLoop((loopT+0.18)%1,{x:-75,y:205},gp(4),{x:CW+75,y:65},loopT,reduce,false);
+    if(b1)drawMejiro(X,b1.x,b1.y,1.58,b1.d,b1.flap,false);
+   }
+   // 3. Hopper B: Crown Apex (P2) <-> Mid-Right (P4)
+   if(nFam>=3){
+    var b2=birdPerchHop((loopT+0.50)%1,gp(2),gp(4),loopT,reduce,36);
+    drawMejiro(X,b2.x,b2.y,1.54,b2.d,b2.flap,false);
+   }
+   // 4. Visitor B: Enters Top-Right -> perches on Far-Left (P0) -> darts out Lower-Left
+   if(nFam>=4){
+    var b3=birdVisitLoop((loopT+0.62)%1,{x:CW+75,y:85},gp(0),{x:-75,y:355},loopT,reduce,false);
+    if(b3)drawMejiro(X,b3.x,b3.y,1.44,b3.d,b3.flap,false);
+   }
+   // 5. Hopper C: Far-Right Outer (P5) <-> Inner-Right (P3)
+   if(nFam>=5){
+    var b4=birdPerchHop((loopT+0.28)%1,gp(5),gp(3),loopT,reduce,34);
+    drawMejiro(X,b4.x,b4.y,1.48,b4.d,b4.flap,false);
+   }
+   // 6. Aerial Playful Soarer: Seamless C-infinity Figure-8 around sky & canopy (all directions!)
+   if(nFam>=6){
+    var a5=loopT*TAU;
+    var fx5=M+AX+Math.sin(a5)*365;
+    var fy5=150+Math.sin(2*a5)*76-Math.cos(a5)*32;
+    var d5=Math.cos(a5)>=0?1:-1;
+    drawMejiro(X,fx5,fy5,1.40,d5,reduce?0.4:loopT*TAU*20,false);
+   }
+  }
+ }
  wet=wet.filter(function(w){w.y+=14;return w.y<M+PH});
  wet.forEach(function(w){X.fillStyle='rgba(124,196,242,.85)';X.fillRect(w.x,w.y,3,14)});
  if(!reduce)requestAnimationFrame(frame)
