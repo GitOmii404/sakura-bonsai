@@ -271,6 +271,10 @@ class BonsaiRenderer:
         # Base RGBA canvas (1080 x 770)
         canvas = Image.new("RGBA", (self.cw, self.ch), (0, 0, 0, 0))
 
+        # 0b. Sculpted winter snowbanks underneath pot contact shadow & visitors
+        if self.state.season == "winter" and self.state.snow:
+            self._draw_winter_ground_snow(canvas)
+
         # 1. Ground Contact Shadow
         self._draw_contact_shadow(canvas)
 
@@ -290,6 +294,9 @@ class BonsaiRenderer:
         # 4. Ancient Wabi-Sabi Creeping Moss over Rim
         self._draw_moss_creep(canvas)
 
+        # 4b. Ground Collection Layer (fallen petals/blossoms, summer leaves, autumn leaf drifts, foreground snow wisps)
+        self._draw_ground_season(canvas)
+
         # 5. Tree Trunk with Sway Physics (reduced sway under inactivity stress)
         sway_scale = 1.0 - 0.5 * min(1.0, self.state.inactive / 10.0)
         sway = math.sin(t_norm * TAU) * 0.016 * sway_scale
@@ -302,8 +309,10 @@ class BonsaiRenderer:
         # 7. Dynamic Falling Particles (Petals / Leaves / Snowflakes / Summer Fireflies)
         self._draw_particles(canvas, t_norm, sway_px)
 
-        # 7b. Ecological Visitors (Spring blossom butterfly; Summer perched Mejiro songbird)
-        if self.state.season in ("spring", "summer") and self.state.inactive < 6:
+        # 7b. Ecological & Festive Visitors (Spring butterfly; Summer Yamagara family; Winter Santa, elves & gifts)
+        if (self.state.season in ("spring", "summer") and self.state.inactive < 6) or (
+            self.state.season == "winter" and self.state.inactive < 10
+        ):
             self._draw_seasonal_visitors(canvas, t_norm, sway_px)
 
         # 8. Festive Fairy Lights & Rim Reflections
@@ -352,7 +361,7 @@ class BonsaiRenderer:
             ry = int(5.5 * (r_step / 10.0))
             draw.ellipse([662 - rx, 711 - ry, 662 + rx, 711 + ry], fill=(10, 12, 16, alpha))
 
-    def _draw_soil_season(self, canvas: Image.Image, t_norm: float):
+    def _draw_soil_season(self, canvas: Image.Image, t_norm: float, spring_month: Optional[int] = None):
         """Draw interior pot soil clipped to ellipse (545, 606, 188, 15.5)."""
         soil = Image.new("RGBA", (self.cw, self.ch), (0, 0, 0, 0))
         draw = ImageDraw.Draw(soil)
@@ -360,11 +369,22 @@ class BonsaiRenderer:
         inact = self.state.inactive
 
         if self.state.season == "spring":
-            # Rich dewy emerald moss dappled with fallen cherry petals
+            spr_m = spring_month if spring_month in (2, 3, 4) else (datetime.now().month if datetime.now().month in (2, 3, 4) else 3)
+            # Rich dewy emerald moss dappled with fallen cherry petals; Feb adds melting snow & snowdrops
             draw.ellipse([mx0 - 188, my0 - 15.5, mx0 + 188, my0 + 15.5], fill=(36, 78, 38, 190))
-            for i in range(28):
+            if spr_m == 2 and inact < 3:
+                draw.ellipse([mx0 - 156, my0 - 4.5, mx0 - 68, my0 + 8.5], fill=(240, 248, 255, 200))
+                draw.ellipse([mx0 + 80, my0 - 4.8, mx0 + 156, my0 + 6.8], fill=(240, 248, 255, 200))
+                draw.ellipse([mx0 - 142, my0 - 2.7, mx0 - 86, my0 + 5.7], fill=(255, 255, 255, 225))
+                draw.ellipse([mx0 + 96, my0 - 3.0, mx0 + 144, my0 + 4.6], fill=(255, 255, 255, 225))
+                for sx in (-86, -42, 58, 96):
+                    sy = my0 + (5 if sx < 0 else 4)
+                    draw.line([(mx0 + sx, sy), (mx0 + sx + 1, sy - 6), (mx0 + sx + 4, sy - 7)], fill=(61, 122, 62, 235), width=2)
+                    draw.ellipse([mx0 + sx + 2.3, sy - 8.5, mx0 + sx + 6.7, sy - 2.0], fill=(248, 251, 255, 245))
+            n_soil_p = 14 if spr_m == 2 else (38 if spr_m == 4 else 28)
+            for i in range(n_soil_p):
                 ang = (i * 2.39996)
-                rad = math.sqrt((i + 1) / 29.0)
+                rad = math.sqrt((i + 1) / float(n_soil_p + 1))
                 px = mx0 + math.cos(ang) * rad * 165
                 py = my0 + math.sin(ang) * rad * 11.5
                 draw.ellipse([px - 4, py - 2.5, px + 4, py + 2.5], fill=(255, 206, 220, 215))
@@ -455,6 +475,147 @@ class BonsaiRenderer:
                     draw.ellipse([tx - 0.7, ty - 0.7, tx + 0.7, ty + 0.7], fill=spore_c)
 
         canvas.alpha_composite(moss_img)
+
+    def _draw_winter_ground_snow(self, canvas: Image.Image):
+        """Draw soft feathered winter snowbanks underneath the pot, shadows & gift stacks."""
+        snow_img = Image.new("RGBA", (self.cw, self.ch), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(snow_img)
+        gcx = M + self.ax + 14.0
+        gy = M + self.ph - 6.0
+        sc_x = min(1.0, self.cw / 1080.0)
+        mounds = [
+            (gcx, gy + 6.0, 365.0 * sc_x, 25.0, 225),
+            (gcx - 210.0 * sc_x, gy + 4.0, 155.0 * sc_x, 19.0, 210),
+            (gcx + 210.0 * sc_x, gy + 4.0, 155.0 * sc_x, 19.0, 210),
+            (gcx - 5.0, gy + 11.0, 220.0 * sc_x, 17.0, 238),
+        ]
+        for mx, my, rx, ry, max_a in mounds:
+            for step in range(8, 0, -1):
+                u = step / 8.0
+                fade = 1.0 - (u ** 1.7) * 0.72
+                col = (248, 252, 255, int(max_a * fade)) if u < 0.65 else (226, 238, 252, int(max_a * fade * 0.8))
+                draw.ellipse([mx - rx * u, my - ry * u, mx + rx * u, my + ry * u], fill=col)
+        canvas.alpha_composite(snow_img)
+
+    def _draw_ground_season(self, canvas: Image.Image, spring_month: Optional[int] = None):
+        """Collect fallen sakura petals/blossoms, snowdrops, summer leaves, autumn leaf drifts & snow wisps on the ground."""
+        if self.state.contrib < 10 and self.state.season != "winter":
+            return
+        g_img = Image.new("RGBA", (self.cw, self.ch), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(g_img)
+        season = self.state.season
+        inact = self.state.inactive
+        spr_m = spring_month if spring_month in (2, 3, 4) else (datetime.now().month if datetime.now().month in (2, 3, 4) else 3)
+        gcx = M + self.ax + 14.0
+        gy = M + self.ph - 6.0
+        spread_x = min(365.0, self.cw * 0.34)
+        pot_half = min(202.0, self.pw * 0.21)
+        cf = min(1.0, max(0.42, self.state.contrib / 600.0))
+
+        def R(seed: float) -> float:
+            n = math.sin(seed * 12.9898) * 43758.5453
+            return n - math.floor(n)
+
+        items = []
+        if season == "spring":
+            mult_spr = 0.60 if spr_m == 2 else (1.32 if spr_m == 4 else 1.0)
+            count = int((110 + (70 if self.state.streak >= 40 else 0) + (50 if inact >= 4 else 0)) * cf * mult_spr)
+            if spr_m == 2:
+                for si in range(10):
+                    ang = R(si * 43.1 + 2.3) * TAU
+                    sd = 0.2 + 0.7 * R(si * 17.7)
+                    dx = math.cos(ang) * sd * (spread_x * 0.85)
+                    py = gy + 9.0 + math.sin(ang) * sd * 21.0
+                    if abs(dx) <= pot_half and py < gy:
+                        py = gy + 2.0 + R(si * 5.1) * 15.0
+                    items.append((py, gcx + dx, 5.0 + R(si * 7.9) * 5.0, 0.0, 0, 145, "snow"))
+                for fi in range(9):
+                    ang = R(fi * 29.7 + 1.1) * TAU
+                    fd = 0.45 + 0.5 * R(fi * 11.3)
+                    dx = math.cos(ang) * fd * (spread_x * 0.78)
+                    py = gy + 7.0 + math.sin(ang) * fd * 19.0
+                    if abs(dx) <= pot_half and py < gy:
+                        py = gy + 2.0 + R(fi * 8.9) * 16.0
+                    items.append((py, gcx + dx, 6.5 + R(fi * 13.3) * 2.5, 0.0, fi % 2, 240, "snowdrop"))
+            for i in range(count):
+                ang = R(i * 19.1 + 1.3) * TAU
+                dd = R(i * 31.7 + 2.1) ** 0.72
+                dx = math.cos(ang) * dd * spread_x
+                py = gy + 8.0 + math.sin(ang) * dd * 26.0
+                if abs(dx) <= pot_half and py < gy - 1.0:
+                    py = gy + 1.5 + R(i * 7.3) * 20.0
+                items.append((py, gcx + dx, 6.5 + R(i * 11.9) * 5.0, R(i * 23.3) * TAU, i % 5, int((155 + 90 * (1.0 - dd * 0.45))), "blossom" if R(i * 13.1) < 0.28 else "petal"))
+        elif season == "summer":
+            count = int((55 + (55 if inact >= 4 else 0)) * cf)
+            for i in range(count):
+                ang = R(i * 27.3 + 4.1) * TAU
+                dd = R(i * 17.9 + 5.3) ** 0.75
+                dx = math.cos(ang) * dd * (spread_x * 0.90)
+                py = gy + 8.0 + math.sin(ang) * dd * 24.0
+                if abs(dx) <= pot_half and py < gy - 1.0:
+                    py = gy + 1.5 + R(i * 9.7) * 18.0
+                items.append((py, gcx + dx, 7.5 + R(i * 15.1) * 5.0, R(i * 33.1) * TAU, i % 4, int(150 + 85 * (1.0 - dd * 0.4)), False))
+        elif season == "autumn":
+            count = int((160 + (90 if self.state.streak >= 40 else 0) + (70 if inact >= 4 else 0)) * cf)
+            for i in range(count):
+                ang = R(i * 21.7 + 3.7) * TAU
+                dd = R(i * 37.1 + 6.9) ** 0.70
+                dx = math.cos(ang) * dd * (spread_x * 1.03)
+                py = gy + 8.0 + math.sin(ang) * dd * 27.0
+                if abs(dx) <= pot_half and py < gy - 1.0:
+                    py = gy + 1.5 + R(i * 5.9) * 21.0
+                items.append((py, gcx + dx, 8.0 + R(i * 13.7) * 6.0, R(i * 29.9) * TAU, i % 5, int(165 + 85 * (1.0 - dd * 0.4)), False))
+        elif season == "winter" and self.state.snow:
+            for i in range(36):
+                ang = R(i * 14.3 + 9.1) * TAU
+                dd = R(i * 22.9 + 1.7) ** 0.72
+                dx = math.cos(ang) * dd * (spread_x * 0.95)
+                py = gy + 10.0 + math.sin(ang) * dd * 20.0
+                if abs(dx) <= pot_half and py < gy:
+                    py = gy + 2.0 + R(i * 8.1) * 16.0
+                items.append((py, gcx + dx, 5.0 + R(i * 6.7) * 6.0, 0.0, i % 3, int(165 + 75 * R(i * 4.3)), False))
+
+        items.sort(key=lambda it: it[0])
+        for py, px, d_sz, rot, var_i, al, kind_tag in items:
+            ca, sa = math.cos(rot), math.sin(rot)
+            if season == "spring":
+                if kind_tag == "snow":
+                    draw.ellipse([px - d_sz * 1.6, py - d_sz * 0.45, px + d_sz * 1.6, py + d_sz * 0.45], fill=(242, 248, 255, al))
+                elif kind_tag == "snowdrop":
+                    draw.line([(px, py), (px - 1.0, py - d_sz * 0.9), (px + 3.0, py - d_sz * 1.2)], fill=(61, 122, 62, al), width=2)
+                    draw.line([(px, py), (px - 4.0, py - d_sz * 0.85)], fill=(61, 122, 62, al), width=2)
+                    draw.ellipse([px + 1.2, py - d_sz * 1.25, px + 5.8, py - d_sz * 0.55], fill=(255, 255, 255, al))
+                    draw.ellipse([px + 2.5, py - d_sz * 1.28, px + 4.5, py - d_sz * 1.05], fill=(158, 217, 156, al))
+                elif kind_tag == "blossom":
+                    p_col = (172, 122, 86, al) if inact >= 8 else (255, 198, 218, al)
+                    for k in range(5):
+                        ka = rot + k * TAU / 5.0
+                        lx, ly = px + math.cos(ka) * d_sz * 0.48, py + math.sin(ka) * d_sz * 0.24
+                        draw.ellipse([lx - d_sz * 0.34, ly - d_sz * 0.19, lx + d_sz * 0.34, ly + d_sz * 0.19], fill=p_col)
+                    draw.ellipse([px - 1.5, py - 0.9, px + 1.5, py + 0.9], fill=(214, 72, 118, al))
+                else:
+                    col = (165, 115, 75, al) if inact >= 8 else ((232, 196, 204, al) if inact >= 4 else ((255, 204, 222, al) if var_i % 2 == 0 else (248, 176, 204, al)))
+                    pr = d_sz * 0.78
+                    pts_p = [(px + ca * pr, py + sa * pr * 0.50), (px - sa * pr * 0.45, py + ca * pr * 0.28), (px - ca * pr * 0.85, py - sa * pr * 0.42), (px + sa * pr * 0.45, py - ca * pr * 0.28)]
+                    draw.polygon(pts_p, fill=col)
+            elif season == "summer":
+                cols_s = ((138, 92, 48), (110, 72, 34), (165, 128, 62), (96, 62, 28)) if inact >= 4 else ((44, 122, 48), (64, 146, 62), (82, 162, 74), (36, 98, 42))
+                c_rgb = cols_s[var_i % len(cols_s)] + (al,)
+                lr = d_sz * 0.85
+                pts_l = [(px + ca * lr, py + sa * lr * 0.50), (px - sa * lr * 0.40, py + ca * lr * 0.25), (px - ca * lr, py - sa * lr * 0.50), (px + sa * lr * 0.40, py - ca * lr * 0.25)]
+                draw.polygon(pts_l, fill=c_rgb)
+                draw.line([(px - ca * lr * 0.7, py - sa * lr * 0.35), (px + ca * lr * 0.7, py + sa * lr * 0.35)], fill=(25, 58, 22, int(al * 0.55)), width=1)
+            elif season == "autumn":
+                cols_a = ((117, 60, 20), (94, 45, 12), (138, 80, 37), (72, 34, 8), (156, 100, 48)) if inact >= 8 else ((201, 42, 42), (217, 72, 15), (230, 119, 0), (250, 176, 5), (166, 30, 77))
+                c_rgb = cols_a[var_i % len(cols_a)] + (al,)
+                lr = d_sz * 0.92
+                pts_l = [(px + ca * lr, py + sa * lr * 0.50), (px - sa * lr * 0.42, py + ca * lr * 0.26), (px - ca * lr, py - sa * lr * 0.50), (px + sa * lr * 0.42, py - ca * lr * 0.26)]
+                draw.polygon(pts_l, fill=c_rgb)
+                draw.line([(px - ca * lr * 0.72, py - sa * lr * 0.36), (px + ca * lr * 0.72, py + sa * lr * 0.36)], fill=(65, 24, 10, int(al * 0.55)), width=1)
+            elif season == "winter":
+                draw.ellipse([px - d_sz * 1.4, py - d_sz * 0.45, px + d_sz * 1.4, py + d_sz * 0.45], fill=(248, 252, 255, al))
+
+        canvas.alpha_composite(g_img)
 
     def _draw_language_accents(self, canvas: Image.Image):
         """Render deterministic programming-language ceramic seal & top-3 legend."""
@@ -775,13 +936,14 @@ class BonsaiRenderer:
 
         canvas.alpha_composite(foliage_img)
 
-    def _draw_particles(self, canvas: Image.Image, t_norm: float, sway_px: float = 0.0):
-        """Draw drifting seasonal particles: snow from sky; petals & leaves strictly from tree branches."""
+    def _draw_particles(self, canvas: Image.Image, t_norm: float, sway_px: float = 0.0, spring_month: Optional[int] = None):
+        """Draw drifting seasonal particles: snow from sky; thaw droplets, petals & leaves strictly from tree branches."""
         part_img = Image.new("RGBA", (self.cw, self.ch), (0, 0, 0, 0))
         draw = ImageDraw.Draw(part_img)
         season = self.state.season
         if season not in ("spring", "summer", "autumn", "winter"):
             return
+        spr_m = spring_month if spring_month in (2, 3, 4) else (datetime.now().month if datetime.now().month in (2, 3, 4) else 3)
 
         def R(seed):
             n = math.sin(seed * 12.9898) * 43758.5453
@@ -807,13 +969,13 @@ class BonsaiRenderer:
             canvas.alpha_composite(part_img)
             return
 
-        # Spring petals and Autumn leaves MUST detach from grown canopy branches
+        # Spring petals/droplets and Autumn leaves MUST detach from grown canopy branches
         grown = self._get_grown_points()
         if not grown:
             return
 
         n_pts = len(grown)
-        n_parts = 40
+        n_parts = 28 if (season == "spring" and spr_m == 2) else (62 if (season == "spring" and spr_m == 4) else 40)
         for i in range(n_parts):
             u = R(i * 29.3 + 7)
             phase = (t_norm + u) % 1.0
@@ -823,7 +985,9 @@ class BonsaiRenderer:
             y_start = M + pt[1] + self._droop_px(pt[0], pt[1])
             gy = gy_base + (R(i * 41.9) - 0.5) * 16.0
 
-            px = x_start + math.sin(phase * TAU * 2.0 + i) * 18.0 - (38.0 + inact_gust) * phase
+            apr_swirl = math.sin(phase * TAU * 1.5 + i) * 32.0 if (season == "spring" and spr_m == 4) else math.sin(phase * TAU * 2.0 + i) * 18.0
+            apr_wind = 34.0 if (season == "spring" and spr_m == 4) else 0.0
+            px = x_start + apr_swirl - (38.0 + apr_wind + inact_gust) * phase
             py = y_start + (gy - y_start) * phase
             fade = min(1.0, phase * 8.0 + 0.1) * min(1.0, (1.0 - phase) * 5.0)
             alpha = int(225 * fade)
@@ -834,15 +998,20 @@ class BonsaiRenderer:
             ca, sa = math.cos(rot), math.sin(rot)
 
             if season == "spring":
-                pr = 4.6 + (i % 3) * 0.8
-                col = (205, 165, 140, alpha) if inact >= 8 else (255, 200, 218, alpha)
-                pts_poly = [
-                    (px + ca * pr, py + sa * pr),
-                    (px - sa * pr * 0.55, py + ca * pr * 0.55),
-                    (px - ca * pr * 0.9, py - sa * pr * 0.9),
-                    (px + sa * pr * 0.55, py - ca * pr * 0.55),
-                ]
-                draw.polygon(pts_poly, fill=col)
+                if spr_m == 2 and inact < 6 and i % 3 == 0:
+                    # February thaw droplet glistening down from twig
+                    dy_drop = y_start + (gy - y_start) * phase
+                    draw.ellipse([x_start - 1.5, dy_drop - 3.2, x_start + 1.5, dy_drop + 3.2], fill=(175, 224, 255, int(alpha * 0.9)))
+                else:
+                    pr = 4.6 + (i % 3) * 0.8
+                    col = (205, 165, 140, alpha) if inact >= 8 else (255, 200, 218, alpha)
+                    pts_poly = [
+                        (px + ca * pr, py + sa * pr),
+                        (px - sa * pr * 0.55, py + ca * pr * 0.55),
+                        (px - ca * pr * 0.9, py - sa * pr * 0.9),
+                        (px + sa * pr * 0.55, py - ca * pr * 0.55),
+                    ]
+                    draw.polygon(pts_poly, fill=col)
             elif season == "summer":
                 if i % 6 == 0:
                     # Occasional lush green leaf drifting down in the summer breeze
@@ -901,56 +1070,69 @@ class BonsaiRenderer:
         by: float,
         scale: float = 1.0,
         direction: int = 1,
-        wing_flap: Optional[float] = None,
+        pitch: float = 0.0,
+        wing_val: Optional[float] = None,
         carry: Optional[str] = None,
+        juvenile: bool = False,
     ):
-        """Draw a Japanese Mejiro (white-eye) songbird perched or flying."""
+        """Draw a Japanese Yamagara (Varied Tit) songbird with realistic plumage, pitch, and wing mechanics."""
         if not (-55 <= bx <= self.cw + 55 and -55 <= by <= self.ch + 55):
             return
         d = 1.0 if direction >= 0 else -1.0
         s = scale
+        cp, sp = math.cos(pitch), math.sin(pitch)
 
-        if wing_flap is None:
-            draw.line([(bx - 2.2 * d * s, by + 3.4 * s), (bx - 3.4 * d * s, by + 7.8 * s)], fill=(36, 26, 18, 255), width=max(1, int(1.3 * s)))
-            draw.line([(bx + 2.2 * d * s, by + 3.4 * s), (bx + 1.2 * d * s, by + 7.8 * s)], fill=(36, 26, 18, 255), width=max(1, int(1.3 * s)))
+        def pt(lx: float, ly: float) -> Tuple[float, float]:
+            return bx + (lx * cp - ly * sp) * d * s, by + (lx * sp + ly * cp) * s
 
-        # Tail feathers & moss-olive body with pale wingbar highlight
-        draw.polygon(
-            [(bx - 6 * d * s, by), (bx - 16.5 * d * s, by + 3.8 * s), (bx - 13.2 * d * s, by - 1.5 * s)],
-            fill=(54, 88, 34, 255),
-            outline=(30, 47, 20, 255),
-        )
-        draw.ellipse([bx - 8.6 * s, by - 5.6 * s, bx + 8.6 * s, by + 5.6 * s], fill=(118, 172, 62, 255), outline=(30, 47, 20, 255))
-        draw.line([(bx - 4.5 * s, by - 1.8 * s), (bx + 4.2 * s, by - 1.6 * s)], fill=(198, 224, 140, 255), width=max(1, int(1.2 * s)))
-        draw.ellipse([bx - 4.2 * s, by, bx + 6.4 * s, by + 4.8 * s], fill=(248, 242, 218, 255))
-        draw.ellipse([bx + 2.2 * d * s - 3.0 * s, by - 0.8 * s, bx + 2.2 * d * s + 5.2 * s, by + 3.2 * s], fill=(250, 222, 72, 255))
+        def oval(cx: float, cy: float, rx: float, ry: float, ang: float = 0.0, steps: int = 14) -> List[Tuple[float, float]]:
+            ca, sa = math.cos(ang), math.sin(ang)
+            return [
+                pt(cx + rx * math.cos(k) * ca - ry * math.sin(k) * sa, cy + rx * math.cos(k) * sa + ry * math.sin(k) * ca)
+                for k in (i * TAU / steps for i in range(steps))
+            ]
 
-        # Head, white eye-ring, pupil & beak
-        hx = bx + 6.2 * d * s
-        hy = by - 3.9 * s
-        draw.ellipse([hx - 4.4 * s, hy - 4.4 * s, hx + 4.4 * s, hy + 4.4 * s], fill=(130, 184, 70, 255), outline=(30, 47, 20, 255))
-        ex = hx + 1.3 * d * s
-        ey = hy - 0.4 * s
-        draw.ellipse([ex - 2.0 * s, ey - 2.0 * s, ex + 2.0 * s, ey + 2.0 * s], fill=(255, 255, 255, 255))
-        draw.ellipse([ex - 1.05 * s, ey - 1.05 * s, ex + 1.05 * s, ey + 1.05 * s], fill=(20, 16, 14, 255))
-        draw.polygon(
-            [(hx + 3.9 * d * s, hy - 0.8 * s), (hx + 7.8 * d * s, hy + 0.4 * s), (hx + 3.9 * d * s, hy + 1.3 * s)],
-            fill=(42, 36, 32, 255),
-        )
+        if wing_val is None:
+            w_leg = max(1, int(1.3 * s))
+            draw.line([pt(-1.8, 3.6), pt(-3.4, 8.2), pt(-1.4, 8.6)], fill=(35, 32, 38, 255), width=w_leg)
+            draw.line([pt(-3.4, 8.2), pt(-5.0, 8.4)], fill=(35, 32, 38, 255), width=w_leg)
+            draw.line([pt(2.0, 3.6), pt(0.8, 8.2), pt(2.8, 8.6)], fill=(35, 32, 38, 255), width=w_leg)
+
+        # Tail feathers & slate-blue-grey body
+        draw.polygon([pt(-6.2, 0.5), pt(-17.8, 4.0), pt(-14.6, -1.4)], fill=(46, 53, 66, 255), outline=(24, 28, 36, 255))
+        mantle = (114, 124, 136, 255) if juvenile else (93, 114, 138, 255)
+        draw.polygon(oval(0.0, 0.0, 8.8, 5.7, -0.12), fill=mantle, outline=(29, 36, 48, 255))
+
+        # Warm cinnamon-terracotta breast & snow-ivory underbelly
+        breast = (230, 154, 92, 255) if juvenile else (223, 120, 56, 255)
+        draw.polygon(oval(2.2, 1.6, 5.8, 3.9, -0.08), fill=breast)
+        draw.polygon(oval(-0.4, 3.4, 4.8, 2.3, -0.05, steps=12), fill=(251, 246, 236, 255))
+
+        # Charcoal crown/bib, warm nape spot, snow-white cheek patch, eye & slender beak
+        cap = (54, 57, 66, 255) if juvenile else (35, 38, 46, 255)
+        draw.polygon(oval(6.3, -3.8, 4.6, 4.6, steps=14), fill=cap, outline=(22, 24, 30, 255))
+        draw.polygon(oval(3.8, -6.2, 1.5, 1.5, steps=8), fill=(236, 206, 168, 255))
+        draw.polygon(oval(7.0, -3.1, 3.1, 2.6, -0.1, steps=12), fill=(252, 250, 246, 255))
+        draw.polygon(oval(7.8, -4.1, 1.35, 1.35, steps=10), fill=(20, 18, 20, 255))
+        ex, ey = pt(8.1, -4.5)
+        draw.ellipse([ex - 0.6 * s, ey - 0.6 * s, ex + 0.6 * s, ey + 0.6 * s], fill=(255, 255, 255, 255))
+        draw.polygon([pt(10.4, -4.4), pt(14.5, -3.3), pt(10.3, -2.3)], fill=(42, 44, 50, 255))
+
         if carry == "twig":
-            draw.line([(hx + 5.2 * d * s, hy + 0.4 * s), (hx + 13.5 * d * s, hy - 1.6 * s)], fill=(110, 75, 43, 255), width=2)
+            draw.line([pt(11.6, -3.3), pt(20.0, -5.3)], fill=(110, 75, 43, 255), width=2)
         elif carry == "food":
-            draw.ellipse([hx + 6.2 * d * s - 1.8 * s, hy - 1.1 * s, hx + 6.2 * d * s + 1.8 * s, hy + 2.5 * s], fill=(229, 72, 77, 255))
+            fx, fy = pt(14.3, -3.0)
+            draw.ellipse([fx - 1.7 * s, fy - 1.7 * s, fx + 1.7 * s, fy + 1.7 * s], fill=(229, 72, 77, 255))
 
-        if wing_flap is not None:
-            wy = math.sin(wing_flap) * 13.2 * s
-            draw.polygon(
-                [(bx - 2 * d * s, by - 1 * s), (bx - 6 * d * s, by + wy), (bx - 12.2 * d * s, by + wy * 0.9), (bx + 2.2 * d * s, by)],
-                fill=(99, 148, 52, 255),
-                outline=(30, 47, 20, 255),
-            )
+        if wing_val is None:
+            draw.polygon(oval(-1.4, -0.5, 6.2, 2.7, -0.18, steps=12), fill=(74, 91, 112, 255), outline=(29, 36, 48, 255))
+            draw.line([pt(-4.8, -1.1), pt(1.8, -1.8)], fill=(228, 235, 242, 255), width=max(1, int(1.1 * s)))
+        else:
+            wy = wing_val * 12.5
+            draw.polygon([pt(2.0, -0.8), pt(-4.5, wy - 2.5), pt(-12.5, wy), pt(-7.5, wy * 0.45 + 2.0), pt(-3.5, 1.2)], fill=(85, 106, 130, 255), outline=(29, 36, 48, 255))
+            draw.line([pt(0.2, -0.6), pt(-8.2, wy * 0.68)], fill=(228, 235, 242, 255), width=max(1, int(1.0 * s)))
 
-    def _draw_bird_nest(self, draw: ImageDraw.ImageDraw, nx: float, ny: float, stage: int, t_norm: float):
+    def _draw_bird_nest(self, draw: ImageDraw.ImageDraw, nx: float, ny: float, stage: int, t_norm: float, feed_boost: float = 0.0):
         """Draw woven twig-and-moss cup nest (stage: 5=May eggs, 6=June chicks, 7+=July fledged)."""
         if not (25 <= nx <= self.cw - 25 and 25 <= ny <= self.ch - 25):
             return
@@ -963,51 +1145,53 @@ class BonsaiRenderer:
                 col = (232, 239, 242, 255) if idx % 2 == 0 else (242, 236, 225, 255)
                 draw.ellipse([nx + (ex - 3.2) * ns, ny - 7 * ns, nx + (ex + 3.2) * ns, ny + 1 * ns], fill=col)
         elif stage == 6:
+            fb = feed_boost
             for idx, cx in enumerate((-6, 0, 6)):
-                chirp = abs(math.sin(t_norm * TAU * 4.0 + idx * 1.4)) * 2.4
-                draw.ellipse([nx + (cx - 4.2) * ns, ny - (8 + chirp * 0.4) * ns, nx + (cx + 4.2) * ns, ny - chirp * 0.4 * ns], fill=(137, 173, 84, 255))
-                draw.ellipse([nx + (cx - 2.6) * ns, ny - (7.5 + chirp * 0.4) * ns, nx + (cx + 2.6) * ns, ny - (2 + chirp * 0.4) * ns], fill=(246, 233, 178, 255))
-                draw.polygon([(nx + (cx - 1.6) * ns, ny - (7 + chirp) * ns), (nx + cx * ns, ny - (10.8 + chirp) * ns), (nx + (cx + 1.6) * ns, ny - (7 + chirp) * ns)], fill=(245, 159, 42, 255))
+                chirp = fb * (1.2 + abs(math.sin(t_norm * TAU * 12.0 + idx * 1.5)) * 2.5) + (1.0 - fb) * 0.5 * abs(math.sin(t_norm * TAU * 4.0 + idx * 1.1))
+                draw.ellipse([nx + (cx - 4.1) * ns, ny - (7.6 + chirp * 0.45) * ns, nx + (cx + 4.1) * ns, ny + (0.6 - chirp * 0.45) * ns], fill=(140, 126, 116, 255))
+                draw.ellipse([nx + (cx - 2.7) * ns, ny - (7.1 + chirp * 0.45) * ns, nx + (cx + 2.7) * ns, ny - (1.7 + chirp * 0.45) * ns], fill=(246, 236, 224, 255))
+                gape = 0.6 + fb * 0.8
+                draw.polygon([(nx + (cx - 1.6 * gape) * ns, ny - (6.6 + chirp) * ns), (nx + cx * ns, ny - (10.2 + chirp * 1.2) * ns), (nx + (cx + 1.6 * gape) * ns, ny - (6.6 + chirp) * ns)], fill=(245, 159, 42, 255))
 
         draw.chord([nx - 17 * ns, ny - 11 * ns, nx + 17 * ns, ny + 11 * ns], start=0, end=180, fill=(110, 73, 41, 255), outline=(61, 38, 18, 255))
         draw.ellipse([nx - 13 * ns, ny - 1 * ns, nx - 4 * ns, ny + 3 * ns], fill=(86, 125, 56, 255))
         draw.ellipse([nx + 3 * ns, ny, nx + 13 * ns, ny + 4 * ns], fill=(86, 125, 56, 255))
 
     @staticmethod
-    def _bird_perch_hop(u: float, p_a: Tuple[float, float], p_b: Tuple[float, float], t_norm: float, mid_ax: float, arc_h: float = 32.0):
-        """Seamless 1-periodic branch-to-branch hop between two distinct perches."""
+    def _bird_perch_hop(u: float, p_a: Tuple[float, float], p_b: Tuple[float, float], mid_ax: float, arc_h: float = 24.0):
+        """Seamless 1-periodic gravity-parabola hops + alert head-turn pauses across branches."""
         u = u % 1.0
         ax_p, ay_p = p_a
         bx_p, by_p = p_b
-        wing_t = t_norm * TAU * 12.0
-        if u < 0.30:
-            bob = math.sin((u / 0.30) * TAU) * 1.4
-            d = (1 if bx_p >= ax_p else -1) if u > 0.22 else (1 if ax_p < mid_ax else -1)
-            return ax_p, ay_p + bob, d, None
-        if u < 0.46:
-            q = (u - 0.30) / 0.16
-            s = 0.5 - 0.5 * math.cos(math.pi * q)
-            return (
-                ax_p + (bx_p - ax_p) * s,
-                ay_p + (by_p - ay_p) * s - math.sin(math.pi * q) * arc_h,
-                1 if bx_p >= ax_p else -1,
-                (wing_t + q * TAU * 3.0) if q < 0.92 else None,
-            )
-        if u < 0.78:
-            bob = math.sin(((u - 0.46) / 0.32) * TAU) * 1.4
-            d = (1 if ax_p >= bx_p else -1) if u > 0.68 else (1 if bx_p < mid_ax else -1)
-            return bx_p, by_p + bob, d, None
-        if u < 0.94:
-            q = (u - 0.78) / 0.16
-            s = 0.5 - 0.5 * math.cos(math.pi * q)
-            return (
-                bx_p + (ax_p - bx_p) * s,
-                by_p + (ay_p - by_p) * s - math.sin(math.pi * q) * (arc_h * 0.9),
-                1 if ax_p >= bx_p else -1,
-                (wing_t + q * TAU * 3.0) if q < 0.92 else None,
-            )
-        bob3 = math.sin(((u - 0.94) / 0.06) * math.pi) * 0.8
-        return ax_p, ay_p + bob3, (1 if ax_p < mid_ax else -1), None
+        if u < 0.32:
+            b = 1.2 if u > 0.28 else 0.0
+            d = (1 if bx_p >= ax_p else -1) if u > 0.22 else ((-1 if (1 if ax_p < mid_ax else -1) > 0 else 1) if 0.12 < u < 0.19 else (1 if ax_p < mid_ax else -1))
+            return ax_p, ay_p + b, d, (-0.06 if u > 0.28 else -0.14), None
+        if u < 0.42:
+            q = (u - 0.32) / 0.10
+            s = q * q * (3.0 - 2.0 * q)
+            vy = -4.0 * arc_h * (1.0 - 2.0 * q)
+            vx = bx_p - ax_p
+            pitch = max(-0.4, min(0.38, math.atan2(vy * 0.04, abs(vx) + 40.0) * 0.7))
+            wing = -0.55 if q > 0.85 else math.sin(q * TAU * 2.5) * 0.95
+            return ax_p + vx * s, ay_p + (by_p - ay_p) * s - 4.0 * arc_h * q * (1.0 - q), (1 if vx >= 0 else -1), pitch, wing
+        if u < 0.44:
+            td = math.sin(((u - 0.42) / 0.02) * math.pi) * 1.6
+            return bx_p, by_p + td, (1 if bx_p < mid_ax else -1), -0.18, None
+        if u < 0.82:
+            b2 = 1.2 if u > 0.78 else 0.0
+            d2 = (1 if ax_p >= bx_p else -1) if u > 0.70 else ((-1 if (1 if bx_p < mid_ax else -1) > 0 else 1) if 0.55 < u < 0.63 else (1 if bx_p < mid_ax else -1))
+            return bx_p, by_p + b2, d2, (-0.06 if u > 0.78 else -0.14), None
+        if u < 0.92:
+            q2 = (u - 0.82) / 0.10
+            s2 = q2 * q2 * (3.0 - 2.0 * q2)
+            vy2 = -4.0 * (arc_h * 0.9) * (1.0 - 2.0 * q2)
+            vx2 = ax_p - bx_p
+            pitch2 = max(-0.4, min(0.38, math.atan2(vy2 * 0.04, abs(vx2) + 40.0) * 0.7))
+            wing2 = -0.55 if q2 > 0.85 else math.sin(q2 * TAU * 2.5) * 0.95
+            return bx_p + vx2 * s2, by_p + (ay_p - by_p) * s2 - 4.0 * (arc_h * 0.9) * q2 * (1.0 - q2), (1 if vx2 >= 0 else -1), pitch2, wing2
+        td2 = math.sin(((u - 0.92) / 0.02) * math.pi) * 1.6 if u < 0.94 else 0.0
+        return ax_p, ay_p + td2, (1 if ax_p < mid_ax else -1), -0.14, None
 
     @staticmethod
     def _bird_visit_loop(
@@ -1018,37 +1202,565 @@ class BonsaiRenderer:
         t_norm: float,
         carry_in: Optional[str] = None,
     ):
-        """Seamless 1-periodic flight: enter -> land on branch -> rest -> take off in new direction."""
-        wing_t = t_norm * TAU * 10.0
+        """Seamless bounding flight: flap-burst -> glide -> pre-landing flare -> perch -> takeoff."""
+        u = u % 1.0
         if u < 0.34:
             q = u / 0.34
             s = 1.0 - (1.0 - q) ** 2.1
-            cx, cy = (entry[0] + perch[0]) * 0.5, min(entry[1], perch[1]) - 38.0
+            cx, cy = (entry[0] + perch[0]) * 0.5, min(entry[1], perch[1]) - 42.0
             inv = 1.0 - s
             bx = inv * inv * entry[0] + 2.0 * inv * s * cx + s * s * perch[0]
             by = inv * inv * entry[1] + 2.0 * inv * s * cy + s * s * perch[1]
-            return bx, by, (1 if perch[0] >= entry[0] else -1), (wing_t if q < 0.94 else None), carry_in
+            tx = 2.0 * inv * (cx - entry[0]) + 2.0 * s * (perch[0] - cx)
+            ty = 2.0 * inv * (cy - entry[1]) + 2.0 * s * (perch[1] - cy)
+            pitch = -0.26 if q > 0.80 else max(-0.42, min(0.42, math.atan2(ty, abs(tx) + 1.0) * 0.65))
+            wing = None if q > 0.94 else (-0.78 if q > 0.80 else (0.24 if 0.46 < q < 0.68 else math.sin(t_norm * TAU * 10.0)))
+            return bx, by, (1 if tx >= 0 else -1), pitch, wing, carry_in
         if u < 0.62:
-            bob = math.sin(((u - 0.34) / 0.28) * TAU) * 1.4
+            b = math.sin(((u - 0.34) / 0.28) * TAU) * 1.0
             d = (1 if perch[0] >= entry[0] else -1) if u < 0.48 else (1 if exit_pt[0] >= perch[0] else -1)
-            return perch[0], perch[1] + bob, d, None, None
+            return perch[0], perch[1] + b, d, -0.14, None, None
         if u < 0.95:
-            q = (u - 0.62) / 0.33
-            s = q ** 1.65
-            cx, cy = (perch[0] + exit_pt[0]) * 0.5, min(perch[1], exit_pt[1]) - 46.0
-            inv = 1.0 - s
-            bx = inv * inv * perch[0] + 2.0 * inv * s * cx + s * s * exit_pt[0]
-            by = inv * inv * perch[1] + 2.0 * inv * s * cy + s * s * exit_pt[1]
-            return bx, by, (1 if exit_pt[0] >= perch[0] else -1), wing_t, None
+            q2 = (u - 0.62) / 0.33
+            s2 = q2 ** 1.65
+            cx2, cy2 = (perch[0] + exit_pt[0]) * 0.5, min(perch[1], exit_pt[1]) - 48.0
+            inv2 = 1.0 - s2
+            bx2 = inv2 * inv2 * perch[0] + 2.0 * inv2 * s2 * cx2 + s2 * s2 * exit_pt[0]
+            by2 = inv2 * inv2 * perch[1] + 2.0 * inv2 * s2 * cy2 + s2 * s2 * exit_pt[1]
+            tx2 = 2.0 * inv2 * (cx2 - perch[0]) + 2.0 * s2 * (exit_pt[0] - cx2)
+            ty2 = 2.0 * inv2 * (cy2 - perch[1]) + 2.0 * s2 * (exit_pt[1] - cy2)
+            pitch2 = max(-0.45, min(0.42, math.atan2(ty2, abs(tx2) + 1.0) * 0.65))
+            wing2 = 0.24 if 0.55 < q2 < 0.76 else math.sin(t_norm * TAU * 10.0)
+            return bx2, by2, (1 if tx2 >= 0 else -1), pitch2, wing2, None
         return None
 
-    def _draw_seasonal_visitors(self, canvas: Image.Image, t_norm: float, sway_px: float):
-        """Draw spring blossom pollinator butterfly and summer Mejiro bird family lifecycle."""
+    def _draw_gift_box(
+        self,
+        draw: ImageDraw.ImageDraw,
+        cx: float,
+        bot_y: float,
+        w: float,
+        h: float,
+        box_col: Tuple[int, int, int],
+        rib_col: Tuple[int, int, int],
+        scale: float = 1.0,
+        pat: str = "solid",
+        tilt_ang: float = 0.0,
+        vis_img: Optional[Image.Image] = None,
+    ):
+        """Draw a varied-size wrapped gift box with wrap pattern, lid & ribbon bow."""
+        if not (-60 <= cx <= self.cw + 60 and 0 <= bot_y <= self.ch + 60):
+            return
+        if abs(tilt_ang) > 0.005 and vis_img is not None:
+            buf_w, buf_h = max(140, int(w * scale + 60)), max(120, int(h * scale + 60))
+            px, py = buf_w * 0.5, buf_h * 0.72
+            g_buf = Image.new("RGBA", (buf_w, buf_h), (0, 0, 0, 0))
+            g_draw = ImageDraw.Draw(g_buf)
+            self._draw_gift_box(g_draw, px, py, w, h, box_col, rib_col, scale, pat)
+            g_buf = g_buf.rotate(-math.degrees(tilt_ang), resample=Image.Resampling.BICUBIC, center=(px, py))
+            vis_img.alpha_composite(g_buf, (int(round(cx - px)), int(round(bot_y - py))))
+            return
+        w *= scale
+        h *= scale
+        x0, y0 = cx - w * 0.5, bot_y - h
+        sh_ry = max(3.0, w * 0.11)
+        draw.ellipse([cx - w * 0.56, bot_y - sh_ry + 1.2, cx + w * 0.56, bot_y + sh_ry + 1.2], fill=(15, 10, 8, 76))
+        draw.rectangle([x0, y0, x0 + w, bot_y], fill=box_col + (255,), outline=(20, 16, 18, 185))
+        if pat == "dots" and w >= 18 and h >= 14:
+            for dx_o in range(5, int(w) - 3, 7):
+                for dy_o in range(5, int(h) - 3, 6):
+                    ox = x0 + dx_o + (2 if (dy_o % 12) == 0 else 0)
+                    oy = y0 + dy_o
+                    draw.ellipse([ox - 1.2, oy - 1.2, ox + 1.2, oy + 1.2], fill=(255, 248, 220, 90))
+        elif pat == "stripe":
+            for sx_o in range(3, int(w) - 2, 7):
+                draw.rectangle([x0 + sx_o, y0 + 1, x0 + sx_o + 2.4, bot_y - 1], fill=(255, 255, 255, 42))
+        shade = (max(0, int(box_col[0] * 0.78)), max(0, int(box_col[1] * 0.78)), max(0, int(box_col[2] * 0.78)), 255)
+        draw.rectangle([x0 + w * 0.68, y0 + 1, x0 + w - 1, bot_y - 1], fill=shade)
+        lid_h = max(4.5, h * 0.26)
+        draw.rectangle([x0 - 1.6, y0 - 1, x0 + w + 1.6, y0 - 1 + lid_h], fill=box_col + (255,), outline=(20, 16, 18, 195))
+        rw = max(3.2, min(7.0, w * 0.16))
+        rh = max(2.6, min(5.5, h * 0.14))
+        draw.rectangle([cx - rw * 0.5, y0 - 1, cx + rw * 0.5, bot_y], fill=rib_col + (255,))
+        draw.rectangle([x0, y0 + h * 0.46, x0 + w, y0 + h * 0.46 + rh], fill=rib_col + (255,))
+        bow_r = max(3.2, min(5.5, w * 0.15))
+        draw.ellipse([cx - bow_r * 1.9, y0 - 5.2, cx - 0.5, y0 - 1.0], outline=rib_col + (255,), width=2)
+        draw.ellipse([cx + 0.5, y0 - 5.2, cx + bow_r * 1.9, y0 - 1.0], outline=rib_col + (255,), width=2)
+        kn = max(1.8, rw * 0.42)
+        draw.ellipse([cx - kn, y0 - 2.5 - kn, cx + kn, y0 - 2.5 + kn], fill=rib_col + (255,))
+
+    @staticmethod
+    def _draw_wooden_ladder(draw: ImageDraw.ImageDraw, x_bot: float, y_bot: float, x_top: float, y_top: float):
+        """Draw a cedar wooden ladder leaned cleanly against the ceramic pot rim."""
+        draw.ellipse([x_bot - 14, y_bot - 2.5, x_bot + 14, y_bot + 4.5], fill=(15, 12, 18, 66))
+        dx, dy = x_top - x_bot, y_top - y_bot
+        length = math.hypot(dx, dy) or 1.0
+        nx, ny = -dy / length * 9.5, dx / length * 9.5
+        for side in (-1.0, 1.0):
+            p0 = (x_bot + side * nx, y_bot + side * ny)
+            p1 = (x_top + side * nx, y_top + side * ny)
+            draw.line([p0, p1], fill=(92, 56, 28, 255), width=5)
+            draw.line([p0, p1], fill=(156, 102, 53, 255), width=3)
+        for i in range(1, 7):
+            t = i / 7.0
+            rx, ry = x_bot + dx * t, y_bot + dy * t
+            r0 = (rx - nx, ry - ny)
+            r1 = (rx + nx, ry + ny)
+            draw.line([r0, r1], fill=(92, 56, 28, 255), width=4)
+            draw.line([r0, r1], fill=(184, 126, 69, 255), width=2)
+
+    def _draw_santa_claus(
+        self,
+        draw: ImageDraw.ImageDraw,
+        x: float,
+        foot_y: float,
+        direction: int,
+        walk_ph: float,
+        bend: float,
+        wave_ph: Optional[float],
+        carry_slot: Optional[tuple],
+    ):
+        """Draw storybook-scale (~102px) jolly Santa Claus walking, placing gifts, and waving."""
+        if not (-95 <= x <= self.cw + 95):
+            return
+        sc = 1.65
+        d = sc if direction >= 0 else -sc
+        stride = math.sin(walk_ph) * 5.2
+        bob = abs(math.sin(walk_ph)) * 1.5
+        cb, sb = math.cos(bend * 0.26), math.sin(bend * 0.26)
+
+        def pt(lx: float, ly: float) -> Tuple[float, float]:
+            rx = lx * cb - ly * sb
+            ry = lx * sb + ly * cb
+            return x + rx * d, foot_y - (11.0 + bob) * sc + ry * sc
+
+        draw.ellipse([x - 16 * sc, foot_y - 2.3 * sc, x + 16 * sc, foot_y + 5.2 * sc], fill=(15, 12, 18, 72))
+        for st in (stride, -stride):
+            bx_b = x + (1.5 + st) * d
+            draw.rectangle([bx_b - 3.4 * sc, foot_y - 10.5 * sc, bx_b + 3.4 * sc, foot_y - 0.5 * sc], fill=(31, 28, 36, 255))
+            draw.ellipse([bx_b - 5.0 * sc, foot_y - 2.8 * sc, bx_b + 5.0 * sc, foot_y + 2.4 * sc], fill=(31, 28, 36, 255))
+            draw.ellipse([bx_b - 4.2 * sc, foot_y - 12.5 * sc, bx_b + 4.2 * sc, foot_y - 8.5 * sc], fill=(250, 247, 242, 255))
+
+        sx_c, sy_c = pt(-10.5, -18.5)
+        draw.ellipse([sx_c - 9.8 * sc, sy_c - 13.5 * sc, sx_c + 9.8 * sc, sy_c + 13.5 * sc], fill=(140, 70, 34, 255), outline=(74, 35, 14, 255))
+
+        # Curved velvet coat + scalloped plush white fur trim + belt buckle
+        draw.polygon(
+            [pt(-11, -1), pt(-12.5, -12), pt(-8, -27), pt(8, -27), pt(13.2, -12), pt(12, -1)],
+            fill=(201, 42, 42, 255),
+            outline=(109, 19, 19, 255),
+        )
+        for fx in (-10, -5, 0, 5, 10):
+            cx_f, cy_f = pt(fx, -1.2)
+            draw.ellipse([cx_f - 3.4 * sc, cy_f - 3.4 * sc, cx_f + 3.4 * sc, cy_f + 3.4 * sc], fill=(252, 250, 246, 255))
+        draw.polygon([pt(1.8, -26), pt(5.6, -26), pt(5.6, -2), pt(1.8, -2)], fill=(252, 250, 246, 255))
+        draw.polygon([pt(-11.8, -13.5), pt(11.8, -13.5), pt(11.8, -9.7), pt(-11.8, -9.7)], fill=(34, 30, 38, 255))
+        draw.polygon([pt(1.0, -14.0), pt(6.2, -14.0), pt(6.2, -9.2), pt(1.0, -9.2)], fill=(245, 197, 66, 255))
+
+        # Expressive face, fluffy cloud beard, curly mustache, catchlight eye & drooping hat
+        hx, hy = pt(1.2, -33.8)
+        draw.ellipse([hx - 7.2 * sc, hy - 7.2 * sc, hx + 7.2 * sc, hy + 7.2 * sc], fill=(251, 211, 182, 255))
+        rcx, rcy = pt(4.2, -33.2)
+        draw.ellipse([rcx - 1.8 * sc, rcy - 1.8 * sc, rcx + 1.8 * sc, rcy + 1.8 * sc], fill=(242, 139, 139, 255))
+        for b_idx, b_x in enumerate((-3.2, 1.5, 5.6)):
+            bx_f, by_f = pt(b_x, -29.2 + (2.5 if b_idx == 1 else 0))
+            draw.ellipse([bx_f - 4.2 * sc, by_f - 4.2 * sc, bx_f + 4.2 * sc, by_f + 4.2 * sc], fill=(252, 250, 246, 255))
+        bx_t, by_t = pt(1.5, -24.5)
+        draw.ellipse([bx_t - 4.2 * sc, by_t - 4.2 * sc, bx_t + 4.2 * sc, by_t + 4.2 * sc], fill=(252, 250, 246, 255))
+        m1x, m1y = pt(4.0, -31.3)
+        draw.ellipse([m1x - 4.5 * sc, m1y - 1.6 * sc, m1x + 4.5 * sc, m1y + 1.6 * sc], fill=(252, 250, 246, 255))
+        nx_c, ny_c = pt(6.6, -33.3)
+        draw.ellipse([nx_c - 1.5 * sc, ny_c - 1.5 * sc, nx_c + 1.5 * sc, ny_c + 1.5 * sc], fill=(224, 108, 108, 255))
+        ex, ey = pt(5.2, -35.6)
+        draw.ellipse([ex - 1.2 * sc, ey - 1.2 * sc, ex + 1.2 * sc, ey + 1.2 * sc], fill=(31, 27, 29, 255))
+        draw.ellipse([ex - 0.3 * sc, ey - 0.8 * sc, ex + 0.5 * sc, ey], fill=(255, 255, 255, 255))
+
+        draw.polygon([pt(-6, -38.5), pt(-2, -48), pt(5, -47), pt(9, -41.5), pt(8, -37.5)], fill=(201, 42, 42, 255))
+        draw.polygon([pt(-5, -41), pt(-11, -38), pt(-10.5, -32.5), pt(-5, -36)], fill=(201, 42, 42, 255))
+        for h_x in (-5.5, -2.3, 0.9, 4.1, 7.3):
+            hfx, hfy = pt(h_x, -38.2)
+            draw.ellipse([hfx - 2.5 * sc, hfy - 2.5 * sc, hfx + 2.5 * sc, hfy + 2.5 * sc], fill=(252, 250, 246, 255))
+        px, py = pt(-10.5, -32.2)
+        draw.ellipse([px - 3.1 * sc, py - 3.1 * sc, px + 3.1 * sc, py + 3.1 * sc], fill=(252, 250, 246, 255))
+
+        ax_s, ay_s = pt(4.5, -22.5)
+        if wave_ph == "rope":
+            hx_a, hy_a = pt(7.5, -49.0)
+            draw.line([(ax_s, ay_s), (hx_a, hy_a)], fill=(201, 42, 42, 255), width=7)
+            draw.ellipse([hx_a - 2.6 * sc, hy_a - 2.6 * sc, hx_a + 2.6 * sc, hy_a + 2.6 * sc], fill=(252, 250, 246, 255))
+        elif carry_slot is not None:
+            hx_a, hy_a = pt(14.0, -15.0)
+            draw.line([(ax_s, ay_s), (hx_a, hy_a)], fill=(201, 42, 42, 255), width=7)
+            draw.ellipse([hx_a - 2.4 * sc, hy_a - 2.4 * sc, hx_a + 2.4 * sc, hy_a + 2.4 * sc], fill=(252, 250, 246, 255))
+            gx_a, gy_a = pt(19.5, -8.5)
+            self._draw_gift_box(draw, gx_a, gy_a, carry_slot[2], carry_slot[3], carry_slot[4], carry_slot[5], 0.86, carry_slot[6])
+        elif wave_ph is not None:
+            wy = -29.5 + math.sin(wave_ph) * 5.0
+            hx_a, hy_a = pt(12.5, wy)
+            draw.line([(ax_s, ay_s), (hx_a, hy_a)], fill=(201, 42, 42, 255), width=7)
+            draw.ellipse([hx_a - 2.4 * sc, hy_a - 2.4 * sc, hx_a + 2.4 * sc, hy_a + 2.4 * sc], fill=(252, 250, 246, 255))
+        else:
+            hx_a, hy_a = pt(6.5 + stride * 0.45, -11.5)
+            draw.line([(ax_s, ay_s), (hx_a, hy_a)], fill=(201, 42, 42, 255), width=7)
+            draw.ellipse([hx_a - 2.2 * sc, hy_a - 2.2 * sc, hx_a + 2.2 * sc, hy_a + 2.2 * sc], fill=(252, 250, 246, 255))
+
+    @staticmethod
+    def _draw_festive_rope(draw: ImageDraw.ImageDraw, x_top: float, y_top: float, x_bot: float, y_bot: float):
+        """Draw braided natural brown hemp rope hanging from above for Santa rappel visits."""
+        draw.line([(x_top, y_top), (x_bot, y_bot)], fill=(115, 73, 38, 255), width=5)
+        for k in range(1, 16):
+            if k % 2 == 0:
+                u0, u1 = (k - 1) / 16.0, k / 16.0
+                draw.line(
+                    [(x_top + (x_bot - x_top) * u0, y_top + (y_bot - y_top) * u0), (x_top + (x_bot - x_top) * u1, y_top + (y_bot - y_top) * u1)],
+                    fill=(171, 121, 70, 255),
+                    width=3,
+                )
+
+    def _draw_reindeer_sleigh(
+        self,
+        draw: ImageDraw.ImageDraw,
+        x: float,
+        foot_y: float,
+        direction: int,
+        pitch: float,
+        gallop_ph: float,
+        santa_in_sleigh: bool,
+    ):
+        """Draw Santa's crimson sleigh pulled by two prancing reindeer with glowing Rudolph nose."""
+        if not (-280 <= x <= self.cw + 280):
+            return
+        d = 1.0 if direction >= 0 else -1.0
+        sc = 1.38
+        cp, sp = math.cos(pitch), math.sin(pitch)
+
+        def pt(lx: float, ly: float) -> Tuple[float, float]:
+            return x + (lx * cp - ly * sp) * d * sc, foot_y + (lx * sp + ly * cp) * sc
+
+        def oval(cx: float, cy: float, rx: float, ry: float, ang: float = 0.0) -> List[Tuple[float, float]]:
+            ca, sa = math.cos(ang), math.sin(ang)
+            return [pt(cx + rx * math.cos(k) * ca - ry * math.sin(k) * sa, cy + rx * math.cos(k) * sa + ry * math.sin(k) * ca) for k in (i * TAU / 12 for i in range(12))]
+
+        for ri, (ox, oy, is_lead) in enumerate(((84.0, -4.0, True), (44.0, -2.0, False))):
+            leg = math.sin(gallop_ph + ri * 1.15) * 6.5
+            draw.line([pt(ox - 7, oy - 9), pt(ox - 9 - leg, oy)], fill=(110, 67, 33, 255), width=4)
+            draw.line([pt(ox + 7, oy - 9), pt(ox + 9 + leg, oy)], fill=(110, 67, 33, 255), width=4)
+            coat_col = (140, 88, 43, 255) if is_lead else (120, 73, 34, 255)
+            draw.polygon(oval(ox, oy - 12, 12.5, 6.2, -0.08), fill=coat_col, outline=(61, 35, 13, 255))
+            draw.polygon(oval(ox + 7.5, oy - 11, 4.2, 3.4, 0.2), fill=(232, 213, 188, 255))
+            draw.polygon([pt(ox + 6, oy - 13), pt(ox + 13, oy - 24), pt(ox + 18, oy - 23), pt(ox + 11, oy - 10)], fill=coat_col)
+            draw.polygon(oval(ox + 15.5, oy - 24.5, 6.0, 3.8, 0.12), fill=coat_col, outline=(61, 35, 13, 255))
+            draw.line([pt(ox + 13, oy - 27), pt(ox + 10, oy - 36)], fill=(196, 154, 108, 255), width=3)
+            draw.line([pt(ox + 11.5, oy - 32), pt(ox + 15, oy - 35)], fill=(196, 154, 108, 255), width=3)
+            draw.line([pt(ox + 14, oy - 28), pt(ox + 17, oy - 36)], fill=(196, 154, 108, 255), width=3)
+            draw.line([pt(ox + 7, oy - 16), pt(ox + 12, oy - 11)], fill=(217, 43, 43, 255), width=3)
+            draw.polygon(oval(ox + 12.2, oy - 10.8, 1.8, 1.8), fill=(245, 197, 66, 255))
+            draw.polygon(oval(ox + 16.5, oy - 25.2, 1.1, 1.1), fill=(24, 20, 20, 255))
+            if is_lead:
+                draw.polygon(oval(ox + 21.5, oy - 24.2, 4.5, 4.5), fill=(255, 60, 60, 115))
+                draw.polygon(oval(ox + 21.5, oy - 24.2, 2.2, 2.2), fill=(255, 59, 59, 255))
+            else:
+                draw.polygon(oval(ox + 21.4, oy - 24.2, 1.7, 1.7), fill=(43, 29, 20, 255))
+
+        draw.line([pt(-10, -26), pt(54, -14), pt(94, -16)], fill=(245, 197, 66, 215), width=2)
+        draw.line([pt(-48, -2), pt(14, -2), pt(24, -6), pt(24, -14)], fill=(224, 168, 46, 255), width=4)
+        draw.line([pt(-36, -2), pt(-34, -12)], fill=(224, 168, 46, 255), width=4)
+        draw.line([pt(-4, -2), pt(-2, -12)], fill=(224, 168, 46, 255), width=4)
+
+        gx1, gy1 = pt(-31, -26)
+        self._draw_gift_box(draw, gx1, gy1, 20, 16, (47, 158, 68), (255, 212, 59), sc, "dots")
+        gx2, gy2 = pt(-21, -28)
+        self._draw_gift_box(draw, gx2, gy2, 17, 20, (28, 126, 214), (255, 255, 255), sc, "stripe")
+
+        if santa_in_sleigh:
+            draw.polygon(oval(-8, -27, 11.6, 11.6), fill=(201, 42, 42, 255))
+            draw.polygon(oval(-5.5, -42.5, 8.4, 8.4), fill=(251, 211, 182, 255))
+            draw.polygon(oval(-3, -36.5, 7.8, 6.2), fill=(252, 250, 246, 255))
+            draw.polygon([pt(-14.5, -48), pt(-5, -62), pt(4, -49)], fill=(201, 42, 42, 255))
+            draw.polygon([pt(-15, -50), pt(4.5, -50), pt(4.5, -45.8), pt(-15, -45.8)], fill=(252, 250, 246, 255))
+            draw.polygon(oval(-16, -41, 3.2, 3.2), fill=(252, 250, 246, 255))
+            draw.polygon(oval(-3, -43.5, 1.2, 1.2), fill=(31, 26, 24, 255))
+            draw.polygon(oval(-4.5, -41, 2.2, 2.2), fill=(235, 105, 105, 115))
+
+        draw.polygon(
+            [pt(-44, -26), pt(-36, -10), pt(-12, -8), pt(14, -8), pt(20, -16), pt(12, -24), pt(-18, -20)],
+            fill=(184, 29, 36, 255),
+            outline=(245, 197, 66, 255),
+        )
+
+    def _draw_elf(
+        self,
+        draw: ImageDraw.ImageDraw,
+        x: float,
+        foot_y: float,
+        direction: int,
+        walk_ph: float,
+        hat_col: Tuple[int, int, int],
+        tunic_col: Tuple[int, int, int],
+        reach_up: bool,
+        carry_slot: Optional[tuple],
+        carry_ladder: bool = False,
+        fall_amt: float = 0.0,
+    ):
+        """Draw a storybook-scale (~64px) Holiday Elf with articulated knees and snow-brace fall."""
+        if not (-130 <= x <= self.cw + 130):
+            return
+        sc = 1.48
+        d = sc if direction >= 0 else -sc
+        f = max(0.0, min(1.0, fall_amt))
+        stride = math.sin(walk_ph) * 4.4
+        bob = abs(math.sin(walk_ph)) * 1.4
+        hip_x = -3.5 * f
+        hip_y = -(8.5 + bob) * (1.0 - f) - 3.2 * f
+        lean = -0.42 * f
+        ca, sa = math.cos(lean), math.sin(lean)
+
+        def up(lx: float, ly: float) -> Tuple[float, float]:
+            ux, uy = hip_x + lx * ca - ly * sa, hip_y + lx * sa + ly * ca
+            return x + ux * d, foot_y + uy * sc
+
+        def uoval(lx: float, ly: float, rx: float, ry: float, n: int = 12) -> List[Tuple[float, float]]:
+            return [up(lx + rx * math.cos(k), ly + ry * math.sin(k)) for k in (i * TAU / n for i in range(n))]
+
+        draw.ellipse([x - (10.5 + f * 4.5) * sc - f * 2.0 * d, foot_y - (1.6 + f * 0.4) * sc, x + (10.5 + f * 4.5) * sc - f * 2.0 * d, foot_y + (4.0 + f * 0.8) * sc], fill=(15, 12, 18, 64))
+        if f > 0.04:
+            kick = abs(math.sin(walk_ph * 1.25)) * 2.0
+            kx1, ky1 = hip_x + 6.2 * f + stride * (1.0 - f), hip_y - 2.4 * f
+            fx1, fy1 = hip_x + 11.2 * f + (-2.5 + stride) * (1.0 - f), -1.0
+            kx2, ky2 = hip_x + 8.0 * f - stride * (1.0 - f), hip_y - 3.8 * f - kick * f
+            fx2, fy2 = hip_x + 13.0 * f + (2.5 - stride) * (1.0 - f), -1.4 - kick * 1.1 * f
+            for p_hip, p_k, p_f in (
+                ((x + (hip_x - 1.5) * d, foot_y + hip_y * sc), (x + kx1 * d, foot_y + ky1 * sc), (x + fx1 * d, foot_y + fy1 * sc)),
+                ((x + (hip_x + 1.5) * d, foot_y + hip_y * sc), (x + kx2 * d, foot_y + ky2 * sc), (x + fx2 * d, foot_y + fy2 * sc)),
+            ):
+                draw.line([p_hip, p_k, p_f], fill=(250, 247, 242, 255), width=4)
+                draw.line([p_hip, p_k, p_f], fill=(214, 51, 51, 255), width=2)
+            for fx_b, fy_b in ((fx1, fy1), (fx2, fy2)):
+                bx_e, by_e = x + (fx_b + 1.5) * d, foot_y + (fy_b + 0.4) * sc
+                draw.ellipse([bx_e - 4.0 * sc, by_e - 2.0 * sc, bx_e + 4.0 * sc, by_e + 2.0 * sc], fill=hat_col + (255,))
+                bt_x, bt_y = x + (fx_b + 4.8) * d, foot_y + (fy_b - 0.6) * sc
+                draw.ellipse([bt_x - 1.2 * sc, bt_y - 1.2 * sc, bt_x + 1.2 * sc, bt_y + 1.2 * sc], fill=(245, 197, 66, 255))
+        else:
+            ty_s = foot_y - (8.5 + bob) * sc
+            draw.line([(x - 2.5 * d, ty_s), (x + (-2.5 + stride) * d, foot_y - sc)], fill=(250, 247, 242, 255), width=4)
+            draw.line([(x + 2.5 * d, ty_s), (x + (2.5 - stride) * d, foot_y - sc)], fill=(214, 51, 51, 255), width=3)
+            for st in (stride, -stride):
+                ex_s = x + (1.2 + st) * d
+                draw.ellipse([ex_s - 4.2 * sc, foot_y - 2.2 * sc, ex_s + 4.2 * sc, foot_y + 1.8 * sc], fill=hat_col + (255,))
+                bx_tip = x + (5.2 + st) * d
+                draw.ellipse([bx_tip - 1.2 * sc, foot_y - 2.2 * sc, bx_tip + 1.2 * sc, foot_y], fill=(245, 197, 66, 255))
+
+        if f > 0.12:
+            bx_a, by_a = -3.5 - 8.2 * f, -13.0 + 10.5 * f
+            draw.line([up(-3.2, -13.5), up(bx_a, by_a)], fill=tunic_col + (255,), width=4)
+            draw.polygon(uoval(bx_a, by_a, 1.6, 1.6, 8), fill=(251, 211, 182, 255))
+
+        draw.polygon([up(-7.8, 0), up(-6.2, -9), up(-5.2, -16.5), up(5.2, -16.5), up(6.5, -9), up(7.8, 0)], fill=tunic_col + (255,), outline=(24, 44, 29, 255))
+        draw.polygon([up(-5.5, -16.5), up(-2.5, -13.5), up(0, -16.0), up(2.5, -13.5), up(5.5, -16.5)], fill=(250, 247, 242, 255))
+        draw.polygon([up(-6.5, -6.5), up(6.5, -6.5), up(6.5, -4.1), up(-6.5, -4.1)], fill=(31, 29, 32, 255))
+        draw.polygon([up(0.5 - 1.6, -7.2), up(0.5 + 1.6, -7.2), up(0.5 + 1.6, -3.8), up(0.5 - 1.6, -3.8)], fill=(245, 197, 66, 255))
+
+        draw.polygon(uoval(0.5, -22.2, 5.4, 5.4), fill=(251, 211, 182, 255))
+        draw.polygon([up(-3.8, -22.8), up(-8.8, -25.2), up(-3.5, -20.2)], fill=(251, 211, 182, 255))
+        draw.polygon(uoval(2.6, -21.4, 1.3, 1.3, 8), fill=(242, 139, 139, 255))
+        if f > 0.35:
+            draw.line([up(1.6, -24.2), up(3.6, -23.1), up(1.6, -22.0)], fill=(30, 27, 29, 255), width=2)
+            draw.polygon(uoval(3.0, -19.8, 1.0, 1.2, 8), fill=(201, 74, 74, 255))
+        else:
+            draw.polygon(uoval(3.1, -23.2, 1.1, 1.1, 8), fill=(30, 27, 29, 255))
+            draw.polygon(uoval(3.4, -23.5, 0.4, 0.4, 6), fill=(255, 255, 255, 255))
+
+        draw.polygon([up(-5.5, -25.5), up(-3 - f * 2.0, -35), up(-7.5 - f * 2.5, -36.5 + f * 2.0), up(2, -36), up(6.2, -25.5)], fill=hat_col + (255,), outline=(24, 44, 29, 255))
+        draw.polygon(uoval(0.4, -26.0, 6.0, 1.9), fill=(252, 250, 246, 255))
+        draw.polygon(uoval(-7.6 - f * 2.5, -36.2 + f * 2.0, 1.9, 1.9, 8), fill=(245, 197, 66, 255))
+
+        if carry_ladder:
+            l0, l1 = up(-22, -18), up(22, -14)
+            self._draw_wooden_ladder(draw, l0[0], l0[1], l1[0], l1[1])
+
+        arm_y = -22.5 if reach_up else (-11.5 - f * 9.5 if f > 0.25 else -11.5)
+        draw.line([up(2.5, -14.0), up(9.5, arm_y)], fill=tunic_col + (255,), width=5)
+        draw.polygon(uoval(9.8, arm_y, 1.6, 1.6, 8), fill=(251, 211, 182, 255))
+        if carry_slot is not None:
+            gp = up(12.0, arm_y + 2.5)
+            self._draw_gift_box(draw, gp[0], gp[1], carry_slot[2], carry_slot[3], carry_slot[4], carry_slot[5], 0.78, carry_slot[6])
+
+    def _draw_uguisu(
+        self,
+        draw: ImageDraw.ImageDraw,
+        x: float,
+        y: float,
+        scale: float = 1.56,
+        direction: int = 1,
+        pitch: float = 0.0,
+        wing_val: Optional[float] = None,
+    ):
+        """Draw a plump olive-moss Uguisu (Japanese Bush Warbler) silently hopping on Feb budding branches."""
+        d = scale if direction >= 0 else -scale
+        cp, sp = math.cos(pitch), math.sin(pitch)
+
+        def pt(lx: float, ly: float) -> Tuple[float, float]:
+            return x + (lx * cp - ly * sp) * d, y + (lx * sp + ly * cp) * scale
+
+        def oval(cx: float, cy: float, rx: float, ry: float, ang: float = 0.0) -> List[Tuple[float, float]]:
+            ca, sa = math.cos(ang), math.sin(ang)
+            return [pt(cx + rx * math.cos(k) * ca - ry * math.sin(k) * sa, cy + rx * math.cos(k) * sa + ry * math.sin(k) * ca) for k in (i * TAU / 12 for i in range(12))]
+
+        if wing_val is None:
+            draw.line([pt(-1.8, 3.6), pt(-3.2, 8.0), pt(-1.2, 8.4)], fill=(43, 38, 32, 255), width=2)
+            draw.line([pt(2.0, 3.6), pt(0.8, 8.0), pt(2.8, 8.4)], fill=(43, 38, 32, 255), width=2)
+        draw.polygon([pt(-6.5, 0.4), pt(-16.8, 3.2), pt(-14.2, -1.6)], fill=(75, 92, 43, 255), outline=(35, 43, 20, 255))
+        draw.polygon(oval(0.0, 0.0, 8.6, 5.5, -0.10), fill=(99, 120, 59, 255), outline=(35, 43, 20, 255))
+        draw.polygon(oval(2.0, 1.8, 5.6, 3.4, -0.06), fill=(236, 231, 207, 255))
+        draw.polygon(oval(6.0, -3.6, 4.4, 4.4), fill=(109, 131, 66, 255), outline=(35, 43, 20, 255))
+        draw.line([pt(2.8, -5.2), pt(9.2, -5.0)], fill=(235, 230, 207, 255), width=2)
+        draw.polygon(oval(7.6, -3.8, 1.25, 1.25), fill=(24, 22, 20, 255))
+        draw.polygon(oval(7.9, -4.1, 0.42, 0.42), fill=(255, 255, 255, 255))
+        draw.polygon([pt(10.0, -4.2), pt(14.0, -3.1), pt(9.9, -2.2)], fill=(61, 53, 44, 255))
+        if wing_val is None:
+            draw.polygon(oval(-1.4, -0.5, 6.0, 2.5, -0.16), fill=(82, 101, 48, 255), outline=(35, 43, 20, 255))
+        else:
+            wy = wing_val * 11.5
+            draw.polygon([pt(2.0, -0.8), pt(-5.0, wy - 2.2), pt(-12.0, wy), pt(-7.0, wy * 0.45 + 2.0), pt(-3.5, 1.2)], fill=(89, 110, 52, 255), outline=(35, 43, 20, 255))
+
+    def _draw_swallow(
+        self,
+        draw: ImageDraw.ImageDraw,
+        x: float,
+        y: float,
+        scale: float = 1.50,
+        direction: int = 1,
+        pitch: float = 0.0,
+        wing_val: Optional[float] = None,
+    ):
+        """Draw a streamlined Barn Swallow (Tsubame) swooping through April Sakura Fubuki petals."""
+        d = scale if direction >= 0 else -scale
+        cp, sp = math.cos(pitch), math.sin(pitch)
+
+        def pt(lx: float, ly: float) -> Tuple[float, float]:
+            return x + (lx * cp - ly * sp) * d, y + (lx * sp + ly * cp) * scale
+
+        def oval(cx: float, cy: float, rx: float, ry: float, ang: float = 0.0) -> List[Tuple[float, float]]:
+            ca, sa = math.cos(ang), math.sin(ang)
+            return [pt(cx + rx * math.cos(k) * ca - ry * math.sin(k) * sa, cy + rx * math.cos(k) * sa + ry * math.sin(k) * ca) for k in (i * TAU / 12 for i in range(12))]
+
+        draw.polygon([pt(-6.0, 0.0), pt(-20.5, -3.2), pt(-11.8, 0.5), pt(-19.8, 4.6), pt(-6.0, 1.5)], fill=(28, 37, 65, 255), outline=(14, 19, 36, 255))
+        draw.polygon(oval(0.0, 0.0, 9.2, 4.4, -0.08), fill=(36, 49, 84, 255), outline=(14, 19, 36, 255))
+        draw.polygon(oval(1.5, 1.8, 6.5, 2.7, -0.04), fill=(251, 246, 236, 255))
+        draw.polygon(oval(7.2, -2.2, 4.0, 4.0), fill=(36, 49, 84, 255), outline=(14, 19, 36, 255))
+        draw.polygon(oval(8.2, -0.8, 2.8, 2.2, -0.10), fill=(184, 74, 42, 255))
+        draw.polygon(oval(8.6, -2.5, 1.15, 1.15), fill=(18, 18, 22, 255))
+        draw.polygon([pt(10.8, -2.8), pt(14.5, -1.8), pt(10.6, -1.0)], fill=(38, 40, 48, 255))
+        wy = (wing_val if wing_val is not None else 0.35) * 14.5
+        draw.polygon([pt(3.2, -1.2), pt(-3.5, wy - 2.6), pt(-15.5, wy), pt(-7.5, wy * 0.4 + 2.0), pt(-3.8, 1.0)], fill=(28, 37, 65, 255), outline=(14, 19, 36, 255))
+
+    @staticmethod
+    def _eval_butterfly_loop(
+        pts: List[Tuple[float, float]],
+        t_norm: float,
+        phase_shift: float,
+        sip_idx: int,
+        b_idx: int,
+    ) -> Tuple[float, float, int, float, float]:
+        """Evaluate closed Catmull-Rom spline + multi-harmonic wing flutter; bit-exact at t_norm=0 and 1."""
+        def cat_pt(t_raw: float) -> Tuple[float, float]:
+            t = t_raw % 1.0
+            if sip_idx >= 0:
+                tc, dw = sip_idx / float(len(pts)), 0.075
+                d = ((t - tc + 1.5) % 1.0) - 0.5
+                if abs(d) < dw:
+                    s = d / dw
+                    t = (tc + (s * s * s * 0.68 + s * 0.32) * dw) % 1.0
+            n = len(pts)
+            f = t * n
+            i1 = int(f) % n
+            lt = f - math.floor(f)
+            p0, p1, p2, p3 = pts[(i1 - 1) % n], pts[i1], pts[(i1 + 1) % n], pts[(i1 + 2) % n]
+            t2 = lt * lt
+            t3 = t2 * lt
+            x = 0.5 * ((2 * p1[0]) + (-p0[0] + p2[0]) * lt + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3)
+            y = 0.5 * ((2 * p1[1]) + (-p0[1] + p2[1]) * lt + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3)
+            k1, k2 = 5 + b_idx * 2, 7 + b_idx * 2
+            x += math.sin(t * TAU * k1 + b_idx * 1.9) * 8.5
+            y += math.cos(t * TAU * k2 + b_idx * 1.3) * 5.8
+            return x, y
+
+        u0 = (t_norm + phase_shift) % 1.0
+        px, py = cat_pt(u0)
+        p_next, p_prev = cat_pt(u0 + 0.006), cat_pt(u0 - 0.006)
+        vx, vy = p_next[0] - p_prev[0], p_next[1] - p_prev[1]
+        paused = sip_idx >= 0 and math.hypot(vx, vy) < 2.2
+        flap_freq = 7 + (b_idx % 5)
+        flap = (0.36 + 0.36 * abs(math.sin(u0 * TAU * 4.0 + b_idx))) if paused else (0.22 + 0.78 * abs(math.cos(u0 * TAU * flap_freq + b_idx * 1.1)))
+        direction = 1 if (paused or vx >= 0.0) else -1
+        tilt = -0.12 if paused else max(-0.42, min(0.42, math.atan2(vy, abs(vx) + 0.5) * 0.55))
+        return px, py, direction, tilt, flap
+
+    @staticmethod
+    def _draw_butterfly(
+        draw: ImageDraw.ImageDraw,
+        bfx: float,
+        bfy: float,
+        flap: float,
+        col_main: Tuple[int, int, int, int],
+        col_dot: Tuple[int, int, int, int],
+        scale: float = 1.0,
+    ):
+        """Draw a fluttering spring pollinator butterfly."""
+        for side in (-1, 1):
+            wx = side * flap * 13.5 * scale
+            draw.polygon(
+                [(bfx, bfy), (bfx + wx, bfy - 11 * scale), (bfx + wx * 1.08, bfy + 2 * scale), (bfx + wx * 0.45, bfy + 7 * scale)],
+                fill=col_main,
+                outline=(44, 22, 10, 230),
+            )
+            draw.ellipse([bfx + wx * 0.55 - 1.8 * scale, bfy - 5.2 * scale, bfx + wx * 0.55 + 1.8 * scale, bfy - 1.6 * scale], fill=col_dot)
+        draw.ellipse([bfx - 1.5 * scale, bfy - 4.6 * scale, bfx + 1.5 * scale, bfy + 4.6 * scale], fill=(43, 29, 20, 255))
+
+    @staticmethod
+    def _draw_honeybee(draw: ImageDraw.ImageDraw, x: float, y: float, direction: int, wing_flap: float):
+        """Draw a tiny fuzzy golden honeybee pollinating spring cherry blossoms."""
+        d = 1.12 if direction >= 0 else -1.12
+        draw.ellipse([x - 4.4, y - 8.6 - wing_flap * 2.5, x + 2.0, y - 0.5], fill=(235, 248, 255, 195), outline=(160, 190, 220, 180))
+        draw.ellipse([x - 1.5, y - 7.6 + wing_flap * 1.5, x + 3.8, y], fill=(235, 248, 255, 195), outline=(160, 190, 220, 180))
+        draw.ellipse([x - 5.8, y - 3.8, x + 5.8, y + 3.8], fill=(245, 159, 0, 255), outline=(43, 29, 20, 255))
+        draw.rectangle([x - 3.2, y - 3.2, x - 1.6, y + 3.2], fill=(35, 27, 22, 255))
+        draw.rectangle([x - 0.4, y - 3.4, x + 1.2, y + 3.4], fill=(35, 27, 22, 255))
+        draw.ellipse([x + 4.8 * d - 2.4, y - 2.6, x + 4.8 * d + 2.4, y + 2.2], fill=(35, 27, 22, 255))
+
+    @staticmethod
+    def _draw_bonbori_lantern(draw: ImageDraw.ImageDraw, x: float, ground_y: float):
+        """Draw a cozy Hanami Bonbori paper lantern beside the pot in dark mode."""
+        draw.ellipse([x - 11, ground_y - 2, x + 11, ground_y + 4], fill=(12, 10, 14, 85))
+        draw.line([(x, ground_y), (x, ground_y - 24)], fill=(74, 48, 30, 255), width=3)
+        draw.line([(x - 7, ground_y), (x, ground_y - 8), (x + 7, ground_y)], fill=(74, 48, 30, 255), width=2)
+        for gr, ga in ((34, 14), (26, 22), (19, 34), (13, 52)):
+            draw.ellipse([x - gr, ground_y - 34 - gr, x + gr, ground_y - 34 + gr], fill=(255, 210, 145, ga))
+        draw.polygon(
+            [(x - 7.5, ground_y - 43), (x + 7.5, ground_y - 43), (x + 9.5, ground_y - 34), (x + 7.5, ground_y - 25), (x - 7.5, ground_y - 25), (x - 9.5, ground_y - 34)],
+            fill=(255, 242, 222, 255),
+            outline=(61, 38, 22, 255),
+        )
+        draw.rectangle([x - 7.2, ground_y - 43, x + 7.2, ground_y - 39.6], fill=(247, 131, 172, 255))
+        draw.rectangle([x - 7.2, ground_y - 28.4, x + 7.2, ground_y - 25.0], fill=(247, 131, 172, 255))
+        draw.rectangle([x - 8.5, ground_y - 45.2, x + 8.5, ground_y - 42.8], fill=(44, 29, 19, 255))
+        draw.rectangle([x - 8.5, ground_y - 25.2, x + 8.5, ground_y - 23.0], fill=(44, 29, 19, 255))
+
+    def _draw_seasonal_visitors(
+        self,
+        canvas: Image.Image,
+        t_norm: float,
+        sway_px: float,
+        winter_mode: Optional[str] = None,
+        spring_month: Optional[int] = None,
+    ):
+        """Draw spring pollinators/birds (Feb/Mar/Apr), summer Yamagara family, and winter Santa/Elves."""
+        t_norm = t_norm % 1.0
         vis_img = Image.new("RGBA", (self.cw, self.ch), (0, 0, 0, 0))
         draw = ImageDraw.Draw(vis_img)
         grown = self._get_grown_points()
 
-        # 1. Summer: Woven nest + Mejiro family (May: pair/eggs; June: chicks/feeding; July+: 6 birds across branches & directions)
+        # 1. Summer: Woven nest + Yamagara bird family (May: pair/eggs; June: chicks/feeding; July+: 6 birds)
         if self.state.season == "summer" and self.state.streak >= 5 and self.state.inactive < 6 and grown:
             cur_month = datetime.now().month
             stage = cur_month if cur_month in (5, 6) else 7
@@ -1064,7 +1776,9 @@ class BonsaiRenderer:
                 nest_cands = [p for p in grown if 180 < p[1] < self.ay - 150]
             nest_pt = nest_cands[len(nest_cands) // 3] if nest_cands else grown[0]
             nx, ny = to_canvas(nest_pt, -5.0)
-            self._draw_bird_nest(draw, nx, ny, stage, t_norm)
+            v2u = (t_norm + 0.25) % 1.0
+            feed_b = 1.0 if (stage == 6 and 0.30 <= v2u <= 0.60) else 0.0
+            self._draw_bird_nest(draw, nx, ny, stage, t_norm, feed_b)
 
             zones = [
                 [p for p in grown if p[0] < self.ax - 210 and 300 < p[1] < 410],
@@ -1084,59 +1798,340 @@ class BonsaiRenderer:
                 return perches[i % len(perches)]
 
             if stage == 5:
-                bx, by, d, fl = self._bird_perch_hop(t_norm, (nx - 24, ny - 3), gp(min(1, len(perches) - 1)), t_norm, mid_ax, 28.0)
-                self._draw_mejiro_bird(draw, bx, by, scale=1.62, direction=d, wing_flap=fl)
-                vis = self._bird_visit_loop((t_norm + 0.15) % 1.0, (self.cw + 75.0, 125.0), (nx + 24, ny - 3), (-75.0, 75.0), t_norm, "twig")
+                bx, by, d, ptc, wg = self._bird_perch_hop(t_norm, (nx - 25, ny - 3), gp(min(3, len(perches) - 1)), mid_ax, 22.0)
+                self._draw_mejiro_bird(draw, bx, by, scale=1.60, direction=d, pitch=ptc, wing_val=wg)
+                vis = self._bird_visit_loop((t_norm + 0.15) % 1.0, (self.cw + 75.0, 125.0), (nx + 25, ny - 3), (-75.0, 75.0), t_norm, "twig")
                 if vis:
-                    self._draw_mejiro_bird(draw, vis[0], vis[1], scale=1.58, direction=vis[2], wing_flap=vis[3], carry=vis[4])
+                    self._draw_mejiro_bird(draw, vis[0], vis[1], scale=1.58, direction=vis[2], pitch=vis[3], wing_val=vis[4], carry=vis[5])
             elif stage == 6:
-                bx, by, d, fl = self._bird_perch_hop(t_norm, (nx - 24, ny - 4), gp(min(2, len(perches) - 1)), t_norm, mid_ax, 34.0)
-                self._draw_mejiro_bird(draw, bx, by, scale=1.64, direction=d, wing_flap=fl)
-                vis = self._bird_visit_loop((t_norm + 0.25) % 1.0, (-75.0, 285.0), (nx + 24, ny - 4), (self.cw + 75.0, 70.0), t_norm, "food")
+                bx, by, d, ptc, wg = self._bird_perch_hop(t_norm, (nx - 25, ny - 4), gp(min(1, len(perches) - 1)), mid_ax, 24.0)
+                self._draw_mejiro_bird(draw, bx, by, scale=1.62, direction=d, pitch=ptc, wing_val=wg)
+                vis = self._bird_visit_loop(v2u, (-75.0, 285.0), (nx + 25, ny - 4), (self.cw + 75.0, 70.0), t_norm, "food")
                 if vis:
-                    self._draw_mejiro_bird(draw, vis[0], vis[1], scale=1.60, direction=vis[2], wing_flap=vis[3], carry=vis[4])
+                    self._draw_mejiro_bird(draw, vis[0], vis[1], scale=1.60, direction=vis[2], pitch=vis[3], wing_val=vis[4], carry=vis[5])
             else:
                 n_fam = 6 if self.state.streak >= 35 else (4 if self.state.streak >= 15 else 2)
                 if n_fam >= 1:
-                    bx, by, d, fl = self._bird_perch_hop(t_norm, gp(0), gp(1), t_norm, mid_ax, 32.0)
-                    self._draw_mejiro_bird(draw, bx, by, scale=1.64, direction=d, wing_flap=fl)
+                    bx, by, d, ptc, wg = self._bird_perch_hop(t_norm, gp(0), gp(1), mid_ax, 24.0)
+                    self._draw_mejiro_bird(draw, bx, by, scale=1.62, direction=d, pitch=ptc, wing_val=wg)
                 if n_fam >= 2:
-                    vis = self._bird_visit_loop((t_norm + 0.18) % 1.0, (-75.0, 205.0), gp(4), (self.cw + 75.0, 65.0), t_norm)
+                    vis = self._bird_visit_loop((t_norm + 0.16) % 1.0, (-75.0, 205.0), gp(4), (self.cw + 75.0, 65.0), t_norm)
                     if vis:
-                        self._draw_mejiro_bird(draw, vis[0], vis[1], scale=1.58, direction=vis[2], wing_flap=vis[3])
+                        self._draw_mejiro_bird(draw, vis[0], vis[1], scale=1.58, direction=vis[2], pitch=vis[3], wing_val=vis[4])
                 if n_fam >= 3:
-                    bx, by, d, fl = self._bird_perch_hop((t_norm + 0.50) % 1.0, gp(2), gp(4), t_norm, mid_ax, 36.0)
-                    self._draw_mejiro_bird(draw, bx, by, scale=1.54, direction=d, wing_flap=fl)
+                    bx, by, d, ptc, wg = self._bird_perch_hop((t_norm + 0.56) % 1.0, gp(2), gp(4), mid_ax, 26.0)
+                    self._draw_mejiro_bird(draw, bx, by, scale=1.54, direction=d, pitch=ptc, wing_val=wg)
                 if n_fam >= 4:
-                    vis = self._bird_visit_loop((t_norm + 0.62) % 1.0, (self.cw + 75.0, 85.0), gp(0), (-75.0, 355.0), t_norm)
+                    vis = self._bird_visit_loop((t_norm + 0.92) % 1.0, (self.cw + 75.0, 85.0), gp(0), (-75.0, 355.0), t_norm)
                     if vis:
-                        self._draw_mejiro_bird(draw, vis[0], vis[1], scale=1.44, direction=vis[2], wing_flap=vis[3])
+                        self._draw_mejiro_bird(draw, vis[0], vis[1], scale=1.44, direction=vis[2], pitch=vis[3], wing_val=vis[4], juvenile=True)
                 if n_fam >= 5:
-                    bx, by, d, fl = self._bird_perch_hop((t_norm + 0.28) % 1.0, gp(5), gp(3), t_norm, mid_ax, 34.0)
-                    self._draw_mejiro_bird(draw, bx, by, scale=1.48, direction=d, wing_flap=fl)
+                    bx, by, d, ptc, wg = self._bird_perch_hop((t_norm + 0.30) % 1.0, gp(5), gp(3), mid_ax, 26.0)
+                    self._draw_mejiro_bird(draw, bx, by, scale=1.48, direction=d, pitch=ptc, wing_val=wg, juvenile=True)
                 if n_fam >= 6:
                     a5 = t_norm * TAU
-                    fx5 = mid_ax + math.sin(a5) * min(365.0, self.cw * 0.35)
-                    fy5 = 150.0 + math.sin(2.0 * a5) * 76.0 - math.cos(a5) * 32.0
-                    d5 = 1 if math.cos(a5) >= 0 else -1
-                    self._draw_mejiro_bird(draw, fx5, fy5, scale=1.40, direction=d5, wing_flap=t_norm * TAU * 10.0)
+                    rx5 = min(365.0, self.cw * 0.35)
+                    fx5 = mid_ax + math.sin(a5) * rx5
+                    fy5 = 148.0 + math.sin(2.0 * a5) * 74.0 - math.cos(a5) * 30.0
+                    vx5 = math.cos(a5) * rx5
+                    vy5 = 2.0 * math.cos(2.0 * a5) * 74.0 + math.sin(a5) * 30.0
+                    p5 = max(-0.42, min(0.42, math.atan2(vy5, abs(vx5) + 1.0) * 0.65))
+                    wing5 = 0.24 if math.cos(a5 * 4.0) > 0.35 else math.sin(t_norm * TAU * 10.0)
+                    self._draw_mejiro_bird(draw, fx5, fy5, scale=1.40, direction=(1 if vx5 >= 0 else -1), pitch=p5, wing_val=wing5, juvenile=True)
 
-        # 2. Spring: Pollinator Swallowtail Butterfly hovering among blooming cherry blossoms
-        if self.state.season == "spring" and self.state.streak >= 10 and self.state.inactive < 6:
-            ba = t_norm * TAU
-            bfx = M + self.ax + math.sin(ba) * min(235.0, self.cw * 0.24)
-            bfy = M + 135.0 + math.sin(ba * 2.0) * 44.0
-            flap = 0.25 + 0.75 * abs(math.cos(t_norm * TAU * 8.0))
-            if 20 <= bfx <= self.cw - 20 and 20 <= bfy <= self.ch - 20:
-                for side in (-1, 1):
-                    wx = side * flap * 13.5
-                    draw.polygon(
-                        [(bfx, bfy), (bfx + wx, bfy - 11), (bfx + wx * 1.08, bfy + 2), (bfx + wx * 0.45, bfy + 7)],
-                        fill=(255, 168, 42, 240),
-                        outline=(44, 22, 10, 230),
-                    )
-                    draw.ellipse([bfx + wx * 0.55 - 1.8, bfy - 5.2, bfx + wx * 0.55 + 1.8, bfy - 1.6], fill=(255, 244, 185, 230))
-                draw.ellipse([bfx - 1.6, bfy - 4.8, bfx + 1.6, bfy + 4.8], fill=(43, 29, 20, 255))
+        # 2. Winter (Nov/Dec/Jan): Larger varied-size holiday gifts + Santa (walk/rope/sleigh) + ladder / 2-elf big tumble
+        if self.state.season == "winter" and self.state.inactive < 10:
+            mx0 = M + self.ax + 13
+            pot_top_y = M + self.ay + 24
+            ground_y = M + self.ph - 8
+            gift_slots = [
+                (mx0 - 213, ground_y + 1, 72, 34, (201, 42, 42), (245, 197, 66), "stripe", 715.0, 0.0),
+                (mx0 - 251, ground_y - 11, 34, 52, (43, 122, 61), (250, 240, 202), "dots", 703.0, 0.0),
+                (mx0 - 133, pot_top_y - 10, 35, 24, (224, 49, 49), (255, 212, 59), "stripe", 596.0, 0.0),
+                (mx0 - 87, pot_top_y + 15, 37, 23, (230, 119, 0), (255, 243, 191), "solid", 621.0, -0.04),
+                (mx0 - 5, ground_y + 13, 58, 26, (12, 166, 120), (255, 243, 191), "stripe", 727.0, 0.0),
+                (mx0 - 69, ground_y + 26, 38, 25, (201, 42, 42), (255, 255, 255), "dots", 740.0, -0.05),
+                (mx0 + 69, pot_top_y - 5, 30, 28, (25, 113, 194), (255, 255, 255), "dots", 601.0, 0.0),
+                (mx0 + 203, ground_y + 2, 70, 34, (28, 126, 214), (255, 212, 59), "solid", 716.0, 0.0),
+                (mx0 + 241, ground_y - 11, 34, 52, (201, 42, 42), (255, 255, 255), "dots", 703.0, 0.0),
+                (mx0 - 225, ground_y - 33, 42, 36, (230, 119, 0), (248, 249, 250), "solid", 715.25, -0.04),
+                (mx0 + 9, pot_top_y + 17, 38, 20, (201, 42, 42), (255, 212, 59), "stripe", 623.0, 0.04),
+                (mx0 + 141, pot_top_y + 6, 40, 28, (47, 158, 68), (255, 243, 191), "dots", 612.0, 0.0),
+                (mx0 - 113, ground_y + 8, 50, 28, (28, 126, 214), (255, 212, 59), "stripe", 722.0, 0.0),
+                (mx0 - 39, pot_top_y - 8, 29, 25, (43, 138, 62), (255, 212, 59), "solid", 598.0, 0.0),
+                (mx0 - 51, ground_y - 3, 34, 40, (156, 54, 181), (255, 212, 59), "solid", 711.0, 0.0),
+                (mx0 - 157, pot_top_y + 8, 40, 23, (217, 72, 15), (255, 243, 191), "dots", 614.0, -0.05),
+                (mx0 + 251, ground_y + 19, 46, 27, (43, 122, 61), (250, 240, 202), "dots", 733.0, 0.04),
+                (mx0 + 83, pot_top_y + 14, 34, 23, (240, 140, 0), (255, 255, 255), "solid", 620.0, 0.05),
+                (mx0 - 271, ground_y + 19, 42, 26, (25, 113, 194), (255, 255, 255), "stripe", 733.0, -0.05),
+                (mx0 + 47, ground_y - 2, 38, 34, (43, 122, 61), (250, 240, 202), "dots", 712.0, 0.0),
+                (mx0 - 17, ground_y - 13, 36, 23, (240, 140, 0), (255, 255, 255), "solid", 727.25, 0.04),
+                (mx0 - 95, pot_top_y - 8, 24, 19, (174, 62, 201), (255, 255, 255), "solid", 621.25, -0.06),
+                (mx0 + 27, ground_y + 27, 36, 22, (230, 119, 0), (255, 243, 191), "solid", 741.0, 0.05),
+                (mx0 + 87, ground_y + 10, 40, 31, (181, 23, 158), (255, 212, 59), "stripe", 724.0, 0.0),
+                (mx0 + 207, ground_y - 32, 46, 25, (156, 54, 181), (255, 212, 59), "stripe", 716.25, -0.03),
+                (mx0 + 145, pot_top_y - 22, 28, 20, (201, 42, 42), (255, 212, 59), "stripe", 612.25, 0.05),
+                (mx0 - 189, ground_y + 22, 36, 22, (245, 159, 0), (155, 28, 28), "dots", 736.0, 0.06),
+                (mx0 + 167, ground_y + 22, 36, 23, (224, 49, 49), (255, 243, 191), "stripe", 736.0, -0.05),
+                (mx0 - 151, pot_top_y - 15, 26, 23, (25, 113, 194), (255, 255, 255), "solid", 614.25, 0.05),
+                (mx0 - 219, ground_y - 69, 25, 20, (12, 166, 120), (255, 243, 191), "solid", 715.5, 0.06),
+            ]
+            n_gifts = max(10, min(len(gift_slots), 10 + self.state.streak // 4))
+            seed_sum = sum(ord(c) for c in self.state.username) + self.state.contrib
+            team_big = (winter_mode == "team") or (winter_mode is None and (seed_sum % 4 == 1))
+            vis_slots = [slot for idx_g, slot in enumerate(gift_slots[:n_gifts]) if not (team_big and idx_g == 12 and t_norm < 0.72)]
+            vis_slots.sort(key=lambda s: s[7])
+            for slot in vis_slots:
+                self._draw_gift_box(draw, slot[0], slot[1], slot[2], slot[3], slot[4], slot[5], 1.0, slot[6], slot[8], vis_img)
+
+            # Wooden ladder + Santa (walk / rope / sleigh) + Ladder or 2-Elf Big Gift Tumble
+            if t_norm < 0.96:
+                foot_y = ground_y + 10
+                w_mode = "sleigh" if winter_mode == "team" else (winter_mode or ("sleigh", "rope", "walk")[seed_sum % 3])
+                l_bot_x, l_top_x = mx0 + 191.0, mx0 + 155.0
+                l_bot_y, l_top_y = float(foot_y - 2), float(pot_top_y - 3)
+                if not team_big and 0.20 <= t_norm <= 0.74:
+                    self._draw_wooden_ladder(draw, l_bot_x, l_bot_y, l_top_x, l_top_y)
+
+                s_front = (mx0 + 60.0) if team_big else (mx0 - 65.0)
+                s_drop = 0.72 if team_big else 0.52
+                s_slot = gift_slots[1] if team_big else gift_slots[2]
+                if w_mode == "rope":
+                    rope_x, front_x = mx0 - 295.0, s_front
+                    s_bend, s_wave, s_walk, s_carry = 0.0, None, 0.0, (s_slot if t_norm < s_drop else None)
+                    if t_norm < 0.28:
+                        qr = t_norm / 0.28
+                        sy = -75.0 + (foot_y + 75.0) * (1.0 - (1.0 - qr) ** 2.0)
+                        sx = rope_x + math.sin(qr * TAU) * 5.0
+                        s_wave = "rope"
+                        self._draw_festive_rope(draw, rope_x, 0.0, sx + 12.0, sy - 81.0)
+                    elif t_norm < 0.66:
+                        q2 = (t_norm - 0.28) / 0.38
+                        self._draw_festive_rope(draw, rope_x, 0.0, rope_x + math.sin(q2 * TAU) * 3.0, foot_y - 102.0)
+                        sy = foot_y
+                        if q2 < 0.24:
+                            sx, s_walk = rope_x + (front_x - rope_x) * (q2 / 0.24), t_norm * TAU * 6.0
+                        elif q2 < 0.76:
+                            sx = front_x
+                            s_bend = math.sin(((q2 - 0.24) / 0.31) * math.pi) if q2 < 0.55 else 0.0
+                            s_wave = t_norm * TAU * 8.0 if q2 >= 0.58 else None
+                        else:
+                            sx, s_walk = front_x + (rope_x - front_x) * ((q2 - 0.76) / 0.24), t_norm * TAU * 6.0
+                    else:
+                        qo = (t_norm - 0.66) / 0.30
+                        sy = foot_y - (foot_y + 90.0) * (qo ** 2.0)
+                        sx = rope_x + math.sin(qo * TAU) * 5.0
+                        s_wave = "rope"
+                        self._draw_festive_rope(draw, rope_x, 0.0, sx + 12.0, sy - 81.0)
+                    self._draw_santa_claus(draw, sx, sy, 1, s_walk, s_bend, s_wave, s_carry)
+                elif w_mode == "sleigh":
+                    sl_start_x, sl_park_x, sl_end_x = -210.0, mx0 - 447.0, float(self.cw + 240)
+                    if t_norm < 0.30:
+                        qs = t_norm / 0.30
+                        es = 1.0 - (1.0 - qs) ** 2.0
+                        sl_x = sl_start_x + (sl_park_x - sl_start_x) * es
+                        sl_y = 75.0 + (foot_y - 75.0) * es - math.sin(qs * math.pi) * 90.0
+                        self._draw_reindeer_sleigh(draw, sl_x, sl_y, 1, 0.18 * (1.0 - qs), t_norm * TAU * 5.0, True)
+                    elif t_norm < 0.66:
+                        self._draw_reindeer_sleigh(draw, sl_park_x, foot_y, 1, 0.0, 0.0, False)
+                        qm = (t_norm - 0.30) / 0.36
+                        st_front = s_front
+                        walk_p = qm / 0.25 if qm < 0.25 else ((1.0 - qm) / 0.25 if qm > 0.75 else 1.0)
+                        walk_x = sl_park_x + (st_front - sl_park_x) * walk_p
+                        b_st = math.sin(((qm - 0.25) / 0.37) * math.pi) if 0.25 <= qm <= 0.62 else 0.0
+                        w_st = t_norm * TAU * 8.0 if 0.64 < qm < 0.85 else None
+                        self._draw_santa_claus(draw, walk_x, foot_y, 1, (t_norm * TAU * 6.0 if (qm < 0.25 or qm > 0.75) else 0.0), b_st, w_st, s_slot if t_norm < s_drop else None)
+                    else:
+                        qe = (t_norm - 0.66) / 0.30
+                        ee = qe ** 2.0
+                        sl_x = sl_park_x + (sl_end_x - sl_park_x) * ee
+                        sl_y = foot_y + (55.0 - foot_y) * ee - math.sin(qe * math.pi) * 85.0
+                        self._draw_reindeer_sleigh(draw, sl_x, sl_y, 1, -0.26, t_norm * TAU * 5.0, True)
+                else:
+                    s_start, s_stop, s_end = -95.0, s_front, float(self.cw + 95)
+                    if t_norm < 0.28:
+                        q = t_norm / 0.28
+                        sx = s_start + (s_stop - s_start) * (1.0 - (1.0 - q) ** 2.0)
+                        s_bend, s_wave, s_carry = 0.0, None, s_slot
+                    elif t_norm < 0.68:
+                        q2 = (t_norm - 0.28) / 0.40
+                        sx = s_stop
+                        s_bend = math.sin((q2 / 0.56) * math.pi) if q2 < 0.56 else 0.0
+                        s_wave = t_norm * TAU * 8.0 if q2 >= 0.60 else None
+                        s_carry = s_slot if q2 < 0.52 else None
+                    else:
+                        q3 = (t_norm - 0.68) / 0.28
+                        sx = s_stop + (s_end - s_stop) * (q3 ** 2.0)
+                        s_bend, s_wave, s_carry = 0.0, (t_norm * TAU * 8.0 if q3 < 0.22 else None), None
+                    self._draw_santa_claus(draw, sx, foot_y, 1, t_norm * TAU * 6.0, s_bend, s_wave, s_carry)
+
+                if team_big:
+                    big_slot = gift_slots[12]
+                    start_cx, trip_cx, place_cx, exit_cx = float(self.cw + 130), mx0 + 350.0, float(big_slot[0]), float(self.cw + 130)
+                    sep = big_slot[2] * 0.5 + 14.0
+                    box_y, box_tilt, reach_both, fall_amt = float(big_slot[1]), 0.0, False, 0.0
+                    e1y = e2y = foot_y
+                    e1d, e2d, e1w, e2w = 1, -1, 0.0, 0.0
+                    if t_norm < 0.28:
+                        qa = t_norm / 0.28
+                        cx = start_cx + (trip_cx - start_cx) * (1.0 - (1.0 - qa) ** 2.0)
+                        box_y = foot_y - 22.0 + abs(math.sin(t_norm * TAU * 4.5)) * 3.0
+                        box_tilt = math.sin(t_norm * TAU * 4.5) * 0.07
+                        e1x, e2x = cx - sep, cx + sep
+                        e1w, e2w = t_norm * TAU * 8.0, t_norm * TAU * 8.0 + 1.5
+                    elif t_norm < 0.45:
+                        qf = (t_norm - 0.28) / 0.17
+                        spraw = math.sin(min(1.0, qf / 0.40) * math.pi * 0.5)
+                        cx = trip_cx
+                        fall_amt = spraw
+                        drop_f = min(1.0, qf / 0.35)
+                        bnc = abs(math.sin(qf * math.pi * 3.0)) * 11.0 * (1.0 - qf) if qf < 0.55 else 0.0
+                        box_y = (foot_y - 22.0) + 22.0 * drop_f - bnc
+                        box_tilt = 0.20 * (1.0 - qf * 0.4) * math.sin(drop_f * math.pi * 0.5 + 0.4)
+                        e1x, e2x = cx - sep - spraw * 16.0, cx + sep + spraw * 16.0
+                        e1w, e2w = t_norm * TAU * 5.0, t_norm * TAU * 5.0 + 1.2
+                        if qf < 0.65:
+                            for pf in range(6):
+                                pa = pf * TAU / 6.0 + 0.3
+                                pr = qf * 36.0
+                                draw.ellipse([cx + math.cos(pa) * pr - 4.0, foot_y - 6.0 - abs(math.sin(pa)) * pr * 0.45 - 4.0, cx + math.cos(pa) * pr + 4.0, foot_y - 6.0 - abs(math.sin(pa)) * pr * 0.45 + 4.0], fill=(255, 255, 255, int(180 * (1.0 - qf / 0.65))))
+                        if qf > 0.22:
+                            for st_i in range(2):
+                                sx_star = (e1x - 6.0 if st_i == 0 else e2x + 6.0) + math.cos(t_norm * TAU * 7.0 + st_i * 2.0) * 8.0
+                                sy_star = foot_y - 44.0 + math.sin(t_norm * TAU * 7.0 + st_i * 2.0) * 4.0
+                                draw.ellipse([sx_star - 3.0, sy_star - 3.0, sx_star + 3.0, sy_star + 3.0], fill=(255, 212, 59, 255))
+                    elif t_norm < 0.62:
+                        qu = (t_norm - 0.45) / 0.17
+                        stand, lift = min(1.0, qu / 0.55), max(0.0, (qu - 0.55) / 0.45)
+                        cx = trip_cx
+                        fall_amt = 1.0 - stand
+                        box_y = foot_y - 22.0 * lift
+                        box_tilt = 0.12 * (1.0 - lift)
+                        e1x, e2x = cx - sep - (1.0 - stand) * 16.0, cx + sep + (1.0 - stand) * 16.0
+                    elif t_norm < 0.72:
+                        qk = (t_norm - 0.62) / 0.10
+                        cx = trip_cx + (place_cx - trip_cx) * (1.0 - (1.0 - qk) ** 2.0)
+                        lower = (qk - 0.65) / 0.35 if qk > 0.65 else 0.0
+                        box_y = (foot_y - 22.0) + (float(big_slot[1]) - (foot_y - 22.0)) * lower
+                        box_tilt = big_slot[8] * lower
+                        e1x, e2x = cx - sep - lower * 6.0, cx + sep + lower * 6.0
+                        e1w = (t_norm * TAU * 8.0) if qk < 0.65 else 0.0
+                        e2w = (t_norm * TAU * 8.0 + 1.5) if qk < 0.65 else 0.0
+                    elif t_norm < 0.82:
+                        qh = (t_norm - 0.72) / 0.10
+                        cx = place_cx
+                        e1x, e2x = cx - sep - 10.0, cx + sep + 10.0
+                        reach_both = True
+                        hop = abs(math.sin(qh * math.pi)) * 14.0
+                        e1y = e2y = foot_y - hop
+                    else:
+                        qo = (t_norm - 0.82) / 0.14
+                        ex = place_cx + (exit_cx - place_cx) * (qo ** 2.0)
+                        cx = place_cx
+                        e1x, e2x = ex - 14.0, ex + 14.0
+                        e1d = e2d = 1
+                        e1w, e2w = t_norm * TAU * 9.0, t_norm * TAU * 9.0 + 1.8
+
+                    if t_norm < 0.72:
+                        self._draw_gift_box(draw, cx, box_y, big_slot[2], big_slot[3], big_slot[4], big_slot[5], 1.0, big_slot[6], box_tilt, vis_img)
+                    self._draw_elf(draw, e1x, e1y, e1d, e1w, (201, 42, 42), (43, 122, 61), reach_both, None, False, fall_amt)
+                    self._draw_elf(draw, e2x, e2y, e2d, e2w, (43, 122, 61), (201, 42, 42), reach_both, None, False, fall_amt)
+                else:
+                    e1_start, e1_stop, e1_end = float(self.cw + 75), l_bot_x + 18.0, -75.0
+                    if t_norm < 0.20:
+                        q1 = t_norm / 0.20
+                        e1x = e1_start + (e1_stop - e1_start) * (1.0 - (1.0 - q1) ** 2.0)
+                    elif t_norm <= 0.74:
+                        e1x = e1_stop
+                    else:
+                        q1o = (t_norm - 0.74) / 0.22
+                        e1x = e1_stop + (e1_end - e1_stop) * (q1o ** 2.0)
+                    e1_carry_lad = t_norm < 0.20 or t_norm > 0.74
+                    self._draw_elf(draw, e1x, foot_y, -1, t_norm * TAU * 8.0, (201, 42, 42), (43, 122, 61), 0.20 <= t_norm <= 0.74, None, e1_carry_lad)
+
+                    e2_start, e2_base, e2_end = float(self.cw + 125), l_bot_x - 10.0, -125.0
+                    if t_norm < 0.24:
+                        qc = t_norm / 0.24
+                        e2x = e2_start + (e2_base - e2_start) * (1.0 - (1.0 - qc) ** 2.0)
+                        e2y, e2_walk, e2_reach = foot_y, t_norm * TAU * 8.0, False
+                    elif t_norm < 0.44:
+                        climb = ((t_norm - 0.24) / 0.20) * 0.72
+                        e2x = l_bot_x + (l_top_x - l_bot_x) * climb + 4.0
+                        e2y = l_bot_y + (l_top_y - l_bot_y) * climb
+                        e2_walk, e2_reach = climb * 30.0, False
+                    elif t_norm < 0.56:
+                        climb = 0.72
+                        e2x = l_bot_x + (l_top_x - l_bot_x) * climb + 4.0
+                        e2y = l_bot_y + (l_top_y - l_bot_y) * climb
+                        e2_walk, e2_reach = 0.0, True
+                    elif t_norm < 0.72:
+                        climb = 0.72 * (1.0 - (t_norm - 0.56) / 0.16)
+                        e2x = l_bot_x + (l_top_x - l_bot_x) * climb + 4.0
+                        e2y = l_bot_y + (l_top_y - l_bot_y) * climb
+                        e2_walk, e2_reach = climb * 30.0, False
+                    else:
+                        qo = (t_norm - 0.72) / 0.24
+                        e2x = e2_base + (e2_end - e2_base) * (qo ** 2.0)
+                        e2y, e2_walk, e2_reach = foot_y, t_norm * TAU * 8.0, False
+                    self._draw_elf(draw, e2x, e2y, -1, e2_walk, (43, 122, 61), (201, 42, 42), e2_reach, gift_slots[1] if t_norm < 0.52 else None)
+
+        # 3. Spring (Feb: Uguisu; Mar: landing Butterflies, Bees & Bonbori/Sun; Apr: Swooping Swallows & Butterfly)
+        if self.state.season == "spring" and self.state.streak >= 5 and self.state.inactive < 6 and grown:
+            spr_m = spring_month if spring_month in (2, 3, 4) else (datetime.now().month if datetime.now().month in (2, 3, 4) else 3)
+
+            def to_spr(pt: Tuple[float, float], y_off: float = -10.0) -> Tuple[float, float]:
+                return M + pt[0] + sway_px * (1.0 - pt[1] / 520.0), M + pt[1] + self._droop_px(pt[0], pt[1]) + y_off
+
+            spr_zones = [
+                [p for p in grown if p[0] < self.ax - 210 and 300 < p[1] < 410],
+                [p for p in grown if self.ax - 210 <= p[0] < self.ax - 65 and 165 < p[1] < 245],
+                [p for p in grown if self.ax - 65 <= p[0] <= self.ax + 65 and 60 < p[1] < 145],
+                [p for p in grown if self.ax + 20 <= p[0] <= self.ax + 130 and 205 < p[1] < 290],
+                [p for p in grown if self.ax + 145 < p[0] <= self.ax + 290 and 145 < p[1] < 235],
+            ]
+            s_perches = [to_spr(sorted(z, key=lambda p: p[1])[0]) for z in spr_zones if z]
+            if not s_perches:
+                s_perches = [to_spr(grown[0])]
+            mid_ax = M + self.ax
+
+            def gps(i: int) -> Tuple[float, float]:
+                return s_perches[i % len(s_perches)]
+
+            if spr_m == 2:
+                ux, uy, ud, upt, uwg = self._bird_perch_hop(t_norm, gps(0), gps(min(1, len(s_perches) - 1)), mid_ax, 22.0)
+                self._draw_uguisu(draw, ux, uy, scale=1.56, direction=ud, pitch=upt, wing_val=uwg)
+            elif self.state.streak >= 10:
+                if spr_m == 3 and self.state.background == "dark":
+                    self._draw_bonbori_lantern(draw, M + self.ax - 226.0, M + self.ph - 5.0)
+                sx_sc = min(1.0, self.cw / 1080.0)
+                sy_sc = min(1.0, self.ch / 770.0)
+                mx = M + self.ax
+                p_c, p_r = gps(min(2, len(s_perches) - 1)), gps(min(4, len(s_perches) - 1))
+                b_specs = [
+                    ([(mx - 55 * sx_sc, 58 * sy_sc), (p_c[0], p_c[1] - 6), (mx + 260 * sx_sc, 195 * sy_sc), (mx + 185 * sx_sc, 585 * sy_sc), (mx - 190 * sx_sc, 625 * sy_sc), (mx - 315 * sx_sc, 295 * sy_sc)], 0.00, 1, (255, 168, 42, 242), (255, 244, 185, 232), 1.18),
+                    ([(mx - 355 * sx_sc, 420 * sy_sc), (mx - 180 * sx_sc, 92 * sy_sc), (mx + 215 * sx_sc, 72 * sy_sc), (mx + 340 * sx_sc, 385 * sy_sc), (mx + 60 * sx_sc, 560 * sy_sc), (mx - 165 * sx_sc, 650 * sy_sc)], 0.22, -1, (116, 192, 252, 240), (231, 245, 255, 235), 1.04),
+                    ([(mx - 245 * sx_sc, 645 * sy_sc), (mx - 85 * sx_sc, 555 * sy_sc), (mx + 245 * sx_sc, 635 * sy_sc), (mx + 285 * sx_sc, 265 * sy_sc), (mx + 25 * sx_sc, 118 * sy_sc), (mx - 275 * sx_sc, 240 * sy_sc)], 0.47, -1, (255, 158, 199, 242), (255, 240, 246, 238), 1.08),
+                    ([(mx + 125 * sx_sc, 54 * sy_sc), (p_r[0], p_r[1] - 5), (mx + 365 * sx_sc, 470 * sy_sc), (mx - 10 * sx_sc, 648 * sy_sc), (mx - 345 * sx_sc, 495 * sy_sc), (mx - 195 * sx_sc, 145 * sy_sc)], 0.68, 1, (255, 224, 102, 242), (255, 255, 255, 235), 0.98),
+                    ([(mx + 320 * sx_sc, 150 * sy_sc), (mx + 315 * sx_sc, 605 * sy_sc), (mx + 45 * sx_sc, 420 * sy_sc), (mx - 295 * sx_sc, 565 * sy_sc), (mx - 365 * sx_sc, 195 * sy_sc), (mx - 15 * sx_sc, 48 * sy_sc)], 0.84, -1, (208, 166, 255, 240), (243, 232, 255, 235), 1.02),
+                ]
+                n_bf = (5 if self.state.streak >= 25 else 4) if spr_m == 3 else (4 if self.state.streak >= 25 else 3)
+                for bi in range(n_bf):
+                    pts_b, ph_b, sip_b, c_a, c_b, sc_b = b_specs[bi]
+                    bx_i, by_i, _, _, fl_i = self._eval_butterfly_loop(pts_b, t_norm, ph_b, sip_b, bi)
+                    self._draw_butterfly(draw, bx_i, by_i, fl_i, c_a, c_b, sc_b)
+                if spr_m == 3:
+                    hb_a, hb_b = gps(min(1, len(s_perches) - 1)), gps(min(4, len(s_perches) - 1))
+                    bh1, bh2 = t_norm * TAU * 2.0, (t_norm + 0.5) * TAU * 2.0
+                    w_bee = math.sin(t_norm * TAU * 16.0)
+                    self._draw_honeybee(draw, hb_a[0] + math.cos(bh1) * 24.0, hb_a[1] + math.sin(bh1 * 2.0) * 12.0, -1 if math.sin(bh1) > 0 else 1, w_bee)
+                    self._draw_honeybee(draw, hb_b[0] + math.cos(bh2) * 22.0, hb_b[1] + math.sin(bh2 * 2.0) * 11.0, -1 if math.sin(bh2) > 0 else 1, -w_bee)
+                else:
+                    sw1 = self._bird_visit_loop(t_norm, (-75.0, 175.0), gps(min(4, len(s_perches) - 1)), (self.cw + 75.0, 85.0), t_norm)
+                    if sw1:
+                        self._draw_swallow(draw, sw1[0], sw1[1], scale=1.52, direction=sw1[2], pitch=sw1[3], wing_val=sw1[4])
+                    sw2 = self._bird_visit_loop((t_norm + 0.52) % 1.0, (self.cw + 75.0, 135.0), gps(min(1, len(s_perches) - 1)), (-75.0, 255.0), t_norm)
+                    if sw2:
+                        self._draw_swallow(draw, sw2[0], sw2[1], scale=1.46, direction=sw2[2], pitch=sw2[3], wing_val=sw2[4])
 
         canvas.alpha_composite(vis_img)
 

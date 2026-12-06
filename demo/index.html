@@ -74,7 +74,7 @@ button:hover{filter:brightness(1.07)}
     <button type="button" class="btn-season" onclick="window.setSeasonMonth('auto')" style="border-radius:14px;padding:3px 10px;cursor:pointer;border:1px solid #ddd;background:#f9f9f9">🔄 Today</button>
    </div>
    <details open><summary class="hint">Preview month & season</summary>
-    <select id="month" aria-label="Preview month"><option value="auto" selected>Automatic (today)</option><option value="1">January (frost, deep snow & festive lights)</option><option value="2">February (early spring buds)</option><option value="3">March (full bloom)</option><option value="4">April (falling petals)</option><option value="5">May (fresh shoots, dew &amp; last blossoms)</option><option value="6">June (Tsuyu summer rain &amp; wet sheen)</option><option value="7">July (Komorebi sunbeams, breeze &amp; Mejiro)</option><option value="8">August (amber & golden foliage transition)</option><option value="9">September (peak fiery crimson & autumn blaze)</option><option value="10">October (late autumn gusts & leaf fall)</option><option value="11">November (winter snowfall & festive lights)</option><option value="12">December (festive lights & deep snow)</option></select></details></div>
+    <select id="month" aria-label="Preview month"><option value="auto" selected>Automatic (today)</option><option value="1">January (frost, deep snow & festive lights)</option><option value="2">February (early spring buds)</option><option value="3">March (full bloom)</option><option value="4">April (falling petals)</option><option value="5">May (fresh shoots, dew &amp; last blossoms)</option><option value="6">June (Tsuyu summer rain &amp; wet sheen)</option><option value="7">July (Komorebi sunbeams, breeze &amp; Yamagara)</option><option value="8">August (amber & golden foliage transition)</option><option value="9">September (peak fiery crimson & autumn blaze)</option><option value="10">October (late autumn gusts & leaf fall)</option><option value="11">November (winter snowfall & festive lights)</option><option value="12">December (festive lights & deep snow)</option></select></details></div>
   <div class="row"><label for="festive" style="justify-content:flex-start"><input type="checkbox" id="festive" checked style="width:auto;margin:0 8px 0 0">Festive lights (Winter: Nov, Dec, Jan)</label><span class="hint">200 Christmas fairy lights: each streak day lights one more glowing bulb (no wires)</span></div>
   <button id="push">Push commit (water the tree)</button>
  </div>
@@ -95,7 +95,7 @@ var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matc
 var TZ=(function(){try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return ''}})();
 var SOUTH=/^(Australia\/(?!Darwin)|Pacific\/(Auckland|Chatham|Fiji|Tongatapu|Apia)|America\/(Sao_Paulo|Argentina|Buenos_Aires|Santiago|Montevideo|Asuncion|La_Paz|Lima|Bahia|Fortaleza|Recife|Maceio|Belem|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Rio_Branco|Araguaina)|Africa\/(Johannesburg|Maputo|Harare|Lusaka|Windhoek|Gaborone|Maseru|Mbabane|Blantyre|Luanda|Lubumbashi|Dar_es_Salaam)|Indian\/(Mauritius|Reunion|Antananarivo|Comoro|Mayotte)|Antarctica\/)/;
 var TROP=/^(Asia\/(Kolkata|Calcutta|Colombo|Dhaka|Bangkok|Ho_Chi_Minh|Saigon|Jakarta|Pontianak|Makassar|Singapore|Kuala_Lumpur|Kuching|Manila|Yangon|Rangoon|Phnom_Penh|Vientiane|Dubai|Muscat|Riyadh|Kuwait|Qatar|Bahrain|Karachi|Brunei|Dili)|Africa\/(Lagos|Accra|Nairobi|Addis_Ababa|Kampala|Abidjan|Dakar|Dar_es_Salaam|Kinshasa|Luanda|Maputo|Lusaka|Harare|Douala|Libreville|Djibouti|Mogadishu|Khartoum|Juba|Bamako|Ouagadougou|Niamey|Lome|Cotonou|Freetown|Monrovia|Conakry|Bangui|Kigali|Bujumbura|Lubumbashi|Blantyre|Antananarivo)|America\/(Bogota|Caracas|Panama|Guayaquil|Lima|Havana|Costa_Rica|Guatemala|Managua|Tegucigalpa|El_Salvador|Santo_Domingo|Jamaica|Puerto_Rico|Port_of_Spain|Manaus|Belem|Fortaleza|Recife|Bahia|Maceio|Porto_Velho|Rio_Branco|Guyana|Paramaribo|Cayenne|Barbados|Martinique|Nassau)|Pacific\/(Honolulu|Guam|Fiji|Tahiti|Port_Moresby|Samoa|Apia|Tongatapu|Noumea|Majuro)|Indian\/(Maldives|Mauritius|Reunion|Mayotte|Comoro|Antananarivo|Chagos)|Australia\/Darwin)/;
-var PHASE={spring:['First buds','Full bloom & butterfly','Petals fall'],summer:['Fresh leaves & dew','Summer rain & sheen','Emerald canopy & breeze'],autumn:['Leaves turn','Peak colour','Leaves fall'],winter:['First snowfall','Festive snowfall','Frost & deep snow'],dry:['Cool and thin','Cool and bare','Buds appear']};
+var PHASE={spring:['Thaw, snowdrops & Uguisu','Full Hanami bloom & pollinators','Sakura Fubuki & swallows'],summer:['Fresh leaves & dew','Summer rain & sheen','Emerald canopy & breeze'],autumn:['Leaves turn','Peak colour','Leaves fall'],winter:['First snowfall','Festive snowfall','Frost & deep snow'],dry:['Cool and thin','Cool and bare','Buds appear']};
 /* three months per season, month by month. Winter is Nov, Dec, Jan with snowfall. */
 function calendar(){
  var d=new Date(),m0=d.getMonth(),day=d.getDate(),dim=new Date(d.getFullYear(),m0+1,0).getDate();
@@ -103,7 +103,8 @@ function calendar(){
  var south=SOUTH.test(TZ),sm=south?(m0+6)%12:m0,se,idx;
  if(sm>=1&&sm<=3){se='spring';idx=sm-1}else if(sm>=4&&sm<=6){se='summer';idx=sm-4}else if(sm>=7&&sm<=9){se='autumn';idx=sm-7}else{se='winter';idx=(sm==10)?0:(sm==11)?1:2}
  return{se:se,t:Math.min(2.999,idx+(day-1)/dim),south:south,snow:true,festive:se=='winter'}}
-function applySeason(){var c=calendar();S.season=c.se;S.t=c.t;S.snow=c.snow;S.festiveOn=document.getElementById('festive').checked&&c.festive;
+function applySeason(){var c=calendar();var prevSel=S._prevSel;S._prevSel=S.sel;S.season=c.se;S.t=c.t;S.snow=c.snow;S.festiveOn=document.getElementById('festive').checked&&c.festive;
+ if(c.se=='winter'&&typeof W_GIFT!=='undefined'){if(W_GIFT.nextAt===0||prevSel!==S.sel){W_GIFT.visiting=false;W_GIFT.nextAt=performance.now()+1400}}
  var key=c.se,nm={spring:'Spring',summer:'Summer',autumn:'Autumn',winter:'Winter'}[c.se];
  document.getElementById('so').textContent=nm+' · '+PHASE[key][Math.min(2,Math.floor(c.t))];
  document.getElementById('sdesc').textContent=S.sel=='auto'?'From today’s date and your timezone ('+(TZ||'unknown')+(c.south?', southern hemisphere':'')+'). Winter: Nov, Dec, Jan with snowfall':'Preview only. Your real month is the automatic one';
@@ -510,7 +511,7 @@ function build(){
   S._perch=S._perches.length?S._perches[0]:null;
  }
  /* spring: petals fall (month 3). autumn: leaves fall (month 3). both also with a very long streak */
- var mfall=spring?cl(t-2,0,1):autumn?cl((t-1.8)/1.2,0,1)*.85:0,fallAmt=Math.max((spring||autumn)?tt:0,mfall),carpet=((spring||autumn)&&(fallAmt>0||(spring&&inact>=6))||(summer&&(t<1||inact>=6)))&&cf>.03;
+ var mfall=spring?cl(0.18+t*0.42,0,1):autumn?cl(0.28+t*0.36,0,1):0,fallAmt=Math.max((spring||autumn)?tt:0,mfall),carpet=((spring||autumn)&&(fallAmt>0||(spring&&inact>=6))||(summer&&(t<1||inact>=6)))&&cf>.03;
  if(carpet){var R3=mul(5),nc=Math.round((summer&&t<1?18:(22+190*fallAmt))*cf);for(var i=0;i<nc;i++){var a=R3()*TAU,dd=Math.sqrt(R3()),dx=Math.cos(a)*dd*178,cx=M+AX+13+dx,cy=M+AY+24+Math.sin(a)*dd*11,d=8+5*R3();
   if(Math.abs(dx)<30&&R3()<.85)continue;
   carpetItem(FX,(spring||(summer&&t<1&&inact<6)),cx,cy,d,R3()*TAU,.34+.2*R3(),Math.floor(R3()*5))}}
@@ -591,6 +592,24 @@ function build(){
  }else{ lights = []; }
  document.getElementById('lw').hidden=!S.festiveOn;document.getElementById('lt').textContent=lit+'/'+K;
  PX.setTransform(1,0,0,1,0,0);PX.clearRect(0,0,CW,CH);
+ /* Winter: sculpted ground snowbanks underneath the pot, contact shadows, and gifts */
+ if(snowy&&sp>.05){
+  var qSn=Math.min(1.2,sp*(1+(inact/14)*0.3));
+  [
+   {x:545,y:720,rx:370,ry:26,a:0.88},
+   {x:330,y:718,rx:155,ry:20,a:0.82},
+   {x:755,y:718,rx:155,ry:20,a:0.82},
+   {x:540,y:725,rx:220,ry:18,a:0.92}
+  ].forEach(function(sb){
+   PX.save();PX.translate(sb.x,sb.y);PX.scale(1,sb.ry/sb.rx);
+   var gSb=PX.createRadialGradient(0,0,sb.rx*0.18,0,0,sb.rx);
+   gSb.addColorStop(0,'rgba(248,252,255,'+(sb.a*Math.min(1,qSn))+')');
+   gSb.addColorStop(0.62,'rgba(226,238,252,'+(0.68*sb.a*Math.min(1,qSn))+')');
+   gSb.addColorStop(1,'rgba(215,230,248,0)');
+   PX.fillStyle=gSb;PX.beginPath();PX.arc(0,0,sb.rx,0,TAU);PX.fill();
+   PX.restore();
+  });
+ }
  /* Feature 4: Soft ambient diffuse occlusion shadow & deep foot contact shadows */
  PX.save();
  PX.translate(545, 712);
@@ -777,7 +796,22 @@ function build(){
    PX.clip();
 
    if(inact<3){
-    // 0-2 Days: Rich dewy emerald moss with morning moisture glints & vibrant pink petal drifts
+    // 0-2 Days: Rich dewy emerald moss; in February add retreating thaw snow & nodding snowdrops
+    if(t<1){
+     PX.fillStyle='rgba(242,248,255,0.78)';
+     PX.beginPath();PX.ellipse(mx0-112,my0+2,44,6.5,-0.04,0,TAU);PX.fill();
+     PX.beginPath();PX.ellipse(mx0+118,my0+1,38,5.8,0.05,0,TAU);PX.fill();
+     PX.fillStyle='rgba(255,255,255,0.88)';
+     PX.beginPath();PX.ellipse(mx0-114,my0+1.5,28,4.2,0,0,TAU);PX.fill();
+     PX.beginPath();PX.ellipse(mx0+120,my0+0.8,24,3.8,0,0,TAU);PX.fill();
+     [-86,-42,58,96].forEach(function(sx){
+      var sy=my0+(sx<0?5:4);
+      PX.strokeStyle='#3d7a3e';PX.lineWidth=1.3;
+      PX.beginPath();PX.moveTo(mx0+sx,sy);PX.quadraticCurveTo(mx0+sx+1,sy-9,mx0+sx+4,sy-7);PX.stroke();
+      PX.fillStyle='#f8fbff';
+      PX.beginPath();PX.ellipse(mx0+sx+4.5,sy-5.2,2.2,3.4,0.3,0,TAU);PX.fill();
+     });
+    }
     var R_dew=mul(41);
     for(var i=0;i<28;i++){
      var aDew=R_dew()*TAU,rDew=Math.sqrt(R_dew());
@@ -1112,24 +1146,99 @@ function build(){
 
  var src=spring?L:(summer||autumn)?LF:prim.slice(0,200);anchors=[];for(var i=0;i<Math.min(src.length,400);i+=4)anchors.push(src[i]);
  GX.setTransform(1,0,0,1,0,0);GX.clearRect(0,0,CW,CH);
- if(carpet){var R4=mul(9),gy=M+PH-6,gcx=M+AX+14,ng=Math.round((34+340*fallAmt)*cf);
-  for(var i=0;i<ng;i++){var a=R4()*TAU,dd=Math.sqrt(R4()),dx=Math.cos(a)*dd*340,y=gy+8+Math.sin(a)*dd*27,d=8+6*R4();
-   if(Math.abs(dx)<205&&y<gy-1)y=gy-1+R4()*14;
-   GX.globalAlpha=.55+.45*(1-dd*.5);carpetItem(GX,spring,gcx+dx,y,d,R4()*TAU,.38+.3*R4(),Math.floor(R4()*5));GX.globalAlpha=1}}
+ /* Organic ground collection: fallen petals, blossoms, summer/autumn leaves & winter foreground snow crystals */
+ if(cf>.03||S.contrib>=10){
+  var R4=mul(9),gy=M+PH-6,gcx=M+AX+14,gScale=Math.max(0.45,cf);
+  var gList=[];
+  if(spring){
+   var spAmt=Math.max(0.25,Math.min(1,0.25+t*0.38+tt*0.45+(inact>=4?0.25:0)));
+   var ng=Math.round((85+265*spAmt)*gScale);
+   if(t<1){
+    // February: retreating thin ground snow patches & nodding snowdrop wildflower tufts around pot feet
+    for(var si=0;si<10;si++){
+     var sa=R4()*TAU,sd=0.2+0.7*R4(),sx=Math.cos(sa)*sd*310,sy=gy+9+Math.sin(sa)*sd*22;
+     if(Math.abs(sx)<=202&&sy<gy)sy=gy+2+R4()*15;
+     gList.push({k:'snow',x:gcx+sx,y:sy,d:4+5*R4(),rot:0,sq:0.32,v:si%3,al:0.52});
+    }
+    for(var fi=0;fi<9;fi++){
+     var fa=R4()*TAU,fd=0.45+0.5*R4(),fx=Math.cos(fa)*fd*280,fy=gy+7+Math.sin(fa)*fd*20;
+     if(Math.abs(fx)<=202&&fy<gy)fy=gy+2+R4()*16;
+     gList.push({k:'snowdrop',x:gcx+fx,y:fy,d:6.5+2.5*R4(),rot:(R4()-0.5)*0.3,sq:1,v:fi%2,al:0.94});
+    }
+   }
+   for(var i=0;i<ng;i++){
+    var a=R4()*TAU,dd=Math.pow(R4(),0.72),dx=Math.cos(a)*dd*360,y=gy+8+Math.sin(a)*dd*28,d=7+6*R4();
+    if(Math.abs(dx)<=202&&y<gy-1)y=gy+1+R4()*22;
+    gList.push({k:(R4()<0.34?'blossom':'petal'),x:gcx+dx,y:y,d:d,rot:R4()*TAU,sq:0.38+0.26*R4(),v:Math.floor(R4()*5),al:0.58+0.42*(1-dd*0.45)});
+   }
+  }else if(summer){
+   var sumAmt=inact>=4?(0.55+(inact/14)*0.45):0.34;
+   var ng=Math.round((45+95*sumAmt)*gScale);
+   for(var i=0;i<ng;i++){
+    var a=R4()*TAU,dd=Math.pow(R4(),0.75),dx=Math.cos(a)*dd*330,y=gy+8+Math.sin(a)*dd*26,d=7.5+5.5*R4();
+    if(Math.abs(dx)<=202&&y<gy-1)y=gy+1+R4()*20;
+    var kSum=(t<1&&inact<4&&R4()<0.25)?'petal':'leafSum';
+    gList.push({k:kSum,x:gcx+dx,y:y,d:d,rot:R4()*TAU,sq:0.42+0.26*R4(),v:Math.floor(R4()*5),al:0.55+0.40*(1-dd*0.4)});
+   }
+  }else if(autumn){
+   var auAmt=Math.max(0.40,Math.min(1,0.35+t*0.30+tt*0.35+(inact/14)*0.45));
+   var ng=Math.round((120+310*auAmt)*gScale);
+   for(var i=0;i<ng;i++){
+    var a=R4()*TAU,dd=Math.pow(R4(),0.70),dx=Math.cos(a)*dd*375,y=gy+8+Math.sin(a)*dd*29,d=8+6.5*R4();
+    if(Math.abs(dx)<=202&&y<gy-1)y=gy+1+R4()*23;
+    gList.push({k:(R4()<0.45?'leafVec':'leafAut'),x:gcx+dx,y:y,d:d,rot:R4()*TAU,sq:0.40+0.26*R4(),v:Math.floor(R4()*5),al:0.62+0.38*(1-dd*0.4)});
+   }
+  }else if(snowy&&sp>.08){
+   for(var i=0;i<38;i++){
+    var a=R4()*TAU,dd=Math.pow(R4(),0.72),dx=Math.cos(a)*dd*345,y=gy+9+Math.sin(a)*dd*22;
+    if(Math.abs(dx)<=202&&y<gy)y=gy+2+R4()*16;
+    gList.push({k:'snow',x:gcx+dx,y:y,d:3+4*R4(),rot:R4()*TAU,sq:0.35,v:i%3,al:0.65+0.3*R4()});
+   }
+  }
+  gList.sort(function(a,b){return a.y-b.y});
+  var aVecPal=inact>=8?[['#753c14','#451e06'],['#5e2d0c','#351602'],['#8a5025','#552c10'],['#482208','#281102']]:[['#c92a2a','#851414'],['#d9480f','#9c2706'],['#e67700','#a34b00'],['#fab005','#b57b00'],['#a61e4d','#680c2e']];
+  gList.forEach(function(it){
+   GX.save();GX.globalAlpha=it.al;
+   if(it.k==='petal'){
+    GX.translate(it.x,it.y);GX.rotate(it.rot);GX.scale(it.d*1.15,it.d*0.78);
+    GX.fillStyle=inact>=8?'rgb(165,115,75)':(inact>=4?'rgb(232,196,204)':(it.v%2===0?'rgb(255,204,222)':'rgb(248,176,204)'));
+    GX.fill(PET);
+   }else if(it.k==='blossom'){
+    carpetItem(GX,true,it.x,it.y,it.d,it.rot,it.sq,it.v);
+   }else if(it.k==='leafSum'||it.k==='leafAut'){
+    carpetItem(GX,false,it.x,it.y,it.d,it.rot,it.sq,it.v);
+   }else if(it.k==='leafVec'){
+    var lc=aVecPal[it.v%aVecPal.length];
+    drawFallenLeaf(GX,it.x,it.y,it.d*1.45,it.rot,lc[0],lc[1]);
+   }else if(it.k==='snow'){
+    GX.translate(it.x,it.y);GX.scale(1,it.sq);
+    GX.fillStyle='rgba(248,252,255,0.92)';GX.beginPath();GX.arc(0,0,it.d*1.9,0,TAU);GX.fill();
+   }else if(it.k==='snowdrop'){
+    GX.translate(it.x,it.y);
+    GX.strokeStyle='#3d7a3e';GX.lineWidth=1.5;GX.lineCap='round';
+    GX.beginPath();GX.moveTo(0,0);GX.quadraticCurveTo(-1,-it.d*1.3,3,-it.d*1.25);GX.stroke();
+    GX.beginPath();GX.moveTo(0,0);GX.quadraticCurveTo(-3,-it.d*0.5,-4.5,-it.d*0.85);GX.stroke();
+    GX.fillStyle='#ffffff';
+    GX.beginPath();GX.ellipse(3.6,-it.d*0.95,2.2,3.6,0.35,0,TAU);GX.fill();
+    GX.fillStyle='#9ed99c';GX.beginPath();GX.arc(3.5,-it.d*1.18,1.0,0,TAU);GX.fill();
+   }
+   GX.restore();
+  });
+ }
  S._n=spring?N:(summer||autumn)?NF:snowy?Math.round(sp*100)+'%':buds.length;
  document.getElementById('st').textContent=S.contrib<50?'Seedling':S.contrib<300?'Sapling':S.contrib<1000?'Young bonsai':'Ancient bonsai';
  document.getElementById('bll').textContent=spring?'Blossoms':(summer||autumn)?'Leaves':snowy?'Snow cover':'Buds';
  document.getElementById('bl').textContent=S._n;
  document.getElementById('md').textContent=(win||S.contrib<10)?'Dormant':S.festiveOn?(inact>=8?'Cracking & Dim':inact>=3?'Dimming':'Festive Sparkle'):inact>=12?(summer?'Desiccated':(spring&&t>=2?'Barren':'Parched')):inact>=8?(summer?'Scorched':'Wilting'):inact>=3?(summer?'Heat Stressed':'Thirsty'):(spring&&t<1)?'Waking':'Thriving';
- var baseSeasonNote=({spring:'More days, more blossoms & butterfly pollination. Past 80 days even more petals fall',summer:'More days, denser emerald foliage, summer breeze & perched Mejiro',autumn:'More days, richer colour. Past 80 days more leaves fall',winter:'More days, more frost sparkle and heavier winter snowfall'})[se];
+ var baseSeasonNote=({spring:'More days, more blossoms & butterfly pollination. Past 80 days even more petals fall',summer:'More days, denser emerald foliage, summer breeze & perched Yamagara',autumn:'More days, richer colour. Past 80 days more leaves fall',winter:'More days, more frost sparkle and heavier winter snowfall'})[se];
  var funnyCherryNote;
  if(summer){
   if(t<1){
-   funnyCherryNote=inact>=8?'🌿 Young summer foliage drying under drought stress!':'🌿 May: Pair of Mejiro weaving their nest & eggs among fresh shoots!';
+   funnyCherryNote=inact>=8?'🌿 Young summer foliage drying under drought stress!':'🌿 May: Pair of Yamagara weaving their nest & eggs among fresh shoots!';
   }else if(t<2){
    funnyCherryNote=inact>=8?'🌿 Summer canopy parched from missed commits!':'🌿 June: Hatchlings in the nest! Parents swoop in & out during Tsuyu rain!';
   }else{
-   funnyCherryNote=inact>=12?'🌿 Desiccated summer foliage — push a commit to water!':inact>=8?'🌿 Drought-stressed summer canopy!':inact>=3?'🌿 Heat-stressed summer canopy — needs watering soon!':'🌿 July: Growing family of 6 Mejiro birds flying, playing & perching across the canopy!';
+   funnyCherryNote=inact>=12?'🌿 Desiccated summer foliage — push a commit to water!':inact>=8?'🌿 Drought-stressed summer canopy!':inact>=3?'🌿 Heat-stressed summer canopy — needs watering soon!':'🌿 July: Growing family of 6 Yamagara birds flying, hopping & perching across the canopy!';
   }
  }else if(autumn){
   if(inact>=12){
@@ -1141,11 +1250,19 @@ function build(){
   }else{
    funnyCherryNote=t<1?'🍁 Early Autumn: Leaves turning warm golden amber & ochre!':(t<2?'🍁 Peak Autumn Blaze: Fiery crimson & radiant scarlet canopy!':'🍁 Late Autumn: Rich russet tones & natural leaf fall in the wind!');
   }
+ }else if(win){
+  funnyCherryNote=t<1?'❄️ Nov: Early snow & frosted moss — Santa & Elves visit every 5–10m stacking gifts!':(t<2?'🎅 Dec: Santa & Elves climb the ladder & stack gifts around & on the pot (5–10m)!':'🎁 Jan: New Year snowfall — Santa & Elves keep stacking gifts around & on the pot!');
+ }else if(spring){
+  if(inact>=8){
+   funnyCherryNote='🌸 Spring Stress: Petals wilting & scattering early under dry soil — push a commit to refresh!';
+  }else{
+   funnyCherryNote=t<1?'🌱 Feb: Late frost thawing on moss with snowdrop sprouts & an Uguisu hopping through budding branches!':(t<2?'🌸 Mar: Peak Hanami bloom — butterflies sipping nectar & golden honeybees pollinating sunlit blossoms!':'🌸 Apr: Sakura Fubuki blossom flurry with swirling petal drifts, fresh shoots & swooping spring swallows!');
+  }
  }else{
   funnyCherryNote=baseSeasonNote + ' • 💡 Tip: Click [🌿 Summer Canopy] or [🍁 Autumn] to preview seasonal states!';
  }
  document.getElementById('sh').textContent=funnyCherryNote;
- parts=[];var cnt=snowy?Math.round(t<1?35+25*t:t<2?60+35*(t-1):90-25*cl(t-2,0,1)):cool?4:spring?Math.min(30,Math.round(N/45)+Math.round(wilt*10))+Math.round(40*fallAmt*cf):summer?42+Math.round(t*6)+Math.round(wilt*12):autumn?Math.round(10+wilt*18+45*fallAmt*cf):6+Math.min(20,Math.round(NF/60))+Math.round(45*fallAmt*cf),R2=mul(77);
+ parts=[];var cnt=snowy?Math.round(t<1?35+25*t:t<2?60+35*(t-1):90-25*cl(t-2,0,1)):cool?4:spring?(t<1?28:(t<2?Math.min(34,Math.round(N/45)+Math.round(wilt*10))+Math.round(40*fallAmt*cf):Math.min(72,Math.round(N/32)+42+Math.round(wilt*16)))):summer?42+Math.round(t*6)+Math.round(wilt*12):autumn?Math.round(10+wilt*18+45*fallAmt*cf):6+Math.min(20,Math.round(NF/60))+Math.round(45*fallAmt*cf),R2=mul(77);
  for(var i=0;i<cnt;i++){var fallbackPt=prim.length?prim[Math.floor(R2()*prim.length)]:{x:AX,y:AY-140};var a=anchors.length?anchors[Math.floor(R2()*anchors.length)]:fallbackPt;
   parts.push({x:snowy?-30+R2()*(PW+60):a.x,y:snowy?-50+R2()*240:a.y,off:R2(),rot:R2()*6.28,i:i,u:R2()})}
 }
@@ -1419,49 +1536,399 @@ function drawFestiveLights(X,now){
   }
  }
 }
-function drawMejiro(ctx,x,y,scB,dir,wingFlap,carry){
- ctx.save();ctx.translate(x,y);ctx.scale(dir*scB,scB);
- if(wingFlap==null){
-  ctx.strokeStyle='#241a12';ctx.lineWidth=1.25;
-  ctx.beginPath();ctx.moveTo(-2.2,3.4);ctx.lineTo(-3.4,7.8);ctx.moveTo(2.2,3.4);ctx.lineTo(1.2,7.8);ctx.stroke();
+var W_GIFT={
+ slots:[
+  {x:332,y:715,w:72,h:34,box:'#c92a2a',rib:'#f5c542',pat:'stripe',z:715,big:true},           // Left mid jumbo crimson
+  {x:294,y:703,w:34,h:52,box:'#2b7a3d',rib:'#faf0ca',pat:'dots',z:703},                      // Left behind tall emerald
+  {x:412,y:596,w:35,h:24,box:'#e03131',rib:'#ffd43b',pat:'stripe',z:596},                    // Pot back-left higher moss
+  {x:458,y:621,w:37,h:23,box:'#e67700',rib:'#fff3bf',pat:'solid',z:621,rot:-0.04},           // Pot front-left lower hollow
+  {x:540,y:727,w:58,h:26,box:'#0ca678',rib:'#fff3bf',pat:'stripe',z:727,big:true},           // Front center mid wide teal
+  {x:476,y:740,w:38,h:25,box:'#c92a2a',rib:'#ffffff',pat:'dots',z:740,rot:-0.05},            // Front-below foreground red
+  {x:614,y:601,w:30,h:28,box:'#1971c2',rib:'#ffffff',pat:'dots',z:601},                      // Pot back-right near roots
+  {x:748,y:716,w:70,h:34,box:'#1c7ed6',rib:'#ffd43b',pat:'solid',z:716,big:true},            // Right mid jumbo sapphire
+  {x:786,y:703,w:34,h:52,box:'#c92a2a',rib:'#ffffff',pat:'dots',z:703},                      // Right behind tall crimson
+  {x:320,y:681,w:42,h:36,box:'#e67700',rib:'#f8f9fa',pat:'solid',z:715.25,rot:-0.04},        // Above left jumbo (tier 2)
+  {x:554,y:623,w:38,h:20,box:'#c92a2a',rib:'#ffd43b',pat:'stripe',z:623,rot:0.04},           // Pot front-center tucked low
+  {x:686,y:612,w:40,h:28,box:'#2f9e44',rib:'#fff3bf',pat:'dots',z:612},                      // Right pot rim forward
+  {x:432,y:722,w:50,h:28,box:'#1c7ed6',rib:'#ffd43b',pat:'stripe',z:722,big:true},           // BIG front-left sapphire (Visit 2 tumble)
+  {x:506,y:598,w:29,h:25,box:'#2b8a3e',rib:'#ffd43b',pat:'solid',z:598},                     // Pot back-center-left
+  {x:494,y:711,w:34,h:40,box:'#9c36b5',rib:'#ffd43b',pat:'solid',z:711},                     // Front-pot rear tall plum behind
+  {x:388,y:614,w:40,h:23,box:'#d9480f',rib:'#fff3bf',pat:'dots',z:614,rot:-0.05},            // Left pot rim front
+  {x:796,y:733,w:46,h:27,box:'#2b7a3d',rib:'#faf0ca',pat:'dots',z:733,big:true,rot:0.04},   // BIG front-right foreground green
+  {x:628,y:620,w:34,h:23,box:'#f08c00',rib:'#ffffff',pat:'solid',z:620,rot:0.05},            // Pot front-right overlapping
+  {x:274,y:733,w:42,h:26,box:'#1971c2',rib:'#ffffff',pat:'stripe',z:733,rot:-0.05},          // Left foreground below-front
+  {x:592,y:712,w:38,h:34,box:'#2b7a3d',rib:'#faf0ca',pat:'dots',z:712},                      // Front-pot rear right emerald
+  {x:528,y:701,w:36,h:23,box:'#f08c00',rib:'#ffffff',pat:'solid',z:727.25,big:true,rot:0.04},// BIG above center teal (tier 2)
+  {x:450,y:598,w:24,h:19,box:'#ae3ec9',rib:'#ffffff',pat:'solid',z:621.25,rot:-0.06},        // Above pot front-left
+  {x:572,y:741,w:36,h:22,box:'#e67700',rib:'#fff3bf',pat:'solid',z:741,rot:0.05},            // Foreground right-center below
+  {x:632,y:724,w:40,h:31,box:'#b5179e',rib:'#ffd43b',pat:'stripe',z:724},                    // Front-right mid plum
+  {x:752,y:682,w:46,h:25,box:'#9c36b5',rib:'#ffd43b',pat:'stripe',z:716.25,big:true,rot:-0.03},// BIG above right jumbo (tier 2)
+  {x:690,y:584,w:28,h:20,box:'#c92a2a',rib:'#ffd43b',pat:'stripe',z:612.25,rot:0.05},         // Above right pot rim
+  {x:356,y:736,w:36,h:22,box:'#f59f00',rib:'#9b1c1c',pat:'dots',z:736,rot:0.06},             // Left inner foreground below
+  {x:712,y:736,w:36,h:23,box:'#e03131',rib:'#fff3bf',pat:'stripe',z:736,rot:-0.05},          // Right inner foreground below
+  {x:394,y:591,w:26,h:23,box:'#1971c2',rib:'#ffffff',pat:'solid',z:614.25,rot:0.05},         // Above left pot rim
+  {x:326,y:645,w:25,h:20,box:'#0ca678',rib:'#fff3bf',pat:'solid',z:715.5,rot:0.06}           // Tier-3 atop left stack
+ ],
+ placed:10,visiting:false,visitStart:0,visitDur:13500,visitNum:0,nextAt:0,intervalMs:0,dropped:false,sparkAt:0,lastNote:'',mode:'sleigh',teamBig:false
+};
+function drawGiftBox(ctx,cx,botY,w,h,boxCol,ribCol,popSc,pat,rot){
+ var scG=popSc==null?1:popSc;if(scG<=0.02)return;
+ ctx.save();ctx.translate(cx,botY);ctx.scale(scG,scG);if(rot)ctx.rotate(rot);
+ ctx.fillStyle='rgba(15,10,8,0.30)';ctx.beginPath();ctx.ellipse(0,1.2,w*0.56,Math.max(3,w*0.11),0,0,TAU);ctx.fill();
+ var x0=-w*0.5,y0=-h;
+ ctx.fillStyle=boxCol;ctx.strokeStyle='rgba(20,16,18,0.70)';ctx.lineWidth=1;
+ ctx.fillRect(x0,y0,w,h);
+ // Subtle wrap texture (polka dots or soft diagonal stripes)
+ if(pat==='dots'&&w>=18&&h>=14){
+  ctx.fillStyle='rgba(255,248,220,0.32)';
+  for(var dx=x0+5;dx<x0+w-3;dx+=7){
+   for(var dy=y0+5;dy<-3;dy+=6){
+    ctx.beginPath();ctx.arc(dx+((Math.round(dy)%12===0)?2:0),dy,1.2,0,TAU);ctx.fill();
+   }
+  }
+ }else if(pat==='stripe'){
+  ctx.fillStyle='rgba(255,255,255,0.14)';
+  for(var sx=x0+3;sx<x0+w-2;sx+=7)ctx.fillRect(sx,y0,2.5,h);
  }
- // Tail feathers
- ctx.fillStyle='#365822';ctx.strokeStyle='#1e2f14';ctx.lineWidth=0.85;
- ctx.beginPath();ctx.moveTo(-6,0);ctx.lineTo(-16.5,3.8);ctx.lineTo(-13.2,-1.5);ctx.closePath();ctx.fill();ctx.stroke();
- // Body (moss-olive with soft wingbar highlight so birds stand out against foliage)
- ctx.fillStyle='#76ac3e';
- ctx.beginPath();ctx.ellipse(0,0,8.6,5.6,-0.16,0,TAU);ctx.fill();ctx.stroke();
- ctx.strokeStyle='#c6e08c';ctx.lineWidth=1.0;
- ctx.beginPath();ctx.moveTo(-4.5,-1.8);ctx.quadraticCurveTo(0,-0.4,4.2,-1.6);ctx.stroke();
- // Cream belly & lemon-yellow throat
- ctx.fillStyle='#f8f2da';
- ctx.beginPath();ctx.ellipse(1.5,2.2,5.6,3.2,-0.1,0,TAU);ctx.fill();
- ctx.fillStyle='#fade48';
- ctx.beginPath();ctx.ellipse(5.3,0.6,2.9,2.1,0.1,0,TAU);ctx.fill();
- // Head, signature Mejiro white eye-ring, pupil & beak
- ctx.fillStyle='#82b846';ctx.strokeStyle='#1e2f14';ctx.lineWidth=0.85;
- ctx.beginPath();ctx.arc(6.2,-3.9,4.4,0,TAU);ctx.fill();ctx.stroke();
- ctx.fillStyle='#ffffff';
- ctx.beginPath();ctx.arc(7.5,-4.3,1.95,0,TAU);ctx.fill();
- ctx.fillStyle='#14100e';
- ctx.beginPath();ctx.arc(7.6,-4.3,1.05,0,TAU);ctx.fill();
- ctx.fillStyle='#2a2420';
- ctx.beginPath();ctx.moveTo(10.1,-4.5);ctx.lineTo(14.0,-3.4);ctx.lineTo(10.1,-2.6);ctx.closePath();ctx.fill();
- if(carry==='twig'){
-  ctx.strokeStyle='#6e4b2b';ctx.lineWidth=1.4;
-  ctx.beginPath();ctx.moveTo(11.4,-3.4);ctx.lineTo(19.5,-5.4);ctx.stroke();
- }else if(carry==='food'){
-  ctx.fillStyle='#e5484d';
-  ctx.beginPath();ctx.arc(13.8,-3.1,1.65,0,TAU);ctx.fill();
- }
- if(wingFlap!=null){
-  var wy=Math.sin(wingFlap)*13.2;
-  ctx.fillStyle='#639434';ctx.strokeStyle='#1e2f14';ctx.lineWidth=0.9;
-  ctx.beginPath();ctx.moveTo(-2,-1);ctx.quadraticCurveTo(-5,wy-2,-11.8,wy);ctx.quadraticCurveTo(-4,wy*0.35+2,2.2,0);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.strokeRect(x0,y0,w,h);
+ ctx.fillStyle='rgba(0,0,0,0.18)';ctx.fillRect(x0+w*0.68,y0,w*0.32,h);
+ var lidH=Math.max(4.5,h*0.26);
+ ctx.fillStyle=boxCol;ctx.fillRect(x0-1.6,y0-1,w+3.2,lidH);ctx.strokeRect(x0-1.6,y0-1,w+3.2,lidH);
+ ctx.fillStyle=ribCol;
+ var rw=Math.max(3.2,Math.min(7,w*0.16));
+ ctx.fillRect(-rw*0.5,y0-1,rw,h+1);
+ ctx.fillRect(x0,y0+h*0.46,w,Math.max(2.6,Math.min(5.5,h*0.14)));
+ var bowR=Math.max(3.2,Math.min(5.5,w*0.15));
+ ctx.strokeStyle=ribCol;ctx.lineWidth=1.8;
+ ctx.beginPath();ctx.ellipse(-bowR,y0-3.2,bowR,bowR*0.52,-0.35,0,TAU);ctx.ellipse(bowR,y0-3.2,bowR,bowR*0.52,0.35,0,TAU);ctx.stroke();
+ ctx.fillStyle=ribCol;ctx.beginPath();ctx.arc(0,y0-2.5,Math.max(1.8,rw*0.42),0,TAU);ctx.fill();
+ ctx.restore();
+}
+function drawWoodenLadder(ctx,xBot,yBot,xTop,yTop){
+ ctx.save();
+ // Soft ground contact shadow under ladder feet
+ ctx.fillStyle='rgba(15,12,18,0.26)';
+ ctx.beginPath();ctx.ellipse(xBot,yBot+1.5,14,3.5,0,0,TAU);ctx.fill();
+ var dx=xTop-xBot,dy=yTop-yBot,len=Math.hypot(dx,dy)||1;
+ var nx=-dy/len*9.5,ny=dx/len*9.5;
+ // Two warm cedar side rails
+ ctx.strokeStyle='#5c381c';ctx.lineWidth=4.6;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(xBot-nx,yBot-ny);ctx.lineTo(xTop-nx,yTop-ny);ctx.moveTo(xBot+nx,yBot+ny);ctx.lineTo(xTop+nx,yTop+ny);ctx.stroke();
+ ctx.strokeStyle='#9c6635';ctx.lineWidth=2.6;
+ ctx.beginPath();ctx.moveTo(xBot-nx,yBot-ny);ctx.lineTo(xTop-nx,yTop-ny);ctx.moveTo(xBot+nx,yBot+ny);ctx.lineTo(xTop+nx,yTop+ny);ctx.stroke();
+ // 6 sturdy rungs
+ for(var i=1;i<=6;i++){
+  var t=i/7,rx=xBot+dx*t,ry=yBot+dy*t;
+  ctx.strokeStyle='#5c381c';ctx.lineWidth=3.8;
+  ctx.beginPath();ctx.moveTo(rx-nx,ry-ny);ctx.lineTo(rx+nx,ry+ny);ctx.stroke();
+  ctx.strokeStyle='#b87e45';ctx.lineWidth=2.0;
+  ctx.beginPath();ctx.moveTo(rx-nx*0.95,ry-ny*0.95);ctx.lineTo(rx+nx*0.95,ry+ny*0.95);ctx.stroke();
  }
  ctx.restore();
 }
-function drawBirdNest(ctx,x,y,t,loopT,reduce){
+function drawSantaClaus(ctx,x,footY,dir,walkPh,bend,wavePh,carrySlot){
+ // Expressive storybook-scale Santa Claus (~102px tall matching Tokoname pot height)
+ ctx.save();ctx.translate(x,footY);ctx.scale(dir*1.65,1.65);
+ var stride=Math.sin(walkPh)*5.2,bob=Math.abs(Math.sin(walkPh))*1.5;
+ ctx.fillStyle='rgba(15,12,18,0.28)';ctx.beginPath();ctx.ellipse(0,1.5,16,3.8,0,0,TAU);ctx.fill();
+ // Rounded boots + fluffy fleece cuffs
+ ctx.fillStyle='#1f1c24';
+ ctx.beginPath();ctx.roundRect?ctx.roundRect(-5.5+stride,-10.5,6.8,10,2):ctx.rect(-5.5+stride,-10.5,6.8,10);ctx.fill();
+ ctx.beginPath();ctx.roundRect?ctx.roundRect(1-stride,-10.5,6.8,10,2):ctx.rect(1-stride,-10.5,6.8,10);ctx.fill();
+ ctx.beginPath();ctx.ellipse(-1+stride,0,5.2,2.6,0,0,TAU);ctx.ellipse(5.5-stride,0,5.2,2.6,0,0,TAU);ctx.fill();
+ ctx.fillStyle='#faf7f2';ctx.beginPath();ctx.ellipse(-2+stride,-10.5,4.2,2.0,0,0,TAU);ctx.ellipse(4.5-stride,-10.5,4.2,2.0,0,0,TAU);ctx.fill();
+ // Smooth rounded torso & velvet toy sack
+ ctx.translate(0,-11-bob);ctx.rotate((bend||0)*0.26);
+ ctx.fillStyle='#8c4622';ctx.strokeStyle='#4a230e';ctx.lineWidth=0.9;
+ ctx.beginPath();ctx.ellipse(-10.5,-18.5,9.8,13.5,-0.22,0,TAU);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#f5c542';ctx.fillRect(-13,-31,5.5,2.2);
+ // Jolly curved crimson velvet coat + plush scalloped fleece hem
+ ctx.fillStyle='#c92a2a';ctx.strokeStyle='#6d1313';ctx.lineWidth=1.0;
+ ctx.beginPath();ctx.moveTo(-11,-1);ctx.bezierCurveTo(-13.5,-10,-12,-22,-8,-27);ctx.lineTo(8,-27);ctx.bezierCurveTo(13,-20,14,-10,12,-1);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#fcfaf6';
+ for(var f=-10;f<=10;f+=5){ctx.beginPath();ctx.arc(f,-1.2,3.4,0,TAU);ctx.fill();}
+ ctx.fillRect(1.8,-26,3.8,24);
+ // Leather belt + rounded brass buckle
+ ctx.fillStyle='#221e26';ctx.fillRect(-11.8,-13.5,23.6,3.8);
+ ctx.strokeStyle='#f5c542';ctx.lineWidth=1.6;ctx.strokeRect(1.0,-14.0,5.2,4.8);
+ // Expressive round face, rosy cheeks, cloud beard, curly mustache, catchlight eyes & curved cap
+ ctx.fillStyle='#fbd3b6';ctx.beginPath();ctx.arc(1.2,-33.8,7.2,0,TAU);ctx.fill();
+ ctx.fillStyle='#f28b8b';ctx.beginPath();ctx.arc(4.2,-33.2,1.8,0,TAU);ctx.fill();
+ ctx.fillStyle='#fcfaf6';
+ [-3.2,1.5,5.6].forEach(function(bx,bi){ctx.beginPath();ctx.arc(bx,-29.2+(bi===1?2.5:0),4.2,0,TAU);ctx.fill();});
+ ctx.beginPath();ctx.arc(1.5,-24.5,4.2,0,TAU);ctx.fill();
+ ctx.beginPath();ctx.ellipse(2.2,-31.2,3.5,1.5,-0.12,0,TAU);ctx.ellipse(6.0,-31.4,2.8,1.3,0.18,0,TAU);ctx.fill();
+ ctx.fillStyle='#e06c6c';ctx.beginPath();ctx.arc(6.6,-33.3,1.5,0,TAU);ctx.fill();
+ ctx.fillStyle='#1f1b1d';ctx.beginPath();ctx.arc(5.2,-35.6,1.15,0,TAU);ctx.fill();
+ ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(5.5,-36.0,0.42,0,TAU);ctx.fill();
+ // Curved drooping Santa hat + fluffy fur brim & pom-pom
+ ctx.fillStyle='#c92a2a';ctx.strokeStyle='#6d1313';ctx.lineWidth=0.8;
+ ctx.beginPath();ctx.moveTo(-6,-38.5);ctx.bezierCurveTo(-4,-49,5,-51,9,-41.5);ctx.lineTo(8,-37.5);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.moveTo(-5,-41);ctx.quadraticCurveTo(-12,-39,-10.5,-32.5);ctx.quadraticCurveTo(-6.5,-33,-5,-38);ctx.fill();
+ ctx.fillStyle='#fcfaf6';
+ for(var h=-5.5;h<=7.5;h+=3.2){ctx.beginPath();ctx.arc(h,-38.2,2.5,0,TAU);ctx.fill();}
+ ctx.beginPath();ctx.arc(-10.5,-32.2,3.1,0,TAU);ctx.fill();
+ // Arm holding gift box cleanly out front or waving cheerily
+ // Arm holding gift box, gripping overhead rope, or waving cheerily
+ ctx.strokeStyle='#c92a2a';ctx.lineWidth=4.6;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(4.5,-22.5);
+ if(wavePh==='rope'){
+  ctx.quadraticCurveTo(9,-35,7.5,-49);ctx.stroke();
+  ctx.fillStyle='#fcfaf6';ctx.beginPath();ctx.arc(7.5,-49.5,2.6,0,TAU);ctx.fill();
+ }else if(carrySlot){
+  ctx.quadraticCurveTo(10,-19,14,-15);ctx.stroke();
+  ctx.fillStyle='#fcfaf6';ctx.beginPath();ctx.arc(14.6,-14.6,2.4,0,TAU);ctx.fill();
+  drawGiftBox(ctx,19.5,-8.5,carrySlot.w*0.52,carrySlot.h*0.52,carrySlot.box,carrySlot.rib,1,carrySlot.pat);
+ }else if(wavePh!=null){
+  var wy=-29.5+Math.sin(wavePh)*5.0;
+  ctx.quadraticCurveTo(9,-25,12.5,wy);ctx.stroke();
+  ctx.fillStyle='#fcfaf6';ctx.beginPath();ctx.arc(13.0,wy,2.4,0,TAU);ctx.fill();
+ }else{
+  ctx.lineTo(6.5+stride*0.45,-11.5);ctx.stroke();
+  ctx.fillStyle='#fcfaf6';ctx.beginPath();ctx.arc(6.8+stride*0.45,-11.2,2.2,0,TAU);ctx.fill();
+ }
+ ctx.restore();
+}
+function drawFestiveRope(ctx,xTop,yTop,xBot,yBot){
+ ctx.save();
+ ctx.strokeStyle='#734926';ctx.lineWidth=4.8;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(xTop,yTop);ctx.lineTo(xBot,yBot);ctx.stroke();
+ ctx.strokeStyle='#ab7946';ctx.lineWidth=2.5;ctx.setLineDash([5,6]);
+ ctx.beginPath();ctx.moveTo(xTop,yTop);ctx.lineTo(xBot,yBot);ctx.stroke();
+ ctx.setLineDash([]);
+ ctx.restore();
+}
+function drawReindeerSleigh(ctx,x,footY,dir,pitch,gallopPh,santaInSleigh){
+ ctx.save();ctx.translate(x,footY);ctx.scale(dir*1.38,1.38);ctx.rotate(pitch||0);
+ // 2 Prancing Reindeer leading the sleigh (+ Rudolph's glowing red nose!)
+ [{ox:84,oy:-4,lead:true},{ox:44,oy:-2,lead:false}].forEach(function(rd,ri){
+  ctx.save();ctx.translate(rd.ox,rd.oy);
+  var leg=Math.sin(gallopPh+ri*1.15)*6.5;
+  ctx.strokeStyle='#6e4321';ctx.lineWidth=3.0;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-7,-9);ctx.lineTo(-9-leg,0);ctx.moveTo(7,-9);ctx.lineTo(9+leg,0);ctx.stroke();
+  ctx.fillStyle=rd.lead?'#8c582b':'#784922';ctx.strokeStyle='#3d230d';ctx.lineWidth=0.9;
+  ctx.beginPath();ctx.ellipse(0,-12,12.5,6.2,-0.08,0,TAU);ctx.fill();ctx.stroke();
+  ctx.fillStyle='#e8d5bc';ctx.beginPath();ctx.ellipse(7.5,-11,4.2,3.4,0.2,0,TAU);ctx.fill();
+  // Neck, head & branching golden antlers
+  ctx.fillStyle=rd.lead?'#8c582b':'#784922';
+  ctx.beginPath();ctx.moveTo(6,-13);ctx.lineTo(13,-24);ctx.lineTo(18,-23);ctx.lineTo(11,-10);ctx.closePath();ctx.fill();
+  ctx.beginPath();ctx.ellipse(15.5,-24.5,6.0,3.8,0.12,0,TAU);ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#c49a6c';ctx.lineWidth=1.8;
+  ctx.beginPath();ctx.moveTo(13,-27);ctx.lineTo(10,-36);ctx.moveTo(11.5,-32);ctx.lineTo(15,-35);ctx.moveTo(14,-28);ctx.lineTo(17,-36);ctx.stroke();
+  // Harness collar & jingle bell
+  ctx.strokeStyle='#d92b2b';ctx.lineWidth=2.2;ctx.beginPath();ctx.moveTo(7,-16);ctx.lineTo(12,-11);ctx.stroke();
+  ctx.fillStyle='#f5c542';ctx.beginPath();ctx.arc(12.2,-10.8,1.8,0,TAU);ctx.fill();
+  // Eye + Rudolph glowing red nose on lead reindeer!
+  ctx.fillStyle='#181414';ctx.beginPath();ctx.arc(16.5,-25.2,1.1,0,TAU);ctx.fill();
+  if(rd.lead){
+   ctx.fillStyle='rgba(255,60,60,0.45)';ctx.beginPath();ctx.arc(21.5,-24.2,4.5,0,TAU);ctx.fill();
+   ctx.fillStyle='#ff3b3b';ctx.beginPath();ctx.arc(21.5,-24.2,2.2,0,TAU);ctx.fill();
+  }else{
+   ctx.fillStyle='#2b1d14';ctx.beginPath();ctx.arc(21.4,-24.2,1.7,0,TAU);ctx.fill();
+  }
+  ctx.restore();
+ });
+ // Golden harness reins linking reindeer to crimson sleigh
+ ctx.strokeStyle='rgba(245,197,66,0.85)';ctx.lineWidth=1.4;
+ ctx.beginPath();ctx.moveTo(-10,-26);ctx.lineTo(54,-14);ctx.lineTo(94,-16);ctx.stroke();
+ // Crimson & gold-trimmed Sleigh with curved brass runners
+ ctx.strokeStyle='#e0a82e';ctx.lineWidth=3.2;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(-48,-2);ctx.lineTo(14,-2);ctx.quadraticCurveTo(28,-2,24,-14);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(-36,-2);ctx.lineTo(-34,-12);ctx.moveTo(-4,-2);ctx.lineTo(-2,-12);ctx.stroke();
+ // overflowing gifts in back of sleigh
+ drawGiftBox(ctx,-31,-26,20,16,'#2f9e44','#ffd43b',1,'dots');
+ drawGiftBox(ctx,-21,-28,17,20,'#1c7ed6','#ffffff',1,'stripe');
+ // Santa seated inside sleigh while flying (full standing proportion)
+ if(santaInSleigh){
+  ctx.fillStyle='#c92a2a';ctx.beginPath();ctx.arc(-8,-27,11.6,0,TAU);ctx.fill();
+  ctx.fillStyle='#fbd3b6';ctx.beginPath();ctx.arc(-5.5,-42.5,8.4,0,TAU);ctx.fill();
+  ctx.fillStyle='#fcfaf6';ctx.beginPath();ctx.ellipse(-3,-36.5,7.8,6.2,0,0,TAU);ctx.fill();
+  ctx.fillStyle='#c92a2a';ctx.beginPath();ctx.moveTo(-14.5,-48);ctx.quadraticCurveTo(-5,-63,4,-49);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#fcfaf6';ctx.fillRect(-15,-50,19.5,4.2);ctx.beginPath();ctx.arc(-16,-41,3.2,0,TAU);ctx.fill();
+  ctx.fillStyle='#1f1a18';ctx.beginPath();ctx.arc(-3,-43.5,1.2,0,TAU);ctx.fill();
+  ctx.fillStyle='rgba(235,105,105,0.45)';ctx.beginPath();ctx.arc(-4.5,-41,2.2,0,TAU);ctx.fill();
+ }
+ // Sleek carved sleigh hull
+ ctx.fillStyle='#b81d24';ctx.strokeStyle='#f5c542';ctx.lineWidth=2.0;
+ ctx.beginPath();ctx.moveTo(-44,-26);ctx.quadraticCurveTo(-40,-8,-12,-8);ctx.lineTo(14,-8);ctx.quadraticCurveTo(22,-16,12,-24);ctx.quadraticCurveTo(-2,-18,-18,-20);ctx.lineTo(-44,-26);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.restore();
+}
+function drawElf(ctx,x,footY,dir,walkPh,hatCol,tunicCol,reachUp,carrySlot,carryLadder,fallAmt){
+ // Crisp storybook-scale Holiday Elf (~64px tall) with articulated bent knees, slumped torso & snow-brace fall
+ var f=fallAmt?Math.min(1,Math.max(0,fallAmt)):0;
+ ctx.save();ctx.translate(x,footY);
+ ctx.fillStyle='rgba(15,12,18,0.25)';ctx.beginPath();ctx.ellipse(f*-2*dir,1.2,(10.5+f*4.5)*1.48,(2.8+f*0.8)*1.48,0,0,TAU);ctx.fill();
+ ctx.scale(dir*1.48,1.48);
+ var stride=Math.sin(walkPh)*4.4,bob=Math.abs(Math.sin(walkPh))*1.4;
+ var hipX=-3.5*f,hipY=(-8.5-bob)*(1-f)-3.2*f;
+ // Articulated striped leggings (bending knees forward when sitting/fallen instead of sticking up like planks)
+ ctx.lineCap='round';ctx.lineJoin='round';
+ if(f>0.04){
+  var kick=Math.abs(Math.sin(walkPh*1.25))*2.0;
+  var kx1=hipX+6.2*f+stride*(1-f),ky1=hipY-2.4*f;
+  var fx1=hipX+11.2*f+(-2.5+stride)*(1-f),fy1=-1.0;
+  var kx2=hipX+8.0*f-stride*(1-f),ky2=hipY-3.8*f-kick*f;
+  var fx2=hipX+13.0*f+(2.5-stride)*(1-f),fy2=-1.4-kick*1.1*f;
+  ctx.strokeStyle='#faf7f2';ctx.lineWidth=2.8;
+  ctx.beginPath();ctx.moveTo(hipX-1.5,hipY);ctx.lineTo(kx1,ky1);ctx.lineTo(fx1,fy1);
+  ctx.moveTo(hipX+1.5,hipY);ctx.lineTo(kx2,ky2);ctx.lineTo(fx2,fy2);ctx.stroke();
+  ctx.strokeStyle='#d63333';ctx.lineWidth=1.8;ctx.setLineDash([2.2,2.2]);
+  ctx.beginPath();ctx.moveTo(hipX-1.5,hipY);ctx.lineTo(kx1,ky1);ctx.lineTo(fx1,fy1);
+  ctx.moveTo(hipX+1.5,hipY);ctx.lineTo(kx2,ky2);ctx.lineTo(fx2,fy2);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle=hatCol;
+  ctx.beginPath();ctx.ellipse(fx1+1.5,fy1+0.4,4.0,1.9,-0.25*f,0,TAU);ctx.ellipse(fx2+1.5,fy2+0.4,4.0,1.9,-0.45*f,0,TAU);ctx.fill();
+  ctx.fillStyle='#f5c542';ctx.beginPath();ctx.arc(fx1+4.8,fy1-0.6,1.1,0,TAU);ctx.arc(fx2+4.8,fy2-0.8,1.1,0,TAU);ctx.fill();
+ }else{
+  ctx.strokeStyle='#faf7f2';ctx.lineWidth=2.8;
+  ctx.beginPath();ctx.moveTo(-2.5,-8.5);ctx.lineTo(-2.5+stride,-1);ctx.moveTo(2.5,-8.5);ctx.lineTo(2.5-stride,-1);ctx.stroke();
+  ctx.strokeStyle='#d63333';ctx.lineWidth=1.8;ctx.setLineDash([2.2,2.2]);
+  ctx.beginPath();ctx.moveTo(-2.5,-8.5);ctx.lineTo(-2.5+stride,-1);ctx.moveTo(2.5,-8.5);ctx.lineTo(2.5-stride,-1);ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle=hatCol;
+  ctx.beginPath();ctx.ellipse(-1.2+stride,-0.3,4.2,1.9,0,0,TAU);ctx.ellipse(3.8-stride,-0.3,4.2,1.9,0,0,TAU);ctx.fill();
+  ctx.fillStyle='#f5c542';ctx.beginPath();ctx.arc(2.5+stride,-1.2,1.1,0,TAU);ctx.arc(7.4-stride,-1.2,1.1,0,TAU);ctx.fill();
+ }
+ ctx.translate(hipX,hipY);
+ if(f>0.01)ctx.rotate(-0.42*f);
+ // Back arm bracing onto the snow behind hip during fall/get-up
+ if(f>0.12){
+  var bx=-3.5-8.2*f,by=-13.0+10.5*f;
+  ctx.strokeStyle=tunicCol;ctx.lineWidth=3.0;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-3.2,-13.5);ctx.lineTo(bx,by);ctx.stroke();
+  ctx.fillStyle='#fbd3b6';ctx.beginPath();ctx.arc(bx,by,1.6,0,TAU);ctx.fill();
+ }
+ // Curved forest/crimson tunic + gold belt
+ ctx.fillStyle=tunicCol;ctx.strokeStyle='#182c1d';ctx.lineWidth=0.85;
+ ctx.beginPath();ctx.moveTo(-7.8,0);ctx.quadraticCurveTo(-7,-9,-5.2,-16.5);ctx.lineTo(5.2,-16.5);ctx.quadraticCurveTo(7.5,-9,7.8,0);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#faf7f2';ctx.beginPath();ctx.moveTo(-5.5,-16.5);ctx.lineTo(-2.5,-13.5);ctx.lineTo(0,-16);ctx.lineTo(2.5,-13.5);ctx.lineTo(5.5,-16.5);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#1f1d20';ctx.fillRect(-6.5,-6.5,13,2.4);
+ ctx.fillStyle='#f5c542';ctx.fillRect(0.5,-7.0,3.2,3.2);
+ // Warm expressive head + wince expression on fall + curving floppy hat + gold bell
+ ctx.fillStyle='#fbd3b6';ctx.beginPath();ctx.arc(0.5,-22.2,5.4,0,TAU);ctx.fill();
+ ctx.beginPath();ctx.moveTo(-3.8,-22.8);ctx.lineTo(-8.8,-25.2);ctx.lineTo(-3.5,-20.2);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#f28b8b';ctx.beginPath();ctx.arc(2.6,-21.4,1.3,0,TAU);ctx.fill();
+ if(f>0.35){
+  ctx.strokeStyle='#1e1b1d';ctx.lineWidth=1.0;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(1.6,-24.2);ctx.lineTo(3.6,-23.1);ctx.lineTo(1.6,-22.0);ctx.stroke();
+  ctx.fillStyle='#c94a4a';ctx.beginPath();ctx.ellipse(3.0,-19.8,1.0,1.2,0,0,TAU);ctx.fill();
+ }else{
+  ctx.fillStyle='#1e1b1d';ctx.beginPath();ctx.arc(3.1,-23.2,1.0,0,TAU);ctx.fill();
+  ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(3.4,-23.5,0.38,0,TAU);ctx.fill();
+ }
+ ctx.fillStyle=hatCol;ctx.strokeStyle='#182c1d';ctx.lineWidth=0.7;
+ ctx.beginPath();ctx.moveTo(-5.5,-25.5);ctx.quadraticCurveTo(-2-f*2,-38,-7.5-f*2.5,-36.5+f*2);ctx.quadraticCurveTo(2,-39,6.2,-25.5);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#fcfaf6';ctx.beginPath();ctx.ellipse(0.4,-26.0,6.2,1.9,0,0,TAU);ctx.fill();
+ ctx.fillStyle='#f5c542';ctx.beginPath();ctx.arc(-7.6-f*2.5,-36.2+f*2,1.9,0,TAU);ctx.fill();
+ // Shoulder-carried ladder when transporting to/from the pot!
+ if(carryLadder){
+  drawWoodenLadder(ctx,-22,-18,22,-14);
+ }
+ ctx.strokeStyle=tunicCol;ctx.lineWidth=3.2;ctx.lineCap='round';
+ var armY=reachUp?-22.5:(f>0.25?-11.5-f*9.5:-11.5);
+ ctx.beginPath();ctx.moveTo(2.5,-14);ctx.lineTo(9.5,armY);ctx.stroke();
+ ctx.fillStyle='#fbd3b6';ctx.beginPath();ctx.arc(9.8,armY,1.6,0,TAU);ctx.fill();
+ if(carrySlot){
+  drawGiftBox(ctx,12,armY+2.5,carrySlot.w*0.52,carrySlot.h*0.52,carrySlot.box,carrySlot.rib,1,carrySlot.pat);
+ }
+ ctx.restore();
+}
+function updateWinterGifts(now){
+ if(S.season!=='winter'){W_GIFT.visiting=false;return}
+ if(W_GIFT.nextAt===0)W_GIFT.nextAt=now+1400;
+ if(!W_GIFT.visiting&&now>=W_GIFT.nextAt){
+  W_GIFT.visiting=true;W_GIFT.visitStart=now;W_GIFT.dropped=false;W_GIFT.visitNum++;
+  var modes=['sleigh','rope','walk'];
+  W_GIFT.mode=modes[(W_GIFT.visitNum===1)?0:Math.floor(Math.random()*modes.length)];
+  var nextSlot=W_GIFT.slots[Math.min(W_GIFT.slots.length-1,W_GIFT.placed)];
+  W_GIFT.teamBig=!!(nextSlot&&nextSlot.big);
+ }
+ if(W_GIFT.visiting){
+  var p=(now-W_GIFT.visitStart)/W_GIFT.visitDur;
+  var dropAt=W_GIFT.teamBig?0.72:0.52;
+  if(p>=dropAt&&!W_GIFT.dropped){
+   W_GIFT.dropped=true;
+   W_GIFT.placed=(W_GIFT.placed<W_GIFT.slots.length)?Math.min(W_GIFT.slots.length,W_GIFT.placed+2):10;
+   W_GIFT.sparkAt=now;
+  }
+  if(p>=1){
+   W_GIFT.visiting=false;
+   // Random interval strictly between 5 and 10 minutes
+   var delayMs=(5+Math.random()*5)*60000;
+   W_GIFT.intervalMs=delayMs;
+   W_GIFT.nextAt=now+delayMs;
+  }
+ }
+ var shEl=document.getElementById('sh');
+ if(shEl){
+  var remMs=Math.max(0,W_GIFT.nextAt-now),remMin=Math.ceil(remMs/60000);
+  var mTag=S.t<1?'❄️ Nov':(S.t<2?'🎅 Dec':'🎁 Jan');
+  var modeLabel=W_GIFT.mode==='sleigh'?'flying his Reindeer Sleigh!':(W_GIFT.mode==='rope'?'rappelling down a rope!':'walking in with the Elves!');
+  var bigNote=W_GIFT.teamBig?' (2 Elves carrying a HUGE gift — oops, watch them tumble & stack it!)':' Stacking gifts around, in front & on the pot!';
+  var statusMsg=W_GIFT.visiting?(mTag+': Santa is '+modeLabel+bigNote):(mTag+': '+W_GIFT.placed+' gifts stacked · Next random Santa visit (5–10m) in ~'+(remMin>0?remMin+'m':'<1m'));
+  if(W_GIFT.lastNote!==statusMsg){W_GIFT.lastNote=statusMsg;shEl.textContent=statusMsg}
+ }
+}
+function drawMejiro(ctx,x,y,scB,dir,pitch,wingVal,carry,juv){
+ ctx.save();ctx.translate(x,y);ctx.scale(dir*scB,scB);ctx.rotate(pitch||0);
+ if(wingVal==null){
+  // Alert tarsus legs & gripping toes when perched
+  ctx.strokeStyle='#232026';ctx.lineWidth=1.25;ctx.lineCap='round';
+  ctx.beginPath();
+  ctx.moveTo(-1.8,3.6);ctx.lineTo(-3.4,8.2);ctx.lineTo(-1.4,8.6);
+  ctx.moveTo(-3.4,8.2);ctx.lineTo(-5.0,8.4);
+  ctx.moveTo(2.0,3.6);ctx.lineTo(0.8,8.2);ctx.lineTo(2.8,8.6);
+  ctx.stroke();
+ }
+ // Deep charcoal-slate tail feathers
+ ctx.fillStyle='#2e3542';ctx.strokeStyle='#181c24';ctx.lineWidth=0.8;
+ ctx.beginPath();ctx.moveTo(-6.2,0.5);ctx.lineTo(-17.8,4.0);ctx.lineTo(-14.6,-1.4);ctx.closePath();ctx.fill();ctx.stroke();
+ // Cool slate-blue-grey mantle / body (stark contrast against green canopy & both light/dark bg)
+ ctx.fillStyle=juv?'#727c88':'#5d728a';ctx.strokeStyle='#1d2430';ctx.lineWidth=0.85;
+ ctx.beginPath();ctx.ellipse(0,0,8.8,5.7,-0.12,0,TAU);ctx.fill();ctx.stroke();
+ // Warm cinnamon-terracotta breast & snow-ivory belly (Yamagara Japanese Varied Tit palette)
+ ctx.fillStyle=juv?'#e69a5c':'#df7838';
+ ctx.beginPath();ctx.ellipse(2.2,1.6,5.8,3.9,-0.08,0,TAU);ctx.fill();
+ ctx.fillStyle='#fbf6ec';
+ ctx.beginPath();ctx.ellipse(-0.4,3.4,4.8,2.3,-0.05,0,TAU);ctx.fill();
+ // Head with crisp charcoal crown/bib & pure snow-white cheek patch
+ ctx.fillStyle=juv?'#363942':'#23262e';ctx.strokeStyle='#16181e';ctx.lineWidth=0.8;
+ ctx.beginPath();ctx.arc(6.3,-3.8,4.6,0,TAU);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#ecd0a8';
+ ctx.beginPath();ctx.arc(3.8,-6.2,1.5,0,TAU);ctx.fill();
+ ctx.fillStyle='#fcfaf6';
+ ctx.beginPath();ctx.ellipse(7.0,-3.1,3.1,2.6,-0.1,0,TAU);ctx.fill();
+ // Glossy dark eye + sharp catchlight & slender pointed beak
+ ctx.fillStyle='#141214';
+ ctx.beginPath();ctx.arc(7.8,-4.1,1.35,0,TAU);ctx.fill();
+ ctx.fillStyle='#ffffff';
+ ctx.beginPath();ctx.arc(8.1,-4.5,0.48,0,TAU);ctx.fill();
+ ctx.fillStyle='#2a2c32';
+ ctx.beginPath();ctx.moveTo(10.4,-4.4);ctx.lineTo(14.5,-3.3);ctx.lineTo(10.3,-2.3);ctx.closePath();ctx.fill();
+ if(carry==='twig'){
+  ctx.strokeStyle='#6e4b2b';ctx.lineWidth=1.45;
+  ctx.beginPath();ctx.moveTo(11.6,-3.3);ctx.lineTo(20.0,-5.3);ctx.stroke();
+ }else if(carry==='food'){
+  ctx.fillStyle='#e5484d';
+  ctx.beginPath();ctx.arc(14.3,-3.0,1.7,0,TAU);ctx.fill();
+ }
+ if(wingVal==null){
+  // Neatly folded slate wing panel with pale wingbar
+  ctx.fillStyle='#4a5b70';ctx.strokeStyle='#1d2430';ctx.lineWidth=0.8;
+  ctx.beginPath();ctx.ellipse(-1.4,-0.5,6.2,2.7,-0.18,0,TAU);ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#e4ebf2';ctx.lineWidth=1.05;
+  ctx.beginPath();ctx.moveTo(-4.8,-1.1);ctx.lineTo(1.8,-1.8);ctx.stroke();
+ }else{
+  // Layered flying wing (supports active flap, gliding spread, or landing flare)
+  var wy=wingVal*12.5;
+  ctx.fillStyle='#556a82';ctx.strokeStyle='#1d2430';ctx.lineWidth=0.85;
+  ctx.beginPath();ctx.moveTo(2.0,-0.8);ctx.quadraticCurveTo(-4.5,wy-2.5,-12.5,wy);ctx.quadraticCurveTo(-7.5,wy*0.45+2.0,-3.5,1.2);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.strokeStyle='#e4ebf2';ctx.lineWidth=0.95;
+  ctx.beginPath();ctx.moveTo(0.2,-0.6);ctx.lineTo(-8.2,wy*0.68);ctx.stroke();
+ }
+ ctx.restore();
+}
+function drawBirdNest(ctx,x,y,t,loopT,reduce,feedBoost){
  ctx.save();ctx.translate(x,y);ctx.scale(1.22,1.22);
  ctx.fillStyle='rgba(20,12,6,0.34)';
  ctx.beginPath();ctx.ellipse(0,7,18,5,0,0,TAU);ctx.fill();
@@ -1477,16 +1944,18 @@ function drawBirdNest(ctx,x,y,t,loopT,reduce){
    });
   }
  }else if(t<2){
+  var fb=feedBoost||0;
   [-6,0,6].forEach(function(cx,idx){
-   var chirp=reduce?0:Math.abs(Math.sin(loopT*TAU*10+idx*1.4))*2.4;
-   ctx.fillStyle='#89ad54';
-   ctx.beginPath();ctx.arc(cx,-4-chirp*0.4,4.2,0,TAU);ctx.fill();
-   ctx.fillStyle='#f6e9b2';
-   ctx.beginPath();ctx.arc(cx,-5-chirp*0.4,2.8,0,TAU);ctx.fill();
+   var chirp=reduce?0:fb*(1.2+Math.abs(Math.sin(loopT*TAU*12+idx*1.5))*2.5)+(1-fb)*0.5*Math.abs(Math.sin(loopT*TAU*4+idx*1.1));
+   ctx.fillStyle='#8c7e74';
+   ctx.beginPath();ctx.arc(cx,-3.5-chirp*0.45,4.1,0,TAU);ctx.fill();
+   ctx.fillStyle='#f6ece0';
+   ctx.beginPath();ctx.arc(cx,-4.4-chirp*0.45,2.7,0,TAU);ctx.fill();
    ctx.fillStyle='#f59f2a';
-   ctx.beginPath();ctx.moveTo(cx-1.6,-7-chirp);ctx.lineTo(cx,-10.8-chirp);ctx.lineTo(cx+1.6,-7-chirp);ctx.closePath();ctx.fill();
+   var gape=0.6+fb*0.8;
+   ctx.beginPath();ctx.moveTo(cx-1.6*gape,-6.6-chirp);ctx.lineTo(cx,-10.2-chirp*1.2);ctx.lineTo(cx+1.6*gape,-6.6-chirp);ctx.closePath();ctx.fill();
    ctx.fillStyle='#1b1512';
-   ctx.beginPath();ctx.arc(cx-1.3,-5.8-chirp*0.4,0.7,0,TAU);ctx.arc(cx+1.3,-5.8-chirp*0.4,0.7,0,TAU);ctx.fill();
+   ctx.beginPath();ctx.arc(cx-1.3,-5.3-chirp*0.45,0.68,0,TAU);ctx.arc(cx+1.3,-5.3-chirp*0.45,0.68,0,TAU);ctx.fill();
   });
  }
  ctx.fillStyle='#6e4929';ctx.strokeStyle='#3d2612';ctx.lineWidth=1.0;
@@ -1500,58 +1969,196 @@ function drawBirdNest(ctx,x,y,t,loopT,reduce){
  ctx.restore();
 }
 function birdPerchHop(u,pA,pB,loopT,reduce,arcH){
- if(u<0.30){
-  var b=reduce?0:Math.sin((u/0.30)*TAU)*1.4;
-  var d=(pB.x>=pA.x)?(u>0.22?1:(pA.x<M+AX?1:-1)):(u>0.22?-1:(pA.x<M+AX?1:-1));
-  return{x:pA.x,y:pA.y+b,d:d,flap:null};
- }else if(u<0.46){
-  var q=(u-0.30)/0.16,s=0.5-0.5*Math.cos(Math.PI*q);
-  return{x:pA.x+(pB.x-pA.x)*s,y:pA.y+(pB.y-pA.y)*s-Math.sin(Math.PI*q)*arcH,d:pB.x>=pA.x?1:-1,flap:q<0.92?(reduce?0.4:(loopT*TAU*22+q*TAU*3)):null};
- }else if(u<0.78){
-  var b2=reduce?0:Math.sin(((u-0.46)/0.32)*TAU)*1.4;
-  var d2=(pA.x>=pB.x)?(u>0.68?1:(pB.x<M+AX?1:-1)):(u>0.68?-1:(pB.x<M+AX?1:-1));
-  return{x:pB.x,y:pB.y+b2,d:d2,flap:null};
- }else if(u<0.94){
-  var q2=(u-0.78)/0.16,s2=0.5-0.5*Math.cos(Math.PI*q2);
-  return{x:pB.x+(pA.x-pB.x)*s2,y:pB.y+(pA.y-pB.y)*s2-Math.sin(Math.PI*q2)*(arcH*0.9),d:pA.x>=pB.x?1:-1,flap:q2<0.92?(reduce?0.4:(loopT*TAU*22+q2*TAU*3)):null};
+ // Realistic crisp parabolic gravity hops + alert head-turn pauses on branches
+ if(u<0.32){
+  var b=(!reduce&&u>0.28)?1.2:0;
+  var d=(pB.x>=pA.x)?(u>0.22?1:(u>0.12&&u<0.19?-1:(pA.x<M+AX?1:-1))):(u>0.22?-1:(u>0.12&&u<0.19?1:(pA.x<M+AX?1:-1)));
+  return{x:pA.x,y:pA.y+b,d:d,pitch:(u>0.28)?-0.06:-0.14,wing:null};
+ }else if(u<0.42){
+  var q=(u-0.32)/0.10,s=q*q*(3-2*q),vy=-4*arcH*(1-2*q),vx=(pB.x-pA.x);
+  var pitch=Math.max(-0.4,Math.min(0.38,Math.atan2(vy*0.04,Math.abs(vx)+40)*0.7));
+  return{x:pA.x+(pB.x-pA.x)*s,y:pA.y+(pB.y-pA.y)*s-4*arcH*q*(1-q),d:vx>=0?1:-1,pitch:pitch,wing:q>0.85?-0.55:(reduce?0.25:Math.sin(q*TAU*2.5)*0.95)};
+ }else if(u<0.44){
+  var td=Math.sin(((u-0.42)/0.02)*Math.PI)*1.6;
+  return{x:pB.x,y:pB.y+td,d:pB.x<M+AX?1:-1,pitch:-0.18,wing:null};
+ }else if(u<0.82){
+  var b2=(!reduce&&u>0.78)?1.2:0;
+  var d2=(pA.x>=pB.x)?(u>0.70?1:(u>0.55&&u<0.63?-1:(pB.x<M+AX?1:-1))):(u>0.70?-1:(u>0.55&&u<0.63?1:(pB.x<M+AX?1:-1)));
+  return{x:pB.x,y:pB.y+b2,d:d2,pitch:(u>0.78)?-0.06:-0.14,wing:null};
+ }else if(u<0.92){
+  var q2=(u-0.82)/0.10,s2=q2*q2*(3-2*q2),vy2=-4*(arcH*0.9)*(1-2*q2),vx2=(pA.x-pB.x);
+  var pitch2=Math.max(-0.4,Math.min(0.38,Math.atan2(vy2*0.04,Math.abs(vx2)+40)*0.7));
+  return{x:pB.x+(pA.x-pB.x)*s2,y:pB.y+(pA.y-pB.y)*s2-4*(arcH*0.9)*q2*(1-q2),d:vx2>=0?1:-1,pitch:pitch2,wing:q2>0.85?-0.55:(reduce?0.25:Math.sin(q2*TAU*2.5)*0.95)};
  }
- var b3=reduce?0:Math.sin(((u-0.94)/0.06)*Math.PI)*0.8;
- return{x:pA.x,y:pA.y+b3,d:pA.x<M+AX?1:-1,flap:null};
+ var td2=u<0.94?Math.sin(((u-0.92)/0.02)*Math.PI)*1.6:0;
+ return{x:pA.x,y:pA.y+td2,d:pA.x<M+AX?1:-1,pitch:-0.14,wing:null};
 }
 function birdVisitLoop(u,entry,perch,exitPt,loopT,reduce,carryIn){
+ // Bounding flight (flap burst -> glide -> pre-landing wing flare -> perch -> takeoff in new direction)
  if(u<0.34){
   var q=u/0.34,s=1-Math.pow(1-q,2.1);
-  var cx=(entry.x+perch.x)*0.5,cy=Math.min(entry.y,perch.y)-38;
+  var cx=(entry.x+perch.x)*0.5,cy=Math.min(entry.y,perch.y)-42;
   var inv=1-s;
   var bx=inv*inv*entry.x+2*inv*s*cx+s*s*perch.x;
   var by=inv*inv*entry.y+2*inv*s*cy+s*s*perch.y;
-  return{x:bx,y:by,d:perch.x>=entry.x?1:-1,flap:q<0.94?(reduce?0.4:loopT*TAU*20):null,carry:carryIn};
+  var tx=2*inv*(cx-entry.x)+2*s*(perch.x-cx);
+  var ty=2*inv*(cy-entry.y)+2*s*(perch.y-cy);
+  var pitch=q>0.80?-0.26:Math.max(-0.42,Math.min(0.42,Math.atan2(ty,Math.abs(tx)+1)*0.65));
+  var wing=q>0.94?null:(q>0.80?-0.78:((q>0.46&&q<0.68)?0.24:(reduce?0.3:Math.sin(loopT*TAU*18))));
+  return{x:bx,y:by,d:tx>=0?1:-1,pitch:pitch,wing:wing,carry:carryIn};
  }else if(u<0.62){
-  var b=reduce?0:Math.sin(((u-0.34)/0.28)*TAU)*1.4;
+  var b=reduce?0:Math.sin(((u-0.34)/0.28)*TAU)*1.0;
   var d=(u<0.48)?(perch.x>=entry.x?1:-1):(exitPt.x>=perch.x?1:-1);
-  return{x:perch.x,y:perch.y+b,d:d,flap:null,carry:false};
+  return{x:perch.x,y:perch.y+b,d:d,pitch:-0.14,wing:null,carry:false};
  }else if(u<0.95){
   var q2=(u-0.62)/0.33,s2=Math.pow(q2,1.65);
-  var cx2=(perch.x+exitPt.x)*0.5,cy2=Math.min(perch.y,exitPt.y)-46;
+  var cx2=(perch.x+exitPt.x)*0.5,cy2=Math.min(perch.y,exitPt.y)-48;
   var inv2=1-s2;
   var bx2=inv2*inv2*perch.x+2*inv2*s2*cx2+s2*s2*exitPt.x;
   var by2=inv2*inv2*perch.y+2*inv2*s2*cy2+s2*s2*exitPt.y;
-  return{x:bx2,y:by2,d:exitPt.x>=perch.x?1:-1,flap:reduce?0.4:loopT*TAU*20,carry:false};
+  var tx2=2*inv2*(cx2-perch.x)+2*s2*(exitPt.x-cx2);
+  var ty2=2*inv2*(cy2-perch.y)+2*s2*(exitPt.y-cy2);
+  var pitch2=Math.max(-0.45,Math.min(0.42,Math.atan2(ty2,Math.abs(tx2)+1)*0.65));
+  var wing2=(q2>0.55&&q2<0.76)?0.24:(reduce?0.3:Math.sin(loopT*TAU*18));
+  return{x:bx2,y:by2,d:tx2>=0?1:-1,pitch:pitch2,wing:wing2,carry:false};
  }
  return null;
+}
+function drawUguisu(ctx,x,y,scB,dir,pitch,wingVal){
+ // Plump olive-moss Japanese Bush Warbler (Feb early-spring herald; silent hopping & preening)
+ ctx.save();ctx.translate(x,y);ctx.scale(dir*scB,scB);ctx.rotate(pitch||0);
+ if(wingVal==null){
+  ctx.strokeStyle='#2b2620';ctx.lineWidth=1.2;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-1.8,3.6);ctx.lineTo(-3.2,8.0);ctx.lineTo(-1.2,8.4);ctx.moveTo(2.0,3.6);ctx.lineTo(0.8,8.0);ctx.lineTo(2.8,8.4);ctx.stroke();
+ }
+ ctx.fillStyle='#4b5c2b';ctx.strokeStyle='#232b14';ctx.lineWidth=0.75;
+ ctx.beginPath();ctx.moveTo(-6.5,0.4);ctx.lineTo(-16.8,3.2);ctx.lineTo(-14.2,-1.6);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#63783b';ctx.beginPath();ctx.ellipse(0,0,8.6,5.5,-0.1,0,TAU);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#ece7cf';ctx.beginPath();ctx.ellipse(2.0,1.8,5.6,3.4,-0.06,0,TAU);ctx.fill();
+ ctx.fillStyle='#6d8342';ctx.beginPath();ctx.arc(6.0,-3.6,4.4,0,TAU);ctx.fill();ctx.stroke();
+ ctx.strokeStyle='#ebe6cf';ctx.lineWidth=1.15;ctx.beginPath();ctx.moveTo(2.8,-5.2);ctx.lineTo(9.2,-5.0);ctx.stroke();
+ ctx.fillStyle='#181614';ctx.beginPath();ctx.arc(7.6,-3.8,1.25,0,TAU);ctx.fill();
+ ctx.fillStyle='#ffffff';ctx.beginPath();ctx.arc(7.9,-4.1,0.42,0,TAU);ctx.fill();
+ ctx.fillStyle='#3d352c';ctx.beginPath();ctx.moveTo(10.0,-4.2);ctx.lineTo(14.0,-3.1);ctx.lineTo(9.9,-2.2);ctx.closePath();ctx.fill();
+ if(wingVal==null){
+  ctx.fillStyle='#526530';ctx.beginPath();ctx.ellipse(-1.4,-0.5,6.0,2.5,-0.16,0,TAU);ctx.fill();ctx.stroke();
+ }else{
+  var wy=wingVal*11.5;
+  ctx.fillStyle='#596e34';ctx.beginPath();ctx.moveTo(2.0,-0.8);ctx.quadraticCurveTo(-4.5,wy-2.5,-12.0,wy);ctx.quadraticCurveTo(-7.2,wy*0.45+2.0,-3.5,1.2);ctx.closePath();ctx.fill();ctx.stroke();
+ }
+ ctx.restore();
+}
+function drawSwallow(ctx,x,y,scB,dir,pitch,wingVal){
+ // Sleek Barn Swallow (Tsubame) with glossy indigo back, chestnut throat & deeply forked tail
+ ctx.save();ctx.translate(x,y);ctx.scale(dir*scB,scB);ctx.rotate(pitch||0);
+ ctx.fillStyle='#1c2541';ctx.strokeStyle='#0e1324';ctx.lineWidth=0.7;
+ ctx.beginPath();ctx.moveTo(-6.0,0);ctx.lineTo(-20.5,-3.2);ctx.lineTo(-11.8,0.5);ctx.lineTo(-19.8,4.6);ctx.lineTo(-6.0,1.5);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#243154';ctx.beginPath();ctx.ellipse(0,0,9.2,4.4,-0.08,0,TAU);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#fbf6ec';ctx.beginPath();ctx.ellipse(1.5,1.8,6.5,2.7,-0.04,0,TAU);ctx.fill();
+ ctx.fillStyle='#243154';ctx.beginPath();ctx.arc(7.2,-2.2,4.0,0,TAU);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#b84a2a';ctx.beginPath();ctx.ellipse(8.2,-0.8,2.8,2.2,-0.1,0,TAU);ctx.fill();
+ ctx.fillStyle='#121216';ctx.beginPath();ctx.arc(8.6,-2.5,1.15,0,TAU);ctx.fill();
+ ctx.fillStyle='#262830';ctx.beginPath();ctx.moveTo(10.8,-2.8);ctx.lineTo(14.5,-1.8);ctx.lineTo(10.6,-1.0);ctx.closePath();ctx.fill();
+ var wy=wingVal*14.5;
+ ctx.fillStyle='#1c2541';ctx.beginPath();ctx.moveTo(3.2,-1.2);ctx.quadraticCurveTo(-3.0,wy-3.0,-15.5,wy);ctx.quadraticCurveTo(-7.5,wy*0.4+2.0,-3.8,1.0);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.restore();
+}
+function evalButterflyLoop(pts,u,phaseShift,sipIdx,bIdx,now,reduce){
+ // Closed periodic Catmull-Rom spline + multi-harmonic wing flutter; bit-exact at u=0 and u=1
+ function catPt(tRaw){
+  var t=(tRaw%1+1)%1;
+  // Smooth nectar pause near sipIdx waypoint when sipIdx >= 0
+  if(sipIdx>=0){
+   var tc=sipIdx/pts.length,dw=0.075,d=((t-tc+1.5)%1)-0.5;
+   if(Math.abs(d)<dw){
+    var s=d/dw,s2=s*s*s*0.68+s*0.32;
+    t=((tc+s2*dw)%1+1)%1;
+   }
+  }
+  var n=pts.length,f=t*n,i1=Math.floor(f)%n,lt=f-Math.floor(f);
+  var p0=pts[(i1-1+n)%n],p1=pts[i1],p2=pts[(i1+1)%n],p3=pts[(i1+2)%n];
+  var t2=lt*lt,t3=t2*lt;
+  var x=0.5*((2*p1.x)+(-p0.x+p2.x)*lt+(2*p0.x-5*p1.x+4*p2.x-p3.x)*t2+(-p0.x+3*p1.x-3*p2.x+p3.x)*t3);
+  var y=0.5*((2*p1.y)+(-p0.y+p2.y)*lt+(2*p0.y-5*p1.y+4*p2.y-p3.y)*t2+(-p0.y+3*p1.y-3*p2.y+p3.y)*t3);
+  var k1=5+bIdx*2,k2=7+bIdx*2;
+  x+=Math.sin(t*TAU*k1+bIdx*1.9)*8.5;
+  y+=Math.cos(t*TAU*k2+bIdx*1.3)*5.8;
+  return{x:x,y:y};
+ }
+ var u0=(u+phaseShift)%1,pNow=catPt(u0),pNext=catPt(u0+0.006),pPrev=catPt(u0-0.006);
+ var vx=pNext.x-pPrev.x,vy=pNext.y-pPrev.y;
+ var spd=Math.hypot(vx,vy);
+ var paused=(sipIdx>=0&&spd<2.2);
+ var flapFreq=7+(bIdx%5);
+ var fl=reduce?0.80:(paused?(0.36+0.36*Math.abs(Math.sin(u0*TAU*4+bIdx))):(0.22+0.78*Math.abs(Math.cos(u0*TAU*flapFreq+bIdx*1.1))));
+ var dir=paused?1:(vx>=0?1:-1);
+ var tilt=paused?-0.12:Math.max(-0.42,Math.min(0.42,Math.atan2(vy,Math.abs(vx)+0.5)*0.55));
+ return{x:pNow.x,y:pNow.y,dir:dir,tilt:tilt,flap:fl};
+}
+function drawButterfly(ctx,x,y,dir,tilt,flap,colMain,colDot,scU){
+ ctx.save();ctx.translate(x,y);ctx.rotate(tilt||0);ctx.scale(dir*scU,scU);
+ for(var w=-1;w<=1;w+=2){
+  ctx.save();ctx.scale(flap*(w<0?0.72:1.0),1);
+  ctx.fillStyle=colMain;
+  ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(-6*w,-13,-16*w,-11,-12*w,-1);ctx.bezierCurveTo(-14*w,6,-8*w,9,0,2);ctx.fill();
+  ctx.strokeStyle='rgba(44,22,10,0.90)';ctx.lineWidth=1.1;ctx.stroke();
+  ctx.fillStyle=colDot;ctx.beginPath();ctx.arc(-7*w,-4.8,2.0,0,TAU);ctx.fill();
+  ctx.restore();
+ }
+ ctx.fillStyle='#2b1d14';ctx.beginPath();ctx.ellipse(0,1,1.3,4.2,0,0,TAU);ctx.fill();
+ ctx.restore();
+}
+function drawHoneybee(ctx,x,y,dir,wingFlap){
+ ctx.save();ctx.translate(x,y);ctx.scale(dir*1.12,1.12);
+ ctx.fillStyle='rgba(235,248,255,0.78)';ctx.strokeStyle='rgba(160,190,220,0.65)';ctx.lineWidth=0.7;
+ ctx.beginPath();ctx.ellipse(-1.2,-4.2-wingFlap*2.5,3.2,4.4,-0.3,0,TAU);ctx.fill();ctx.stroke();
+ ctx.beginPath();ctx.ellipse(1.2,-3.8+wingFlap*1.5,2.6,3.8,0.2,0,TAU);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#f59f00';ctx.strokeStyle='#2b1d14';ctx.lineWidth=0.8;
+ ctx.beginPath();ctx.ellipse(0,0,5.2,3.4,0,0,TAU);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#231b16';
+ ctx.fillRect(-3.0,-3.0,1.5,6.0);ctx.fillRect(-0.4,-3.2,1.5,6.4);
+ ctx.beginPath();ctx.arc(4.8,-0.4,2.2,0,TAU);ctx.fill();
+ ctx.restore();
+}
+function drawBonboriLantern(ctx,x,groundY,glow){
+ // Miniature wooden-stand Hanami Bonbori paper lantern for evening March dark theme
+ ctx.save();ctx.translate(x,groundY);
+ ctx.fillStyle='rgba(12,10,14,0.32)';ctx.beginPath();ctx.ellipse(0,1.5,11,3.2,0,0,TAU);ctx.fill();
+ ctx.strokeStyle='#4a301e';ctx.lineWidth=2.6;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-24);ctx.moveTo(-7,0);ctx.lineTo(0,-8);ctx.lineTo(7,0);ctx.stroke();
+ var gLan=ctx.createRadialGradient(0,-34,2,0,-34,34);
+ gLan.addColorStop(0,'rgba(255,222,145,'+(0.52*glow)+')');
+ gLan.addColorStop(0.55,'rgba(255,158,185,'+(0.22*glow)+')');
+ gLan.addColorStop(1,'rgba(255,140,170,0)');
+ ctx.fillStyle=gLan;ctx.beginPath();ctx.arc(0,-34,34,0,TAU);ctx.fill();
+ ctx.fillStyle='#fff2de';ctx.strokeStyle='#3d2616';ctx.lineWidth=1.0;
+ ctx.beginPath();ctx.moveTo(-7.5,-43);ctx.lineTo(7.5,-43);ctx.lineTo(9.5,-34);ctx.lineTo(7.5,-25);ctx.lineTo(-7.5,-25);ctx.lineTo(-9.5,-34);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#f783ac';ctx.fillRect(-7.2,-43,14.4,3.4);ctx.fillRect(-7.2,-28.4,14.4,3.4);
+ ctx.fillStyle='#2c1d13';ctx.fillRect(-8.5,-45.2,17,2.4);ctx.fillRect(-8.5,-25.2,17,2.2);
+ ctx.restore();
 }
 function frame(now){
  var inact=S.inactive||0,loopT=reduce?0:(now/6400)%1,ph=(loopT*2)%1,sw=.012*Math.sin(ph*TAU)*(1-.5*Math.min(1,inact/10));if(reduce){ph=0;sw=0}
  X.setTransform(1,0,0,1,0,0);X.clearRect(0,0,CW,CH);X.drawImage(PC,0,0);X.drawImage(GC,0,0);
  X.save();X.translate(M+AX,M+AY);X.transform(1,0,-sw,1,0,0);X.scale(sc,sc);X.translate(-AX,-AY);X.drawImage(FL,-M,-M);if(S.festiveOn&&lights.length){drawFestiveLights(X,now)}
  if(S.season=='summer'&&S._nest&&inact<6){
-  drawBirdNest(X,M+S._nest.x,M+S._nest.y-5,S.t,loopT,reduce);
+  var v2u=(loopT+0.25)%1,feedB=(S.t>=1&&S.t<2&&v2u>=0.30&&v2u<=0.60)?1:0;
+  drawBirdNest(X,M+S._nest.x,M+S._nest.y-5,S.t,loopT,reduce,feedB);
  }
  X.restore();
  var GY=M+PH-2,wilt=Math.min(1,S.inactive/10);
- parts.forEach(function(p){var tt=(ph+p.off)%1,px=M+AX+(p.x-AX)*sc,py=M+AY+(p.y-AY)*sc,gust=(S.season=='winter'&&S.snow)?(inact/14)*55*tt:(S.season=='autumn')?(inact/14)*48*tt:0,y=py+(GY+(p.u-.5)*18-py)*tt,x=px+Math.sin(tt*TAU*2+p.i)*18-(40+gust)*tt,th=p.rot+tt*TAU*2,a=Math.min(Math.min(1,(1-tt)*5),tt*8+.2);
+ var scEl0=document.getElementById('sc');
+ var isNight0=(scEl0&&scEl0.dataset.bg==='d')||(scEl0&&scEl0.dataset.bg==='t'&&((document.documentElement.dataset.theme==='dark')||(document.documentElement.dataset.theme!=='light'&&window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches)));
+ parts.forEach(function(p){var tt=(ph+p.off)%1,px=M+AX+(p.x-AX)*sc,py=M+AY+(p.y-AY)*sc,gust=(S.season=='winter'&&S.snow)?(inact/14)*55*tt:(S.season=='autumn')?(inact/14)*48*tt:(S.season=='spring'&&S.t>=2)?(38+(inact/14)*45)*tt:0,swirl=(S.season=='spring'&&S.t>=2)?Math.sin(tt*TAU*1.5+p.i)*34:Math.sin(tt*TAU*2+p.i)*18,y=py+(GY+(p.u-.5)*18-py)*tt,x=px+swirl-(40+gust)*tt,th=p.rot+tt*TAU*2,a=Math.min(Math.min(1,(1-tt)*5),tt*8+.2);
   X.globalAlpha=a;X.save();X.translate(x,y);X.rotate(th);
   if(S.season=='winter'&&S.snow){var r=1.6+p.u*2.2;X.beginPath();X.arc(0,0,r,0,TAU);X.fillStyle=p.u>.7?'rgba(255,255,255,.98)':'rgba(240,248,255,.88)';X.fill();if(p.u>.82){X.strokeStyle='rgba(255,255,255,.92)';X.lineWidth=.7;X.beginPath();X.moveTo(-r*1.3,0);X.lineTo(r*1.3,0);X.moveTo(0,-r*1.3);X.lineTo(0,r*1.3);X.stroke()}}
+  else if(S.season=='spring'&&S.t<1&&inact<6&&(p.i%3===0)){
+   // February late-frost branch thaw droplet glistening downward
+   X.restore();X.save();
+   var ty=py+(GY-py)*tt;
+   X.translate(px,ty);X.globalAlpha=a*0.82;
+   X.fillStyle='rgba(175,224,255,0.92)';X.beginPath();X.ellipse(0,0,1.5,3.2,0,0,TAU);X.fill();
+  }
   else if(S.season=='summer'&&inact<5&&(S.t>=1&&S.t<2?(p.i%5!==0):(p.i%3!==0))){
    X.restore();X.save();
    var scEl=document.getElementById('sc');
@@ -1625,26 +2232,66 @@ function frame(now){
    X.restore();
   }
  }
- if(((S.season=='spring'&&S.t>=0.35&&S.t<=2.4)||(S.season=='summer'&&S.t<0.95))&&inact<6&&S.streak>=10){
-  // Pollinator Swallowtail Butterfly attracted to blooming sakura flowers (Spring & lingering May blooms)
-  var bt=(now/7500)%1,ba=bt*TAU;
-  var bfx=M+AX+Math.sin(ba)*235*sc,bfy=M+135*sc+Math.sin(ba*2)*48*sc;
-  var flap=reduce?0.80:(0.24+0.76*Math.abs(Math.cos(now*0.015)));
-  var bdir=Math.cos(ba)>=0?1:-1;
-  X.save();X.translate(bfx,bfy);X.rotate(Math.sin(ba*2)*0.25);X.scale(bdir*1.15,1.15);
-  // Left & Right delicate golden-amber patterned wings
-  for(var w=-1;w<=1;w+=2){
-   X.save();X.scale(flap*(w<0?0.74:1.0),1);
-   X.fillStyle='rgba(255,168,42,0.95)';
-   X.beginPath();X.moveTo(0,0);X.bezierCurveTo(-6*w,-13,-16*w,-11,-12*w,-1);X.bezierCurveTo(-14*w,6,-8*w,9,0,2);X.fill();
-   X.strokeStyle='rgba(44,22,10,0.90)';X.lineWidth=1.1;X.stroke();
-   X.fillStyle='rgba(255,244,185,0.90)';
-   X.beginPath();X.arc(-7*w,-4.8,2.0,0,TAU);X.fill();
-   X.restore();
-  }
-  X.fillStyle='#2b1d14';
-  X.beginPath();X.ellipse(0,1,1.3,4.2,0,0,TAU);X.fill();
+ if(S.season=='spring'&&S.t>=1&&S.t<2&&inact<6&&!isNight0){
+  // March Hanami: soft warm golden-pink daytime spring sunlight shafts
+  X.save();
+  var shMar=reduce?1:(0.84+0.16*Math.sin(now/1800));
+  [[-150,85,105],[35,55,120]].forEach(function(ray){
+   var xTop=M+AX+ray[0],xBot=xTop+150,wRay=ray[2];
+   var gRay=X.createLinearGradient(xTop,0,xBot,CH*0.80);
+   gRay.addColorStop(0,'rgba(255,236,185,'+(0.13*shMar)+')');
+   gRay.addColorStop(0.55,'rgba(255,214,225,'+(0.07*shMar)+')');
+   gRay.addColorStop(1,'rgba(255,220,210,0)');
+   X.fillStyle=gRay;
+   X.beginPath();X.moveTo(xTop-wRay*0.4,0);X.lineTo(xTop+wRay*0.4,0);X.lineTo(xBot+wRay*0.8,CH*0.82);X.lineTo(xBot-wRay*0.5,CH*0.82);X.closePath();X.fill();
+  });
   X.restore();
+ }
+ if(S.season=='spring'&&S.t>=1&&S.t<2&&inact<6&&isNight0){
+  drawBonboriLantern(X,M+AX-226,M+PH-5,reduce?1:(0.88+0.12*Math.sin(now/650)));
+ }
+ if(S.season=='spring'&&inact<6&&S.streak>=5){
+  function t2cS(pt){var dx=(pt.x-AX)*sc,dy=(pt.y-AY)*sc;return{x:M+AX+dx-sw*dy,y:M+AY+dy-10};}
+  var PS=(S._perches&&S._perches.length?S._perches:[{x:AX-90,y:210},{x:AX+85,y:195},{x:AX,y:110},{x:AX+175,y:185}]).map(t2cS);
+  function gpS(i){return PS[i%PS.length];}
+  if(S.t<1){
+   // February: silent plump olive Uguisu hopping along thawing budding branches
+   var ug=birdPerchHop(loopT,gpS(0),gpS(1),loopT,reduce,22);
+   drawUguisu(X,ug.x,ug.y,1.56,ug.d,ug.pitch,ug.wing);
+  }else if(S.streak>=10){
+   // March (up to 5 butterflies + 2 bees) & April (up to 4 butterflies + 2 Barn Swallows) weaving above, below & around the tree!
+   var mx=M+AX,pC=gpS(2),pR=gpS(4);
+   var bSpecs=[
+    {pts:[{x:mx-55,y:58},{x:pC.x,y:pC.y-6},{x:mx+260*sc,y:195},{x:mx+185*sc,y:585},{x:mx-190*sc,y:625},{x:mx-315*sc,y:295}],ph:0.00,sip:1,cA:'rgba(255,168,42,0.95)',cB:'rgba(255,244,185,0.92)',s:1.18},
+    {pts:[{x:mx-355*sc,y:420},{x:mx-180*sc,y:92},{x:mx+215*sc,y:72},{x:mx+340*sc,y:385},{x:mx+60*sc,y:560},{x:mx-165*sc,y:650}],ph:0.22,sip:-1,cA:'rgba(116,192,252,0.94)',cB:'rgba(231,245,255,0.94)',s:1.04},
+    {pts:[{x:mx-245*sc,y:645},{x:mx-85*sc,y:555},{x:mx+245*sc,y:635},{x:mx+285*sc,y:265},{x:mx+25*sc,y:118},{x:mx-275*sc,y:240}],ph:0.47,sip:-1,cA:'rgba(255,158,199,0.95)',cB:'rgba(255,240,246,0.95)',s:1.08},
+    {pts:[{x:mx+125*sc,y:54},{x:pR.x,y:pR.y-5},{x:mx+365*sc,y:470},{x:mx-10*sc,y:648},{x:mx-345*sc,y:495},{x:mx-195*sc,y:145}],ph:0.68,sip:1,cA:'rgba(255,224,102,0.95)',cB:'rgba(255,255,255,0.92)',s:0.98},
+    {pts:[{x:mx+320*sc,y:150},{x:mx+315*sc,y:605},{x:mx+45*sc,y:420},{x:mx-295*sc,y:565},{x:mx-365*sc,y:195},{x:mx-15*sc,y:48}],ph:0.84,sip:-1,cA:'rgba(208,166,255,0.94)',cB:'rgba(243,232,255,0.94)',s:1.02}
+   ];
+   var nBf=(S.t<2)?(S.streak>=25?5:4):(S.streak>=25?4:3);
+   for(var bi=0;bi<nBf;bi++){
+    var bs=bSpecs[bi],bf=evalButterflyLoop(bs.pts,loopT,bs.ph,bs.sip,bi,now,reduce);
+    drawButterfly(X,bf.x,bf.y,bf.dir,bf.tilt,bf.flap,bs.cA,bs.cB,bs.s);
+   }
+   if(S.t<2){
+    var hbA=gpS(1),hbB=gpS(4);
+    var bh1=loopT*TAU*2,bh2=(loopT+0.5)*TAU*2,wBee=reduce?0.4:Math.sin(now*0.06);
+    drawHoneybee(X,hbA.x+Math.cos(bh1)*24,hbA.y+Math.sin(bh1*2)*12,Math.sin(bh1)<=0?1:-1,wBee);
+    drawHoneybee(X,hbB.x+Math.cos(bh2)*22,hbB.y+Math.sin(bh2*2)*11,Math.sin(bh2)<=0?1:-1,-wBee);
+   }else{
+    var sw1=birdVisitLoop(loopT,{x:-75,y:175},gpS(4),{x:CW+75,y:85},loopT,reduce,false);
+    if(sw1)drawSwallow(X,sw1.x,sw1.y,1.52,sw1.d,sw1.pitch,sw1.wing);
+    var sw2=birdVisitLoop((loopT+0.52)%1,{x:CW+75,y:135},gpS(1),{x:-75,y:255},loopT,reduce,false);
+    if(sw2)drawSwallow(X,sw2.x,sw2.y,1.46,sw2.d,sw2.pitch,sw2.wing);
+   }
+  }
+ }else if(S.season=='summer'&&S.t<0.95&&inact<6&&S.streak>=10){
+  // May: 2 lingering Butterflies fluttering smoothly above & below late blooms
+  var mxM=M+AX;
+  var bfM1=evalButterflyLoop([{x:mxM-55,y:68},{x:mxM+220*sc,y:150},{x:mxM+190*sc,y:545},{x:mxM-210*sc,y:575},{x:mxM-295*sc,y:240}],loopT,0.0,-1,0,now,reduce);
+  var bfM2=evalButterflyLoop([{x:mxM+255*sc,y:290},{x:mxM-190*sc,y:135},{x:mxM-255*sc,y:535},{x:mxM+65*sc,y:595},{x:mxM+295*sc,y:450}],loopT,0.45,-1,1,now,reduce);
+  drawButterfly(X,bfM1.x,bfM1.y,bfM1.dir,bfM1.tilt,bfM1.flap,'rgba(255,168,42,0.95)','rgba(255,244,185,0.90)',1.14);
+  drawButterfly(X,bfM2.x,bfM2.y,bfM2.dir,bfM2.tilt,bfM2.flap,'rgba(116,192,252,0.92)','rgba(231,245,255,0.92)',1.00);
  }
  if(S.season=='summer'&&S._nest&&inact<6){
   function t2c(pt){var dx=(pt.x-AX)*sc,dy=(pt.y-AY)*sc;return{x:M+AX+dx-sw*dy,y:M+AY+dy-10};}
@@ -1652,52 +2299,241 @@ function frame(now){
   var P=(S._perches.length?S._perches:[S._nest]).map(t2c);
   function gp(i){return P[i%P.length];}
   if(S.t<1){
-   // May: Mate hops gently between inner branch & nest rim; Partner brings twigs from Right -> lands on nest -> departs Top-Left
-   var h1=birdPerchHop(loopT,{x:nestC.x-24,y:nestC.y-3},gp(Math.min(1,P.length-1)),loopT,reduce,28);
-   drawMejiro(X,h1.x,h1.y,1.62,h1.d,h1.flap,false);
-   var v1=birdVisitLoop((loopT+0.15)%1,{x:CW+75,y:125},{x:nestC.x+24,y:nestC.y-3},{x:-75,y:75},loopT,reduce,'twig');
-   if(v1)drawMejiro(X,v1.x,v1.y,1.58,v1.d,v1.flap,v1.carry);
+   // May: Female builder hops between nest rim & inner perch; Male brings twigs from Right -> flares to land -> departs Top-Left
+   var h1=birdPerchHop(loopT,{x:nestC.x-25,y:nestC.y-3},gp(Math.min(3,P.length-1)),loopT,reduce,22);
+   drawMejiro(X,h1.x,h1.y,1.60,h1.d,h1.pitch,h1.wing,false,false);
+   var v1=birdVisitLoop((loopT+0.15)%1,{x:CW+75,y:125},{x:nestC.x+25,y:nestC.y-3},{x:-75,y:75},loopT,reduce,'twig');
+   if(v1)drawMejiro(X,v1.x,v1.y,1.58,v1.d,v1.pitch,v1.wing,v1.carry,false);
   }else if(S.t<2){
-   // June: Parent 1 hops between crown lookout & nest; Parent 2 arrives from Lower-Left with food -> feeds chicks -> exits Top-Right
-   var h2=birdPerchHop(loopT,{x:nestC.x-24,y:nestC.y-4},gp(Math.min(2,P.length-1)),loopT,reduce,34);
-   drawMejiro(X,h2.x,h2.y,1.64,h2.d,h2.flap,false);
-   var v2=birdVisitLoop((loopT+0.25)%1,{x:-75,y:285},{x:nestC.x+24,y:nestC.y-4},{x:CW+75,y:70},loopT,reduce,'food');
-   if(v2)drawMejiro(X,v2.x,v2.y,1.60,v2.d,v2.flap,v2.carry);
+   // June: Guardian shelves inside canopy hops P3 <-> P1 (sheltered during Tsuyu rain); Forager arrives from Lower-Left with food -> feeds -> exits Top-Right
+   var h2=birdPerchHop(loopT,{x:nestC.x-25,y:nestC.y-4},gp(Math.min(1,P.length-1)),loopT,reduce,24);
+   drawMejiro(X,h2.x,h2.y,1.62,h2.d,h2.pitch,h2.wing,false,false);
+   var v2=birdVisitLoop((loopT+0.25)%1,{x:-75,y:285},{x:nestC.x+25,y:nestC.y-4},{x:CW+75,y:70},loopT,reduce,'food');
+   if(v2)drawMejiro(X,v2.x,v2.y,1.60,v2.d,v2.pitch,v2.wing,v2.carry,false);
   }else{
-   // July: Up to 6 Mejiro family birds hopping across all limbs & flying seamlessly in ALL directions
+   // July: Full Yamagara family (staggered disjoint perches -> zero collisions, true aerodynamic bounding + glides)
    var nFam=S.streak>=35?6:(S.streak>=15?4:2);
-   // 1. Hopper A: Far-Left (P0) <-> Mid-Left Upper (P1)
    if(nFam>=1){
-    var b0=birdPerchHop(loopT,gp(0),gp(1),loopT,reduce,32);
-    drawMejiro(X,b0.x,b0.y,1.64,b0.d,b0.flap,false);
+    var b0=birdPerchHop(loopT,gp(0),gp(1),loopT,reduce,24);
+    drawMejiro(X,b0.x,b0.y,1.62,b0.d,b0.pitch,b0.wing,false,false);
    }
-   // 2. Visitor A: Enters Mid-Left -> lands on Upper-Right (P4) -> exits Top-Right
    if(nFam>=2){
-    var b1=birdVisitLoop((loopT+0.18)%1,{x:-75,y:205},gp(4),{x:CW+75,y:65},loopT,reduce,false);
-    if(b1)drawMejiro(X,b1.x,b1.y,1.58,b1.d,b1.flap,false);
+    var b1=birdVisitLoop((loopT+0.16)%1,{x:-75,y:205},gp(4),{x:CW+75,y:65},loopT,reduce,false);
+    if(b1)drawMejiro(X,b1.x,b1.y,1.58,b1.d,b1.pitch,b1.wing,false,false);
    }
-   // 3. Hopper B: Crown Apex (P2) <-> Mid-Right (P4)
    if(nFam>=3){
-    var b2=birdPerchHop((loopT+0.50)%1,gp(2),gp(4),loopT,reduce,36);
-    drawMejiro(X,b2.x,b2.y,1.54,b2.d,b2.flap,false);
+    var b2=birdPerchHop((loopT+0.56)%1,gp(2),gp(4),loopT,reduce,26);
+    drawMejiro(X,b2.x,b2.y,1.54,b2.d,b2.pitch,b2.wing,false,false);
    }
-   // 4. Visitor B: Enters Top-Right -> perches on Far-Left (P0) -> darts out Lower-Left
    if(nFam>=4){
-    var b3=birdVisitLoop((loopT+0.62)%1,{x:CW+75,y:85},gp(0),{x:-75,y:355},loopT,reduce,false);
-    if(b3)drawMejiro(X,b3.x,b3.y,1.44,b3.d,b3.flap,false);
+    var b3=birdVisitLoop((loopT+0.92)%1,{x:CW+75,y:85},gp(0),{x:-75,y:355},loopT,reduce,false);
+    if(b3)drawMejiro(X,b3.x,b3.y,1.44,b3.d,b3.pitch,b3.wing,false,true);
    }
-   // 5. Hopper C: Far-Right Outer (P5) <-> Inner-Right (P3)
    if(nFam>=5){
-    var b4=birdPerchHop((loopT+0.28)%1,gp(5),gp(3),loopT,reduce,34);
-    drawMejiro(X,b4.x,b4.y,1.48,b4.d,b4.flap,false);
+    var b4=birdPerchHop((loopT+0.30)%1,gp(5),gp(3),loopT,reduce,26);
+    drawMejiro(X,b4.x,b4.y,1.48,b4.d,b4.pitch,b4.wing,false,true);
    }
-   // 6. Aerial Playful Soarer: Seamless C-infinity Figure-8 around sky & canopy (all directions!)
    if(nFam>=6){
     var a5=loopT*TAU;
-    var fx5=M+AX+Math.sin(a5)*365;
-    var fy5=150+Math.sin(2*a5)*76-Math.cos(a5)*32;
-    var d5=Math.cos(a5)>=0?1:-1;
-    drawMejiro(X,fx5,fy5,1.40,d5,reduce?0.4:loopT*TAU*20,false);
+    var rx5=365,fyA=74,fyB=30;
+    var fx5=M+AX+Math.sin(a5)*rx5,fy5=148+Math.sin(2*a5)*fyA-Math.cos(a5)*fyB;
+    var vx5=Math.cos(a5)*rx5,vy5=2*Math.cos(2*a5)*fyA+Math.sin(a5)*fyB;
+    var p5=Math.max(-0.42,Math.min(0.42,Math.atan2(vy5,Math.abs(vx5)+1)*0.65));
+    var wing5=(Math.cos(a5*4)>0.35)?0.24:(reduce?0.3:Math.sin(loopT*TAU*18));
+    drawMejiro(X,fx5,fy5,1.40,vx5>=0?1:-1,p5,wing5,false,true);
+   }
+  }
+ }
+ if(S.season=='winter'&&inact<10){
+  updateWinterGifts(now);
+  var nShow=W_GIFT.placed;
+  var visSlots=[];
+  for(var gi=0;gi<nShow;gi++){
+   var g=W_GIFT.slots[gi],popSc=1;
+   if(W_GIFT.sparkAt>0&&(now-W_GIFT.sparkAt)<600&&gi>=nShow-2){
+    var kp=(now-W_GIFT.sparkAt)/600;popSc=0.6+0.4*Math.sin(kp*Math.PI*0.5)+0.12*Math.sin(kp*Math.PI);
+   }
+   visSlots.push({g:g,popSc:popSc});
+  }
+  visSlots.sort(function(a,b){return (a.g.z||a.g.y)-(b.g.z||b.g.y)});
+  for(var vi=0;vi<visSlots.length;vi++){
+   var vg=visSlots[vi].g;
+   drawGiftBox(X,vg.x,vg.y,vg.w,vg.h,vg.box,vg.rib,visSlots[vi].popSc,vg.pat,vg.rot);
+  }
+  if(W_GIFT.sparkAt>0&&(now-W_GIFT.sparkAt)<1100){
+   var spT=(now-W_GIFT.sparkAt)/1100;
+   for(var si=0;si<2;si++){
+    var sg=W_GIFT.slots[Math.max(0,nShow-1-si)];
+    X.save();X.globalAlpha=1-spT;X.fillStyle='#ffd43b';
+    for(var k=0;k<6;k++){
+     var ka=k*TAU/6+spT*2;
+     X.beginPath();X.arc(sg.x+Math.cos(ka)*(8+spT*22),sg.y-sg.h*0.6+Math.sin(ka)*(8+spT*22)-spT*12,2.2*(1-spT),0,TAU);X.fill();
+    }
+    X.restore();
+   }
+  }
+  if(W_GIFT.visiting){
+   var vp=(now-W_GIFT.visitStart)/W_GIFT.visitDur;
+   var flip=(W_GIFT.visitNum%2===0);
+   var mode=W_GIFT.mode||'walk';
+   var teamBig=!!W_GIFT.teamBig;
+   var slotIdx=teamBig?(W_GIFT.dropped?Math.max(0,nShow-2):Math.min(W_GIFT.slots.length-1,nShow)):Math.min(W_GIFT.slots.length-1,nShow);
+   var targetG=W_GIFT.slots[slotIdx];
+   var targetPot=W_GIFT.slots[(slotIdx+1)%W_GIFT.slots.length];
+   var sFrontSpot=teamBig?(targetG.x<545?605:465):(flip?606:480);
+   // 1. Wooden ladder leaned against Left or Right pot rim on normal visits
+   var lBotX=flip?354:736,lTopX=flip?390:700,lBotY=718,lTopY=603;
+   if(!teamBig&&vp>=0.20&&vp<=0.74){
+    drawWoodenLadder(X,lBotX,lBotY,lTopX,lTopY);
+   }
+   var santaGift=teamBig?targetPot:targetG;
+   var santaDrop=teamBig?0.72:0.52;
+   // 2. Santa delivery mode: randomly 'walk', 'rope' rappel from top sky, or 'sleigh' reindeer landing
+   if(mode==='rope'){
+    var ropeX=flip?842:248,frontX=sFrontSpot,sx=ropeX,sy=722,sDir=flip?-1:1,sWalk=0,sBend=0,sWave=null,sCarry=vp<santaDrop?santaGift:null;
+    if(vp<0.28){
+     var qr=vp/0.28,er=1-Math.pow(1-qr,2);
+     sy=-75+(722+75)*er;sx=ropeX+Math.sin(qr*Math.PI*2)*5;sWave='rope';
+     drawFestiveRope(X,ropeX,0,sx+(sDir*12),sy-81);
+    }else if(vp<0.66){
+     var q2=(vp-0.28)/0.38;
+     drawFestiveRope(X,ropeX,0,ropeX+Math.sin(q2*TAU)*3,620);
+     if(q2<0.24){sx=ropeX+(frontX-ropeX)*(q2/0.24);sWalk=vp*50;}
+     else if(q2<0.76){sx=frontX;sBend=q2<0.55?Math.sin(((q2-0.24)/0.31)*Math.PI):0;sWave=q2>=0.58?(now*0.015):null;}
+     else{sx=frontX+(ropeX-frontX)*((q2-0.76)/0.24);sWalk=vp*50;}
+    }else{
+     var qo=(vp-0.66)/0.34,eo=qo*qo;
+     sy=722-(722+90)*eo;sx=ropeX+Math.sin(qo*Math.PI*2)*5;sWave='rope';
+     drawFestiveRope(X,ropeX,0,sx+(sDir*12),sy-81);
+    }
+    drawSantaClaus(X,sx,sy,sDir,sWalk,sBend,sWave,sCarry);
+   }else if(mode==='sleigh'){
+    var slStartX=flip?(CW+210):-210,slStartY=75,slParkX=flip?982:98,slParkY=722,slEndX=flip?-240:(CW+240),slEndY=55;
+    var slX=slParkX,slY=slParkY,slPitch=0,slDir=flip?-1:1,gal=0,inSl=true;
+    if(vp<0.30){
+     var qs=vp/0.30,es=1-Math.pow(1-qs,2);
+     slX=slStartX+(slParkX-slStartX)*es;slY=slStartY+(slParkY-slStartY)*es-Math.sin(qs*Math.PI)*90;
+     slPitch=0.18*(1-qs);gal=vp*42;
+    }else if(vp<0.66){
+     inSl=false;
+     var qm=(vp-0.30)/0.36,stFront=sFrontSpot;
+     var walkP=qm<0.25?qm/0.25:(qm>0.75?(1-qm)/0.25:1);
+     var walkX=slParkX+(stFront-slParkX)*walkP;
+     var bSt=(qm>=0.25&&qm<=0.62)?Math.sin(((qm-0.25)/0.37)*Math.PI):0;
+     var wSt=(qm>0.64&&qm<0.85)?(now*0.015):null;
+     drawSantaClaus(X,walkX,722,flip?-1:1,(qm<0.25||qm>0.75)?vp*56:0,bSt,wSt,vp<santaDrop?santaGift:null);
+    }else{
+     var qe=(vp-0.66)/0.34,ee=qe*qe;
+     slX=slParkX+(slEndX-slParkX)*ee;slY=slParkY+(slEndY-slParkY)*ee-Math.sin(qe*Math.PI)*85;
+     slPitch=-0.26;gal=vp*42;
+    }
+    drawReindeerSleigh(X,slX,slY,slDir,slPitch,gal,inSl);
+    if(vp<0.30||vp>0.66){
+     // Shimmering gold magic dust trailing behind airborne sleigh runners
+     for(var d=0;d<6;d++){
+      X.save();X.globalAlpha=0.75-d*0.11;X.fillStyle='#ffd43b';
+      X.beginPath();X.arc(slX-(slDir*(38+d*14)),slY-6+Math.sin(vp*25+d)*5,2.4-d*0.25,0,TAU);X.fill();X.restore();
+     }
+    }
+   }else{
+    var sStart=flip?(CW+90):-90,sStop=sFrontSpot,sEnd=flip?-90:(CW+90);
+    var sxW,sDirW=flip?-1:1,sWalkW=0,sBendW=0,sWaveW=null,sCarryW=vp<santaDrop?santaGift:null;
+    if(vp<0.28){
+     var q=vp/0.28,e=1-Math.pow(1-q,2);
+     sxW=sStart+(sStop-sStart)*e;sWalkW=vp*56;
+    }else if(vp<0.68){
+     var q2=(vp-0.28)/0.40;
+     sxW=sStop;sBendW=q2<0.56?Math.sin((q2/0.56)*Math.PI):0;
+     sWaveW=q2>=0.60?(now*0.015):null;
+    }else{
+     var q3=(vp-0.68)/0.32;
+     sxW=sStop+(sEnd-sStop)*(q3*q3);sWalkW=vp*56;sWaveW=q3<0.22?(now*0.015):null;
+    }
+    drawSantaClaus(X,sxW,722,sDirW,sWalkW,sBendW,sWaveW,sCarryW);
+   }
+   if(teamBig){
+    // 3B. Some BIG gifts: 2 Elves carry 1 giant gift together -> trip & fall (bent knees on snow!) -> get back up -> place it perfectly!
+    var entrySide=(mode==='sleigh')?(flip?-1:1):((targetG.x<545)?1:-1);
+    var startCX=entrySide>0?(CW+130):-130,tripCX=entrySide>0?895:185,placeCX=targetG.x,exitCX=startCX;
+    var cx=placeCX,boxY=targetG.y,boxTilt=0,showBox=vp<0.72,reachBoth=false;
+    var sep=targetG.w*0.5+14,e1x=cx-sep,e2x=cx+sep,e1y=724,e2y=724,e1d=1,e2d=-1,e1w=0,e2w=0,fallAmt=0;
+    if(vp<0.28){
+     var qa=vp/0.28,ea=1-Math.pow(1-qa,2);
+     cx=startCX+(tripCX-startCX)*ea;
+     boxY=702+Math.abs(Math.sin(vp*28))*3;boxTilt=Math.sin(vp*28)*0.07;
+     e1x=cx-sep;e2x=cx+sep;e1w=vp*68;e2w=vp*68+1.5;
+    }else if(vp<0.45){
+     var qf=(vp-0.28)/0.17,sl=Math.min(1,qf/0.40),spraw=Math.sin(sl*Math.PI*0.5);
+     cx=tripCX;fallAmt=spraw;
+     var dropF=Math.min(1,qf/0.35),bnc=qf<0.55?Math.abs(Math.sin(qf*Math.PI*3))*11*(1-qf):0;
+     boxY=702+(724-702)*dropF-bnc;boxTilt=0.20*(1-qf*0.4)*Math.sin(dropF*Math.PI*0.5+0.4);
+     e1x=cx-sep-spraw*16;e2x=cx+sep+spraw*16;e1w=vp*42;e2w=vp*42+1.2;
+     if(qf<0.65){
+      for(var pf=0;pf<6;pf++){
+       var pa=pf*TAU/6+0.3,pr=qf*36;
+       X.save();X.globalAlpha=0.7*(1-qf/0.65);X.fillStyle='#ffffff';
+       X.beginPath();X.arc(cx+Math.cos(pa)*pr,718-Math.abs(Math.sin(pa))*pr*0.45,5.5-qf*4,0,TAU);X.fill();X.restore();
+      }
+     }
+     if(qf>0.22){
+      for(var st=0;st<2;st++){
+       var sxStar=(st===0?e1x-6:e2x+6)+Math.cos(vp*45+st*2)*8,syStar=680+Math.sin(vp*45+st*2)*4;
+       X.save();X.fillStyle='#ffd43b';X.beginPath();X.arc(sxStar,syStar,2.8,0,TAU);X.fill();X.restore();
+      }
+     }
+    }else if(vp<0.62){
+     var qu=(vp-0.45)/0.17,stand=Math.min(1,qu/0.55),lift=Math.max(0,(qu-0.55)/0.45);
+     cx=tripCX;fallAmt=1-stand;
+     boxY=724-(724-702)*lift;boxTilt=0.12*(1-lift);
+     e1x=cx-sep-(1-stand)*16;e2x=cx+sep+(1-stand)*16;
+    }else if(vp<0.72){
+     var qk=(vp-0.62)/0.10;
+     cx=tripCX+(placeCX-tripCX)*(1-Math.pow(1-qk,2));
+     var lower=qk>0.65?(qk-0.65)/0.35:0;
+     boxY=702+(targetG.y-702)*lower;boxTilt=(targetG.rot||0)*lower;
+     e1x=cx-sep-lower*6;e2x=cx+sep+lower*6;e1w=qk<0.65?vp*68:0;e2w=qk<0.65?(vp*68+1.5):0;
+    }else if(vp<0.82){
+     var qh=(vp-0.72)/0.10;
+     cx=placeCX;e1x=cx-sep-10;e2x=cx+sep+10;reachBoth=true;
+     var hop=Math.abs(Math.sin(qh*Math.PI))*14;e1y=724-hop;e2y=724-hop;
+    }else{
+     var qo=(vp-0.82)/0.18,ex=placeCX+(exitCX-placeCX)*(qo*qo);
+     e1x=ex-14;e2x=ex+14;e1d=entrySide;e2d=entrySide;e1w=vp*74;e2w=vp*74+1.8;
+    }
+    if(showBox){
+     drawGiftBox(X,cx,boxY,targetG.w,targetG.h,targetG.box,targetG.rib,1,targetG.pat,boxTilt);
+    }
+    drawElf(X,e1x,e1y,e1d,e1w,'#c92a2a','#2b7a3d',reachBoth,null,false,fallAmt);
+    drawElf(X,e2x,e2y,e2d,e2w,'#2b7a3d','#c92a2a',reachBoth,null,false,fallAmt);
+   }else{
+    // 3. Elf 1 brings wooden ladder, steadies it at pot rim, then carries it off
+    var e1Start=flip?-75:(CW+75),e1Stop=flip?(lBotX-16):(lBotX+16),e1End=flip?(CW+75):-75;
+    var e1x,e1Walk=0,e1CarryLad=(vp<0.20||vp>0.74);
+    if(vp<0.20){
+     var q1=vp/0.20;e1x=e1Start+(e1Stop-e1Start)*(1-Math.pow(1-q1,2));e1Walk=vp*70;
+    }else if(vp<=0.74){
+     e1x=e1Stop;
+    }else{
+     var q1o=(vp-0.74)/0.26;e1x=e1Stop+(e1End-e1Stop)*(q1o*q1o);e1Walk=vp*70;
+    }
+    drawElf(X,e1x,722,flip?1:-1,e1Walk,'#c92a2a','#2b7a3d',vp>=0.20&&vp<=0.74,null,e1CarryLad);
+    // 4. Elf 2 climbs UP rungs to stack gifts onto the pot & front moss, then climbs DOWN & exits
+    var e2Start=flip?-120:(CW+120),e2Base=lBotX+(flip?10:-10),e2End=flip?(CW+120):-120;
+    var e2x,e2y=722,e2Walk=0,climb=0,e2Reach=false,e2Carry=vp<0.52?targetPot:null;
+    if(vp<0.24){
+     var qc=vp/0.24;e2x=e2Start+(e2Base-e2Start)*(1-Math.pow(1-qc,2));e2Walk=vp*72;
+    }else if(vp<0.44){
+     climb=((vp-0.24)/0.20)*0.72;
+     e2x=lBotX+(lTopX-lBotX)*climb+(flip?-4:4);e2y=lBotY+(lTopY-lBotY)*climb;e2Walk=climb*30;
+    }else if(vp<0.56){
+     climb=0.72;e2x=lBotX+(lTopX-lBotX)*climb+(flip?-4:4);e2y=lBotY+(lTopY-lBotY)*climb;e2Reach=true;
+    }else if(vp<0.72){
+     climb=0.72*(1-(vp-0.56)/0.16);
+     e2x=lBotX+(lTopX-lBotX)*climb+(flip?-4:4);e2y=lBotY+(lTopY-lBotY)*climb;e2Walk=climb*30;
+    }else{
+     var qo=(vp-0.72)/0.28;e2x=e2Base+(e2End-e2Base)*(qo*qo);e2Walk=vp*72;
+    }
+    drawElf(X,e2x,e2y,flip?1:-1,e2Walk,'#2b7a3d','#c92a2a',e2Reach,e2Carry,false);
    }
   }
  }

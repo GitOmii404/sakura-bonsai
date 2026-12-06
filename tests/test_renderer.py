@@ -102,5 +102,53 @@ class TestBonsaiRenderer(unittest.TestCase):
         f1 = np.array(renderer.render_frame(1.0))
         self.assertTrue(np.array_equal(f0, f1))
 
+    def test_winter_santa_elves_and_gifts_render_seamlessly(self):
+        from PIL import Image
+        renderer = BonsaiRenderer(BonsaiState(contrib=900, streak=60, inactive=0, season="winter", festive=True))
+        for mode in ("walk", "rope", "sleigh", "team"):
+            c0 = Image.new("RGBA", (renderer.cw, renderer.ch), (0, 0, 0, 0))
+            c_mid = Image.new("RGBA", (renderer.cw, renderer.ch), (0, 0, 0, 0))
+            renderer._draw_seasonal_visitors(c0, 0.0, 0.0, winter_mode=mode)
+            renderer._draw_seasonal_visitors(c_mid, 0.22, 0.0, winter_mode=mode)
+            arr0 = np.array(c0)
+            arr_mid = np.array(c_mid)
+            self.assertGreater(int((arr0[:, :, 3] > 0).sum()), 0)
+            self.assertGreater(int((arr_mid[:, :, 3] > 0).sum()), int((arr0[:, :, 3] > 0).sum()))
+        f0 = np.array(renderer.render_frame(0.0))
+        f1 = np.array(renderer.render_frame(1.0))
+        self.assertTrue(np.array_equal(f0, f1))
+
+    def test_seasonal_ground_collection_renders_across_seasons(self):
+        from PIL import Image
+        for season in ("spring", "summer", "autumn", "winter"):
+            renderer = BonsaiRenderer(BonsaiState(contrib=800, streak=50, inactive=0, season=season, festive=(season == "winter")))
+            g_canvas = Image.new("RGBA", (renderer.cw, renderer.ch), (0, 0, 0, 0))
+            renderer._draw_ground_season(g_canvas)
+            arr = np.array(g_canvas)
+            # Ground items must collect around/in front of pot on floor band y >= 705 without covering center pot body
+            self.assertGreater(int((arr[705:755, :, 3] > 0).sum()), 250)
+            self.assertGreater(int((arr[705:755, :340, 3] > 0).sum()), 30)
+            self.assertGreater(int((arr[705:755, 740:, 3] > 0).sum()), 30)
+
+    def test_spring_feb_mar_apr_visitors_and_ground_render(self):
+        from PIL import Image
+        renderer = BonsaiRenderer(BonsaiState(contrib=800, streak=45, inactive=0, season="spring", background="dark"))
+        for spr_m in (2, 3, 4):
+            g_c = Image.new("RGBA", (renderer.cw, renderer.ch), (0, 0, 0, 0))
+            v_c = Image.new("RGBA", (renderer.cw, renderer.ch), (0, 0, 0, 0))
+            renderer._draw_ground_season(g_c, spring_month=spr_m)
+            renderer._draw_seasonal_visitors(v_c, 0.25, 0.0, spring_month=spr_m)
+            self.assertGreater(int((np.array(g_c)[:, :, 3] > 0).sum()), 200)
+            self.assertGreater(int((np.array(v_c)[:, :, 3] > 0).sum()), 50)
+        # In March full bloom, 5 butterflies weave above, below & around both halves of the tree
+        v_mar = Image.new("RGBA", (renderer.cw, renderer.ch), (0, 0, 0, 0))
+        renderer._draw_seasonal_visitors(v_mar, 0.0, 0.0, spring_month=3)
+        arr_m = np.array(v_mar)
+        self.assertGreater(int((arr_m[:250, :, 3] > 0).sum()), 20)
+        self.assertGreater(int((arr_m[520:, :, 3] > 0).sum()), 20)
+        f0 = np.array(renderer.render_frame(0.0))
+        f1 = np.array(renderer.render_frame(1.0))
+        self.assertTrue(np.array_equal(f0, f1))
+
 if __name__ == "__main__":
     unittest.main()

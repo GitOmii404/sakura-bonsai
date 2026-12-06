@@ -21,9 +21,9 @@
 - 🌸 **Four Dynamic Seasons (Strictly Real-World Calendar Sync)**:
   - Synchronizes automatically with real-world calendar months (`season: auto` cannot be overridden — your bonsai tree naturally matures through the year in real time).
   - **Spring (Mar–May)**: Soft cherry blossoms flutter on boughs while pink petals drift and a swallowtail butterfly visits the blooms.
-  - **Summer (Jun–Aug)**: Lush emerald canopy with morning dew, soft summer rain, drifting breeze leaves, and a growing *Mejiro* bird family (nest building → chicks → 6 birds flying & playing).
+  - **Summer (Jun–Aug)**: Lush emerald canopy with morning dew, soft summer rain, drifting breeze leaves, and a growing *Yamagara* songbird family (nest building → chicks → 6 birds flying & hopping across branches).
   - **Autumn (Sep–Nov)**: Fiery crimson, blazing orange, and golden foliage carpet the pot.
-  - **Winter (Dec–Feb)**: Pillowy snow mounds blanket the branches with crystalline snowflakes drifting down.
+  - **Winter (Dec–Feb)**: Pillowy snow mounds blanket the branches with crystalline snowflakes, plus Santa & Elves stacking festive gifts around & on the pot.
 - 🏺 **Antique Weathered Tokoname Pot**:
   - Authentic Japanese terracotta ceramic finish with satin clay sheen.
   - Seamlessly sculpted Japanese arched feet.
@@ -56,7 +56,7 @@ Sakura Bonsai **automatically simulates real-world seasons** in sync with the ca
     </td>
     <td align="center">
       <img src="examples/sample_summer.gif" width="350" alt="Sakura Bonsai Summer Simulation" /><br />
-      <em>Emerald canopy, woven nest &amp; Mejiro family</em>
+      <em>Emerald canopy, woven nest &amp; Yamagara family</em>
     </td>
   </tr>
   <tr>
@@ -70,7 +70,7 @@ Sakura Bonsai **automatically simulates real-world seasons** in sync with the ca
     </td>
     <td align="center">
       <img src="examples/sample_winter.gif" width="350" alt="Sakura Bonsai Winter Simulation" /><br />
-      <em>Snow mantle, snowfall &amp; festive lights</em>
+      <em>Snow mantle, snowfall, fairy lights &amp; Santa's gifts</em>
     </td>
   </tr>
 </table>
