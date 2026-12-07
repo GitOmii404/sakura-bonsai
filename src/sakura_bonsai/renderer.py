@@ -64,8 +64,9 @@ class BonsaiRenderer:
 
         self._themed_pot = self._build_themed_pot()
         self._masked_tree = self._build_masked_tree()
-        self._masked_snow = self._apply_growth_mask(self.assets.get_image("snow"), snow_progress=0.85)
-        self._masked_sn2 = self._apply_growth_mask(self.assets.get_image("sn2"), snow_progress=0.85)
+        branch_sp = min(1.0, (0.45 + 0.55 * min(1.0, self.state.streak / 60.0)) * (1.0 + (self.state.inactive / 14.0) * 0.28))
+        self._masked_snow = self._apply_droop_warp(self._apply_growth_mask(self.assets.get_image("snow"), snow_progress=branch_sp))
+        self._masked_sn2 = self._apply_droop_warp(self._apply_growth_mask(self.assets.get_image("sn2"), snow_progress=branch_sp))
 
         # Precompute light positions if festive is active
         self._init_festive_lights()
@@ -77,13 +78,13 @@ class BonsaiRenderer:
         return [(name, float(pct), _lang_color(name)) for name, pct in ordered if float(pct) > 0]
 
     def _droop_px(self, x: float, y: float) -> float:
-        """Compute downward branch droop in pixels from inactivity."""
+        """Compute downward branch droop in pixels smoothly from inactivity (1..14 days)."""
         inact = self.state.inactive
-        if inact < 2:
+        if inact <= 1:
             return 0.0
         dist_x = abs(x - self.ax) / 480.0
         height_w = max(0.1, 1.0 - max(0.0, y - 60.0) / 520.0)
-        return dist_x * (0.45 + 0.55 * height_w) * min(1.0, inact / 14.0) * 28.0
+        return dist_x * (0.45 + 0.55 * height_w) * min(1.0, (inact - 1.0) / 13.0) * 28.0
 
     def _apply_growth_mask(
         self, img: Optional[Image.Image], snow_progress: Optional[float] = None
@@ -115,19 +116,15 @@ class BonsaiRenderer:
         src[:, :, 3] = np.clip(src[:, :, 3] * k, 0, 255)
         return Image.fromarray(src.astype(np.uint8), mode="RGBA")
 
-    def _build_masked_tree(self) -> Optional[Image.Image]:
-        """Build contribution-grown trunk image with optional inactivity droop warp."""
-        tree_img = self._apply_growth_mask(self.assets.get_image("tree"))
-        if tree_img is None:
-            return None
-        if self.state.inactive < 3:
-            return tree_img
+    def _apply_droop_warp(self, img: Optional[Image.Image]) -> Optional[Image.Image]:
+        """Apply smooth progressive downward branch sag on outer canopy wings (1..14 days inactive)."""
+        if img is None or self.state.inactive <= 1:
+            return img
 
-        # Apply progressive downward branch sag on outer canopy wings
-        arr = np.array(tree_img)
+        arr = np.array(img)
         h, w, _ = arr.shape
         xs = np.arange(w, dtype=np.float32)
-        droop_factor = min(1.0, self.state.inactive / 14.0)
+        droop_factor = min(1.0, (self.state.inactive - 1.0) / 13.0)
         # No sag at trunk center (|x - ax| <= 75), smooth increase toward outer wings
         wing = np.clip((np.abs(xs - float(self.ax)) - 75.0) / 400.0, 0.0, 1.0)
         dy_col = np.round((wing ** 1.3) * droop_factor * 20.0).astype(np.int32)
@@ -136,13 +133,18 @@ class BonsaiRenderer:
         ys = np.arange(h, dtype=np.int32)[:, None]
         src_y = ys - dy_col[None, :]
         valid = (src_y >= 0) & (src_y < h)
-        # Keep pot-rim/root base anchored below y=480
+        # Keep pot-rim/root base anchored below y=490
         valid &= (ys < 490) | (dy_col[None, :] == 0)
         safe_y = np.clip(src_y, 0, h - 1)
         out[ys, np.arange(w)[None, :]] = np.where(
             valid[:, :, None], arr[safe_y, np.arange(w)[None, :]], arr[ys, np.arange(w)[None, :]]
         )
         return Image.fromarray(out, mode="RGBA")
+
+    def _build_masked_tree(self) -> Optional[Image.Image]:
+        """Build contribution-grown trunk image with optional inactivity droop warp."""
+        tree_img = self._apply_growth_mask(self.assets.get_image("tree"))
+        return self._apply_droop_warp(tree_img)
 
     def _build_themed_pot(self) -> Optional[Image.Image]:
         """Apply state.theme ('Tokoname', 'Natural', 'Dark', or language glaze) to pot sprite."""
@@ -251,7 +253,7 @@ class BonsaiRenderer:
             (255, 250, 225)   # Brilliant Candlelight White
         ]
 
-        k_max = min(120, len(grown), self.state.contrib, self.state.streak)
+        k_max = min(200, len(grown), self.state.contrib, self.state.streak)
         self.lights = []
         for i in range(k_max):
             pt = grown[i % len(grown)]
@@ -392,12 +394,12 @@ class BonsaiRenderer:
                 py = my0 + math.sin(ang) * rad * 11.5
                 draw.ellipse([px - 4, py - 2.5, px + 4, py + 2.5], fill=(255, 206, 220, 215))
         elif self.state.season == "summer":
-            if inact < 3:
-                draw.ellipse([mx0 - 188, my0 - 15.5, mx0 + 188, my0 + 15.5], fill=(38, 86, 42, 210))
-            elif inact < 8:
-                draw.ellipse([mx0 - 188, my0 - 15.5, mx0 + 188, my0 + 15.5], fill=(125, 115, 55, 210))
-            else:
-                draw.ellipse([mx0 - 188, my0 - 15.5, mx0 + 188, my0 + 15.5], fill=(165, 135, 78, 230))
+            k1 = min(1.0, max(0.0, inact / 6.0))
+            k2 = min(1.0, max(0.0, (inact - 6.0) / 8.0))
+            r_s = int((38 + (125 - 38) * k1) + (165 - 125) * k2)
+            g_s = int((86 + (115 - 86) * k1) + (135 - 115) * k2)
+            b_s = int((42 + (55 - 42) * k1) + (78 - 55) * k2)
+            draw.ellipse([mx0 - 188, my0 - 15.5, mx0 + 188, my0 + 15.5], fill=(r_s, g_s, b_s, int(210 + 20 * k2)))
         elif self.state.season == "autumn":
             draw.ellipse([mx0 - 188, my0 - 15.5, mx0 + 188, my0 + 15.5], fill=(95, 75, 42, 220))
             fall_cols = [(201, 42, 42, 230), (217, 72, 15, 230), (230, 119, 0, 235), (250, 176, 5, 235)]
@@ -408,9 +410,15 @@ class BonsaiRenderer:
                 py = my0 + math.sin(ang) * rad * 11.5
                 draw.ellipse([px - 5, py - 2.8, px + 5, py + 2.8], fill=fall_cols[i % len(fall_cols)])
         elif self.state.season == "winter":
-            # Winter snow cover
-            draw.ellipse([mx0 - 188, my0 - 15.5, mx0 + 188, my0 + 15.5], fill=(235, 242, 252, 235))
-            draw.ellipse([mx0 - 165, my0 - 11, mx0 + 165, my0 + 11], fill=(255, 255, 255, 245))
+            # Winter snow cover (sparse thin frost when seedling <10 contribs, icy hardened when neglected)
+            if self.state.contrib < 10:
+                draw.ellipse([mx0 - 150, my0 - 10, mx0 + 150, my0 + 10], fill=(228, 238, 250, 165))
+            elif inact >= 8:
+                draw.ellipse([mx0 - 188, my0 - 15.5, mx0 + 188, my0 + 15.5], fill=(208, 222, 238, 225))
+                draw.ellipse([mx0 - 155, my0 - 9.5, mx0 + 155, my0 + 9.5], fill=(232, 240, 250, 235))
+            else:
+                draw.ellipse([mx0 - 188, my0 - 15.5, mx0 + 188, my0 + 15.5], fill=(235, 242, 252, 235))
+                draw.ellipse([mx0 - 165, my0 - 11, mx0 + 165, my0 + 11], fill=(255, 255, 255, 245))
 
         canvas.alpha_composite(soil)
 
@@ -425,12 +433,19 @@ class BonsaiRenderer:
         mx0, my0 = M + self.ax + 13, M + self.ay + 24
         rx, ry = 188.0, 15.5
 
-        if inact < 3:
-            pal_moss = [(18, 38, 22), (24, 58, 32), (34, 78, 44), (44, 98, 56), (58, 122, 68)]
-        elif inact < 8:
-            pal_moss = [(26, 42, 24), (38, 58, 32), (54, 75, 40), (72, 92, 48), (94, 115, 60)]
-        else:
-            pal_moss = [(45, 40, 25), (68, 58, 36), (95, 80, 48), (125, 105, 62), (148, 125, 75)]
+        pal_lush = [(18, 38, 22), (24, 58, 32), (34, 78, 44), (44, 98, 56), (58, 122, 68)]
+        pal_mid = [(26, 42, 24), (38, 58, 32), (54, 75, 40), (72, 92, 48), (94, 115, 60)]
+        pal_dry = [(45, 40, 25), (68, 58, 36), (95, 80, 48), (125, 105, 62), (148, 125, 75)]
+        km1 = min(1.0, max(0.0, inact / 6.0))
+        km2 = min(1.0, max(0.0, (inact - 6.0) / 8.0))
+        pal_moss = [
+            (
+                int((c0[0] + (c1[0] - c0[0]) * km1) + (c2[0] - c1[0]) * km2),
+                int((c0[1] + (c1[1] - c0[1]) * km1) + (c2[1] - c1[1]) * km2),
+                int((c0[2] + (c1[2] - c0[2]) * km1) + (c2[2] - c1[2]) * km2),
+            )
+            for c0, c1, c2 in zip(pal_lush, pal_mid, pal_dry)
+        ]
 
         colonies = [
             {"ang": 0.28 * math.pi, "spd": 0.08 * math.pi, "crp": 0.035, "den": 35},
@@ -569,7 +584,8 @@ class BonsaiRenderer:
                     py = gy + 1.5 + R(i * 5.9) * 21.0
                 items.append((py, gcx + dx, 8.0 + R(i * 13.7) * 6.0, R(i * 29.9) * TAU, i % 5, int(165 + 85 * (1.0 - dd * 0.4)), False))
         elif season == "winter" and self.state.snow:
-            for i in range(36):
+            n_gsn = max(12, int(round((16 + 34 * min(1.0, self.state.streak / 80.0)) * max(0.55, cf))))
+            for i in range(n_gsn):
                 ang = R(i * 14.3 + 9.1) * TAU
                 dd = R(i * 22.9 + 1.7) ** 0.72
                 dx = math.cos(ang) * dd * (spread_x * 0.95)
@@ -833,7 +849,7 @@ class BonsaiRenderer:
         streak = self.state.streak
         inact = self.state.inactive
         density = min(1.0, 0.28 + (streak / 90.0) * 0.72)
-        inact_drop = 0.85 if inact >= 12 else (0.50 if inact >= 8 else (0.20 if inact >= 3 else 0.0))
+        inact_drop = min(0.86, max(0.0, (inact - 1.0) / 13.0) * 0.86)
         density *= (1.0 - inact_drop)
 
         def _paste_sprites(sprites: List[Image.Image], count: int, step: int, y_offset: float = 0.0):
@@ -957,7 +973,8 @@ class BonsaiRenderer:
         inact_gust = (inact / 14.0) * 44.0
 
         if season == "winter" and self.state.snow:
-            n_parts = 48
+            win_dens = (0.45 + 0.55 * min(1.0, self.state.streak / 80.0)) * (0.55 if self.state.contrib < 50 else 1.0)
+            n_parts = max(14, int(round(62 * win_dens)))
             for i in range(n_parts):
                 u = R(i * 19.1 + 3)
                 phase = (t_norm + i / float(n_parts)) % 1.0
@@ -1967,7 +1984,7 @@ class BonsaiRenderer:
         grown = self._get_grown_points()
 
         # 1. Summer: Woven nest + Yamagara bird family (May: pair/eggs; June: chicks/feeding; July+: 6 birds)
-        if self.state.season == "summer" and self.state.streak >= 5 and self.state.inactive < 6 and grown:
+        if self.state.season == "summer" and self.state.contrib >= 10 and self.state.streak >= 5 and self.state.inactive < 6 and grown:
             cur_month = datetime.now().month
             stage = cur_month if cur_month in (5, 6) else 7
 
@@ -2016,7 +2033,8 @@ class BonsaiRenderer:
                 if vis:
                     self._draw_mejiro_bird(draw, vis[0], vis[1], scale=1.60, direction=vis[2], pitch=vis[3], wing_val=vis[4], carry=vis[5])
             else:
-                n_fam = 6 if self.state.streak >= 35 else (4 if self.state.streak >= 15 else 2)
+                st = self.state.streak
+                n_fam = 6 if st >= 40 else (5 if st >= 30 else (4 if st >= 20 else (3 if st >= 12 else (2 if st >= 7 else 1))))
                 if n_fam >= 1:
                     bx, by, d, ptc, wg = self._bird_perch_hop(t_norm, gp(0), gp(1), mid_ax, 24.0)
                     self._draw_mejiro_bird(draw, bx, by, scale=1.62, direction=d, pitch=ptc, wing_val=wg)
@@ -2046,7 +2064,7 @@ class BonsaiRenderer:
                     self._draw_mejiro_bird(draw, fx5, fy5, scale=1.40, direction=(1 if vx5 >= 0 else -1), pitch=p5, wing_val=wing5, juvenile=True)
 
         # 2. Winter (Nov/Dec/Jan): Larger varied-size holiday gifts + Santa (walk/rope/sleigh) + ladder / 2-elf big tumble
-        if self.state.season == "winter" and self.state.inactive < 10:
+        if self.state.season == "winter" and self.state.contrib >= 10 and self.state.inactive < 10:
             mx0 = M + self.ax + 13
             pot_top_y = M + self.ay + 24
             ground_y = M + self.ph - 8
@@ -2082,7 +2100,7 @@ class BonsaiRenderer:
                 (mx0 - 151, pot_top_y - 15, 26, 23, (25, 113, 194), (255, 255, 255), "solid", 614.25, 0.05),
                 (mx0 - 219, ground_y - 69, 25, 20, (12, 166, 120), (255, 243, 191), "solid", 715.5, 0.06),
             ]
-            n_gifts = max(10, min(len(gift_slots), 10 + self.state.streak // 4))
+            n_gifts = min(len(gift_slots), 8 + self.state.streak // 4 + (2 if self.state.contrib >= 300 else 0))
             seed_sum = sum(ord(c) for c in self.state.username) + self.state.contrib
             is_grinch = (winter_mode == "grinch") or (winter_mode is None and (seed_sum % 4 == 3))
             team_big = (winter_mode == "team") or (winter_mode is None and not is_grinch and (seed_sum % 4 == 1))
@@ -2341,7 +2359,7 @@ class BonsaiRenderer:
                         self._draw_elf(draw, e2x, e2y, -1, e2_walk, (43, 122, 61), (201, 42, 42), e2_reach, gift_slots[1] if t_norm < 0.52 else None)
 
         # 3. Spring (Feb: Uguisu; Mar: landing Butterflies, Bees & Bonbori/Sun; Apr: Swooping Swallows & Butterfly)
-        if self.state.season == "spring" and self.state.streak >= 5 and self.state.inactive < 6 and grown:
+        if self.state.season == "spring" and self.state.contrib >= 10 and self.state.streak >= 5 and self.state.inactive < 6 and grown:
             spr_m = spring_month if spring_month in (2, 3, 4) else (datetime.now().month if datetime.now().month in (2, 3, 4) else 3)
 
             def to_spr(pt: Tuple[float, float], y_off: float = -10.0) -> Tuple[float, float]:
@@ -2400,17 +2418,25 @@ class BonsaiRenderer:
         light_img = Image.new("RGBA", (self.cw, self.ch), (0, 0, 0, 0))
         draw = ImageDraw.Draw(light_img)
 
+        inact = self.state.inactive
+        pwr = max(0.20, 1.0 - (inact / 13.0) * 0.72)
+        dead_thresh = max(0.0, (inact - 1.5) / 14.0 * 0.60)
         now = t_norm * max(1, int(round((self.state.frames * max(20, int(round(1000.0 / max(1, self.state.fps) / 10.0)) * 10) / 1000.0) / 6.4))) * TAU
         for i, p in enumerate(self.lights):
-            b = 0.72 + 0.28 * math.sin(now * p["spd"] + p["ph"])
+            is_dead = inact > 1 and (((p["ph"] * 997.0 + i * 37.0) % 1.0) < dead_thresh)
+            b = (0.72 + 0.28 * math.sin(now * p["spd"] + p["ph"])) * pwr
             droop = self._droop_px(p["x"], p["y"])
             lx = M + p["x"] + sway_px * (1.0 - p["y"] / 520.0)
             ly = M + p["y"] + droop
             c = p["c"]
 
+            if is_dead:
+                draw.ellipse([lx - 1.8, ly - 1.8, lx + 1.8, ly + 1.8], fill=(max(20, c[0] // 4), max(20, c[1] // 4), max(20, c[2] // 4), 120))
+                continue
+
             # Outer and inner radiant glow
-            r_outer = 12.0 * b
-            r_inner = 6.5 * b
+            r_outer = max(3.0, 12.0 * b)
+            r_inner = max(2.0, 6.5 * b)
             draw.ellipse([lx - r_outer, ly - r_outer, lx + r_outer, ly + r_outer], fill=(c[0], c[1], c[2], int(55 * b)))
             draw.ellipse([lx - r_inner, ly - r_inner, lx + r_inner, ly + r_inner], fill=(c[0], c[1], c[2], int(145 * b)))
             # Colored jewel and bright filament center

@@ -157,5 +157,32 @@ class TestBonsaiRenderer(unittest.TestCase):
         f1 = np.array(renderer.render_frame(1.0))
         self.assertTrue(np.array_equal(f0, f1))
 
+    def test_metrics_affect_all_seasons_and_limits(self):
+        from PIL import Image
+        for season in ("spring", "summer", "autumn", "winter"):
+            low_c = np.array(BonsaiRenderer(BonsaiState(contrib=0, streak=0, inactive=0, season=season, festive=(season == "winter"))).render_frame(0.25))
+            mid_c = np.array(BonsaiRenderer(BonsaiState(contrib=600, streak=45, inactive=0, season=season, festive=(season == "winter"))).render_frame(0.25))
+            high_s = np.array(BonsaiRenderer(BonsaiState(contrib=1500, streak=200, inactive=0, season=season, festive=(season == "winter"))).render_frame(0.25))
+            stale = np.array(BonsaiRenderer(BonsaiState(contrib=600, streak=45, inactive=12, season=season, festive=(season == "winter"))).render_frame(0.25))
+            self.assertFalse(np.array_equal(low_c, mid_c))
+            self.assertFalse(np.array_equal(mid_c, high_s))
+            self.assertFalse(np.array_equal(mid_c, stale))
+
+        # Continuous inactivity transitions across every tier (no plateaus or cliffs)
+        for season in ("spring", "summer", "autumn", "winter"):
+            prev = np.array(BonsaiRenderer(BonsaiState(contrib=700, streak=50, inactive=0, season=season, festive=(season == "winter"))).render_frame(0.25))
+            for day in (2, 5, 8, 11, 14):
+                cur = np.array(BonsaiRenderer(BonsaiState(contrib=700, streak=50, inactive=day, season=season, festive=(season == "winter"))).render_frame(0.25))
+                self.assertFalse(np.array_equal(prev, cur), f"Expected visual transition in {season} at inactive={day}")
+                prev = cur
+
+        # Winter supports up to 200 festive fairy lights and pauses visitors below 10 contributions or >= 10 inactive
+        r200 = BonsaiRenderer(BonsaiState(contrib=1500, streak=200, inactive=0, season="winter", festive=True))
+        self.assertEqual(len(r200.lights), 200)
+        r_seed = BonsaiRenderer(BonsaiState(contrib=5, streak=5, inactive=0, season="winter", festive=True))
+        c_seed = Image.new("RGBA", (r_seed.cw, r_seed.ch), (0, 0, 0, 0))
+        r_seed._draw_seasonal_visitors(c_seed, 0.25, 0.0)
+        self.assertEqual(int((np.array(c_seed)[:, :, 3] > 0).sum()), 0)
+
 if __name__ == "__main__":
     unittest.main()
