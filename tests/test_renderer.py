@@ -184,5 +184,14 @@ class TestBonsaiRenderer(unittest.TestCase):
         r_seed._draw_seasonal_visitors(c_seed, 0.25, 0.0)
         self.assertEqual(int((np.array(c_seed)[:, :, 3] > 0).sum()), 0)
 
+        # At high inactivity (>= 10 days) in winter, Grinch steals ALL remaining gifts down to 0
+        r_neglect = BonsaiRenderer(BonsaiState(contrib=600, streak=45, inactive=12, season="winter", festive=True))
+        v_start = Image.new("RGBA", (r_neglect.cw, r_neglect.ch), (0, 0, 0, 0))
+        v_end = Image.new("RGBA", (r_neglect.cw, r_neglect.ch), (0, 0, 0, 0))
+        r_neglect._draw_seasonal_visitors(v_start, 0.0, 0.0)
+        r_neglect._draw_seasonal_visitors(v_end, 0.98, 0.0)
+        self.assertGreater(int((np.array(v_start)[:, :, 3] > 0).sum()), 0)
+        self.assertEqual(int((np.array(v_end)[:, :, 3] > 0).sum()), 0)
+
 if __name__ == "__main__":
     unittest.main()

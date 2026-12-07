@@ -1713,7 +1713,7 @@ class BonsaiRenderer:
             return [up(lx + math.cos(i * TAU / n) * rx, ly + math.sin(i * TAU / n) * ry) for i in range(n)]
 
         if bag_count > 0 or pose == "sprint":
-            b_sc = 0.66 + bag_count * 0.22
+            b_sc = min(1.85, 0.66 + bag_count * 0.18)
             sack_poly = [
                 up(-12.5 - 1.0 * b_sc, -10.5 - 12.0 * b_sc),
                 up(-12.5 - 12.5 * b_sc, -10.5 - 3.0 * b_sc),
@@ -2063,8 +2063,8 @@ class BonsaiRenderer:
                     wing5 = 0.24 if math.cos(a5 * 4.0) > 0.35 else math.sin(t_norm * TAU * 10.0)
                     self._draw_mejiro_bird(draw, fx5, fy5, scale=1.40, direction=(1 if vx5 >= 0 else -1), pitch=p5, wing_val=wing5, juvenile=True)
 
-        # 2. Winter (Nov/Dec/Jan): Larger varied-size holiday gifts + Santa (walk/rope/sleigh) + ladder / 2-elf big tumble
-        if self.state.season == "winter" and self.state.contrib >= 10 and self.state.inactive < 10:
+        # 2. Winter (Nov/Dec/Jan): Larger varied-size holiday gifts + Santa (walk/rope/sleigh) + Elves OR Storybook Grinch heist
+        if self.state.season == "winter" and self.state.contrib >= 10:
             mx0 = M + self.ax + 13
             pot_top_y = M + self.ay + 24
             ground_y = M + self.ph - 8
@@ -2101,16 +2101,36 @@ class BonsaiRenderer:
                 (mx0 - 219, ground_y - 69, 25, 20, (12, 166, 120), (255, 243, 191), "solid", 715.5, 0.06),
             ]
             n_gifts = min(len(gift_slots), 8 + self.state.streak // 4 + (2 if self.state.contrib >= 300 else 0))
+            inact = self.state.inactive
             seed_sum = sum(ord(c) for c in self.state.username) + self.state.contrib
-            is_grinch = (winter_mode == "grinch") or (winter_mode is None and (seed_sum % 4 == 3))
-            team_big = (winter_mode == "team") or (winter_mode is None and not is_grinch and (seed_sum % 4 == 1))
-            steal_count = 2 if (is_grinch and n_gifts >= 4 and (seed_sum % 2 == 0)) else (1 if is_grinch else 0)
+            if inact >= 10 and winter_mode in (None, "grinch"):
+                is_grinch = True
+                team_big = False
+                steal_count = n_gifts
+            else:
+                is_grinch = (winter_mode == "grinch") or (winter_mode is None and ((seed_sum % 2 == 1) if inact >= 6 else (seed_sum % 4 == 3)))
+                team_big = (winter_mode == "team") or (winter_mode is None and not is_grinch and (seed_sum % 4 == 1))
+                if not is_grinch:
+                    steal_count = 0
+                elif inact >= 6:
+                    steal_count = min(n_gifts, 2)
+                elif n_gifts <= 3:
+                    steal_count = 1
+                else:
+                    steal_count = 2 if (seed_sum % 2 == 0) else 1
+
             if is_grinch:
                 hidden_idxs = set()
-                if steal_count >= 1 and t_norm >= 0.47:
-                    hidden_idxs.add(n_gifts - 1)
-                if steal_count >= 2 and t_norm >= 0.65:
-                    hidden_idxs.add(n_gifts - 2)
+                if steal_count <= 2:
+                    if steal_count >= 1 and t_norm >= 0.47:
+                        hidden_idxs.add(n_gifts - 1)
+                    if steal_count >= 2 and t_norm >= 0.65:
+                        hidden_idxs.add(n_gifts - 2)
+                else:
+                    win_span = 0.48
+                    for k in range(steal_count):
+                        if t_norm >= 0.30 + (k + 0.55) * (win_span / float(steal_count)):
+                            hidden_idxs.add(n_gifts - 1 - k)
                 vis_slots = [slot for idx_g, slot in enumerate(gift_slots[:n_gifts]) if idx_g not in hidden_idxs]
             else:
                 vis_slots = [slot for idx_g, slot in enumerate(gift_slots[:n_gifts]) if not (team_big and idx_g == 12 and t_norm < 0.72)]
@@ -2122,8 +2142,9 @@ class BonsaiRenderer:
             if t_norm < 0.96:
                 foot_y = ground_y + 10
                 if is_grinch:
-                    t1_g = gift_slots[n_gifts - 1]
-                    t2_g = gift_slots[n_gifts - 2] if steal_count >= 2 else t1_g
+                    targets_g = [gift_slots[n_gifts - 1 - k] for k in range(steal_count)]
+                    t1_g = targets_g[0]
+                    t2_g = targets_g[1] if steal_count >= 2 else t1_g
                     g_flip = (seed_sum % 2 == 1)
                     g_start = float(self.cw + 100) if g_flip else -100.0
                     g_stop = max(float(mx0 + 68), float(t1_g[0]) + 42.0) if g_flip else min(float(mx0 - 72), float(t1_g[0]) - 42.0)
@@ -2131,43 +2152,80 @@ class BonsaiRenderer:
                     g_dir = -1 if g_flip else 1
                     g_walk = t_norm * TAU * 7.0
                     g_crouch, g_pose, g_grin, g_carry, g_look = 0.12, "sneak", 0.6, None, False
-                    bag_cnt = (1 if t_norm >= 0.47 else 0) + (1 if (steal_count >= 2 and t_norm >= 0.65) else 0)
-                    if t_norm < 0.24:
-                        q1 = t_norm / 0.24
-                        gx = g_start + (g_stop - g_start) * (1.0 - (1.0 - q1) ** 2.0)
-                        g_crouch, g_pose, g_grin = 0.18, "sneak", 0.55
-                    elif t_norm < 0.38:
-                        q2 = (t_norm - 0.24) / 0.14
-                        gx = g_stop
-                        g_crouch, g_grin = 0.35, 1.0
-                        g_pose = "shhh" if q2 < 0.55 else "peek"
-                        g_dir = 1 if t1_g[0] >= gx else -1
-                    elif t_norm < 0.56:
-                        q3 = (t_norm - 0.38) / 0.18
-                        grab_x = float(t1_g[0]) + (-30.0 if t1_g[0] >= g_stop else 30.0)
-                        gx = g_stop + (grab_x - g_stop) * min(1.0, q3 / 0.50) if q3 < 0.50 else grab_x
-                        g_dir = 1 if t1_g[0] >= gx else -1
-                        g_pose, g_crouch, g_grin = "grab", (0.25 if q3 < 0.50 else 0.15), 1.0
-                        g_carry = t1_g if (0.50 <= q3 < 0.78) else None
-                    elif t_norm < 0.74:
-                        q4 = (t_norm - 0.56) / 0.18
-                        prev_x = float(t1_g[0]) + (-30.0 if t1_g[0] >= g_stop else 30.0)
-                        if steal_count >= 2:
-                            grab2_x = float(t2_g[0]) + (-30.0 if t2_g[0] >= prev_x else 30.0)
-                            gx = prev_x + (grab2_x - prev_x) * min(1.0, q4 / 0.45) if q4 < 0.45 else grab2_x
-                            g_dir = 1 if t2_g[0] >= gx else -1
-                            g_pose = "sneak" if q4 < 0.45 else "grab"
-                            g_crouch, g_grin = (0.25 if q4 < 0.45 else 0.15), 1.0
-                            g_carry = t2_g if (0.45 <= q4 < 0.78) else None
+                    if steal_count <= 2:
+                        bag_cnt = (1 if t_norm >= 0.47 else 0) + (1 if (steal_count >= 2 and t_norm >= 0.65) else 0)
+                        if t_norm < 0.24:
+                            q1 = t_norm / 0.24
+                            gx = g_start + (g_stop - g_start) * (1.0 - (1.0 - q1) ** 2.0)
+                            g_crouch, g_pose, g_grin = 0.18, "sneak", 0.55
+                        elif t_norm < 0.38:
+                            q2 = (t_norm - 0.24) / 0.14
+                            gx = g_stop
+                            g_crouch, g_grin = 0.35, 1.0
+                            g_pose = "shhh" if q2 < 0.55 else "peek"
+                            g_dir = 1 if t1_g[0] >= gx else -1
+                        elif t_norm < 0.56:
+                            q3 = (t_norm - 0.38) / 0.18
+                            grab_x = float(t1_g[0]) + (-30.0 if t1_g[0] >= g_stop else 30.0)
+                            gx = g_stop + (grab_x - g_stop) * min(1.0, q3 / 0.50) if q3 < 0.50 else grab_x
+                            g_dir = 1 if t1_g[0] >= gx else -1
+                            g_pose, g_crouch, g_grin = "grab", (0.25 if q3 < 0.50 else 0.15), 1.0
+                            g_carry = t1_g if (0.50 <= q3 < 0.78) else None
+                        elif t_norm < 0.74:
+                            q4 = (t_norm - 0.56) / 0.18
+                            prev_x = float(t1_g[0]) + (-30.0 if t1_g[0] >= g_stop else 30.0)
+                            if steal_count >= 2:
+                                grab2_x = float(t2_g[0]) + (-30.0 if t2_g[0] >= prev_x else 30.0)
+                                gx = prev_x + (grab2_x - prev_x) * min(1.0, q4 / 0.45) if q4 < 0.45 else grab2_x
+                                g_dir = 1 if t2_g[0] >= gx else -1
+                                g_pose = "sneak" if q4 < 0.45 else "grab"
+                                g_crouch, g_grin = (0.25 if q4 < 0.45 else 0.15), 1.0
+                                g_carry = t2_g if (0.45 <= q4 < 0.78) else None
+                            else:
+                                gx, g_pose, g_crouch, g_grin = prev_x, "peek", 0.12, 1.0
+                                g_dir = 1 if g_flip else -1
                         else:
-                            gx, g_pose, g_crouch, g_grin = prev_x, "peek", 0.12, 1.0
-                            g_dir = 1 if g_flip else -1
+                            q5 = (t_norm - 0.74) / 0.22
+                            depart_x = (float(t2_g[0]) + (-30.0 if t2_g[0] >= g_stop else 30.0)) if steal_count >= 2 else (float(t1_g[0]) + (-30.0 if t1_g[0] >= g_stop else 30.0))
+                            gx = depart_x + (g_end - depart_x) * (q5 ** 2.0)
+                            g_dir = 1 if g_end >= depart_x else -1
+                            g_pose, g_walk, g_crouch, g_grin, g_look = "sprint", t_norm * TAU * 12.0, 0.22, 1.0, (q5 < 0.55)
                     else:
-                        q5 = (t_norm - 0.74) / 0.22
-                        depart_x = (float(t2_g[0]) + (-30.0 if t2_g[0] >= g_stop else 30.0)) if steal_count >= 2 else (float(t1_g[0]) + (-30.0 if t1_g[0] >= g_stop else 30.0))
-                        gx = depart_x + (g_end - depart_x) * (q5 ** 2.0)
-                        g_dir = 1 if g_end >= depart_x else -1
-                        g_pose, g_walk, g_crouch, g_grin, g_look = "sprint", t_norm * TAU * 12.0, 0.22, 1.0, (q5 < 0.55)
+                        win_span = 0.48
+                        bag_cnt = sum(1 for k in range(steal_count) if t_norm >= 0.30 + (k + 0.55) * (win_span / float(steal_count)))
+                        if t_norm < 0.20:
+                            q1 = t_norm / 0.20
+                            gx = g_start + (g_stop - g_start) * (1.0 - (1.0 - q1) ** 2.0)
+                            g_crouch, g_pose, g_grin = 0.18, "sneak", 0.6
+                        elif t_norm < 0.30:
+                            q2 = (t_norm - 0.20) / 0.10
+                            gx, g_crouch, g_grin = g_stop, 0.35, 1.0
+                            g_pose = "shhh" if q2 < 0.55 else "peek"
+                            g_dir = 1 if t1_g[0] >= gx else -1
+                        elif t_norm < 0.78:
+                            seg_len = win_span / float(steal_count)
+                            rel = (t_norm - 0.30) / seg_len
+                            k_idx = min(steal_count - 1, int(rel))
+                            k_sub = rel - k_idx
+                            cur_t = targets_g[k_idx]
+                            prev_s = targets_g[k_idx - 1] if k_idx > 0 else None
+                            prev_x = float(prev_s[0]) + (-28.0 if prev_s[0] >= g_stop else 28.0) if prev_s else g_stop
+                            grab_x = float(cur_t[0]) + (-28.0 if cur_t[0] >= prev_x else 28.0)
+                            if k_sub < 0.45:
+                                gx = prev_x + (grab_x - prev_x) * (k_sub / 0.45)
+                                g_pose, g_walk, g_crouch = "sneak", t_norm * TAU * (8.5 + steal_count * 0.4), 0.22
+                            else:
+                                gx, g_pose, g_crouch = grab_x, "grab", 0.16
+                                g_carry = cur_t if k_sub < 0.82 else None
+                            g_dir = 1 if cur_t[0] >= gx else -1
+                            g_grin = 1.0
+                        else:
+                            q5 = (t_norm - 0.78) / 0.18
+                            last_s = targets_g[-1]
+                            depart_x = float(last_s[0]) + (-28.0 if last_s[0] >= g_stop else 28.0)
+                            gx = depart_x + (g_end - depart_x) * (q5 ** 2.0)
+                            g_dir = 1 if g_end >= depart_x else -1
+                            g_pose, g_walk, g_crouch, g_grin, g_look = "sprint", t_norm * TAU * 13.0, 0.24, 1.0, (q5 < 0.55)
                     self._draw_grinch(draw, gx, foot_y + 5, g_dir, g_walk, g_crouch, g_pose, g_grin, g_carry, bag_cnt, g_look, vis_img)
                 else:
                     w_mode = "sleigh" if winter_mode == "team" else (winter_mode or ("sleigh", "rope", "walk")[seed_sum % 3])
