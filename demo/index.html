@@ -75,7 +75,11 @@ button:hover{filter:brightness(1.07)}
    </div>
    <details open><summary class="hint">Preview month & season</summary>
     <select id="month" aria-label="Preview month"><option value="auto" selected>Automatic (today)</option><option value="1">January (frost, deep snow & festive lights)</option><option value="2">February (early spring buds)</option><option value="3">March (full bloom)</option><option value="4">April (falling petals)</option><option value="5">May (fresh shoots, dew &amp; last blossoms)</option><option value="6">June (Tsuyu summer rain &amp; wet sheen)</option><option value="7">July (Komorebi sunbeams, breeze &amp; Yamagara)</option><option value="8">August (amber & golden foliage transition)</option><option value="9">September (peak fiery crimson & autumn blaze)</option><option value="10">October (late autumn gusts & leaf fall)</option><option value="11">November (winter snowfall & festive lights)</option><option value="12">December (festive lights & deep snow)</option></select></details></div>
-  <div class="row"><label for="festive" style="justify-content:flex-start"><input type="checkbox" id="festive" checked style="width:auto;margin:0 8px 0 0">Festive lights (Winter: Nov, Dec, Jan)</label><span class="hint">200 Christmas fairy lights: each streak day lights one more glowing bulb (no wires)</span></div>
+  <div class="row"><label for="festive" style="justify-content:flex-start"><input type="checkbox" id="festive" checked style="width:auto;margin:0 8px 0 0">Festive lights (Winter: Nov, Dec, Jan)</label><span class="hint">200 Christmas fairy lights: each streak day lights one more glowing bulb (no wires)</span>
+   <div id="w-preview" style="display:none;gap:6px;margin-top:8px;flex-wrap:wrap">
+    <button type="button" onclick="window.triggerSantaNow()" style="width:auto;font-size:.82rem;padding:4px 10px;border-radius:14px;background:#fff0f0;border:1px solid #e08a8a;color:#8c1d1d">🎅 Trigger Santa Now</button>
+    <button type="button" onclick="window.triggerGrinchNow()" style="width:auto;font-size:.82rem;padding:4px 10px;border-radius:14px;background:#eef9e8;border:1px solid #6ab849;color:#23570e">😈 Trigger Grinch Now</button>
+   </div></div>
   <button id="push">Push commit (water the tree)</button>
  </div>
 </div>
@@ -104,7 +108,8 @@ function calendar(){
  if(sm>=1&&sm<=3){se='spring';idx=sm-1}else if(sm>=4&&sm<=6){se='summer';idx=sm-4}else if(sm>=7&&sm<=9){se='autumn';idx=sm-7}else{se='winter';idx=(sm==10)?0:(sm==11)?1:2}
  return{se:se,t:Math.min(2.999,idx+(day-1)/dim),south:south,snow:true,festive:se=='winter'}}
 function applySeason(){var c=calendar();var prevSel=S._prevSel;S._prevSel=S.sel;S.season=c.se;S.t=c.t;S.snow=c.snow;S.festiveOn=document.getElementById('festive').checked&&c.festive;
- if(c.se=='winter'&&typeof W_GIFT!=='undefined'){if(W_GIFT.nextAt===0||prevSel!==S.sel){W_GIFT.visiting=false;W_GIFT.nextAt=performance.now()+1400}}
+ var wpEl=document.getElementById('w-preview');if(wpEl)wpEl.style.display=(c.se=='winter')?'flex':'none';
+ if(c.se=='winter'&&typeof W_GIFT!=='undefined'){if(W_GIFT.nextAt===0||prevSel!==S.sel){W_GIFT.visiting=false;W_GIFT.nextAt=performance.now()+1400;if(typeof W_GRINCH!=='undefined'){W_GRINCH.visiting=false;W_GRINCH.nextAt=0}}}
  var key=c.se,nm={spring:'Spring',summer:'Summer',autumn:'Autumn',winter:'Winter'}[c.se];
  document.getElementById('so').textContent=nm+' · '+PHASE[key][Math.min(2,Math.floor(c.t))];
  document.getElementById('sdesc').textContent=S.sel=='auto'?'From today’s date and your timezone ('+(TZ||'unknown')+(c.south?', southern hemisphere':'')+'). Winter: Nov, Dec, Jan with snowfall':'Preview only. Your real month is the automatic one';
@@ -1571,6 +1576,212 @@ var W_GIFT={
  ],
  placed:10,visiting:false,visitStart:0,visitDur:13500,visitNum:0,nextAt:0,intervalMs:0,dropped:false,sparkAt:0,lastNote:'',mode:'sleigh',teamBig:false
 };
+var W_GRINCH={
+ visiting:false,visitStart:0,visitDur:15000,visitNum:0,nextAt:0,intervalMs:0,stealCount:1,stolen1:false,stolen2:false,t1:null,t2:null,sparkAt:0,sparkX:0,sparkY:0,bagCount:0
+};
+function drawGrinch(ctx,x,footY,dir,walkPh,crouch,pose,grinAmt,carrySlot,bagCount,lookBack){
+ // Dr. Seuss Storybook Grinch (~108px tall): tall Z-bent shaggy green legs, high flared Santa coat, fine feathery white fur, curled brow & spindly hand!
+ ctx.save();ctx.translate(x,footY);
+ ctx.fillStyle='rgba(12,16,12,0.26)';ctx.beginPath();ctx.ellipse(0,1.6,20,4.0,0,0,TAU);ctx.fill();
+ ctx.scale(dir*1.60,1.60);
+ var tiptoe=(pose==='sneak'||pose==='sprint');
+ var stride=Math.sin(walkPh)*(tiptoe?4.8:3.2);
+ var liftL=tiptoe?Math.max(0,Math.sin(walkPh))*3.0:Math.max(0,Math.sin(walkPh))*1.1;
+ var liftR=tiptoe?Math.max(0,-Math.sin(walkPh))*3.0:Math.max(0,-Math.sin(walkPh))*1.1;
+ var bob=Math.abs(Math.sin(walkPh))*(tiptoe?1.6:0.9);
+ var cr=crouch||0;
+ function spikTrim(pts,col,shCol,rOut){
+  // Airy feathery Dr. Seuss fur band (crisp subtle rim, zero clunky balls)
+  var cxP=0,cyP=0;for(var c0=0;c0<pts.length;c0++){cxP+=pts[c0][0];cyP+=pts[c0][1]}cxP/=pts.length;cyP/=pts.length;
+  var rad=rOut||1.8;
+  ctx.fillStyle=shCol||'rgba(150,162,178,0.45)';
+  for(var i=0;i<pts.length;i++){
+   var a=pts[i],b=pts[(i+1)%pts.length],steps=4;
+   for(var s=0;s<steps;s++){
+    var px=a[0]+(b[0]-a[0])*(s/steps),py=a[1]+(b[1]-a[1])*(s/steps);
+    var ox=px-cxP,oy=py-cyP,ol=Math.hypot(ox,oy)||1;
+    ctx.beginPath();ctx.arc(px+(ox/ol)*0.35,py+(oy/ol)*0.35,rad*0.72,0,TAU);ctx.fill();
+   }
+  }
+  ctx.fillStyle=col||'#ffffff';
+  ctx.beginPath();
+  for(var j=0;j<pts.length;j++){if(j===0)ctx.moveTo(pts[j][0],pts[j][1]);else ctx.lineTo(pts[j][0],pts[j][1])}
+  ctx.closePath();ctx.fill();
+  for(var i2=0;i2<pts.length;i2++){
+   var a2=pts[i2],b2=pts[(i2+1)%pts.length],steps2=4;
+   for(var s2=0;s2<steps2;s2++){
+    var px2=a2[0]+(b2[0]-a2[0])*(s2/steps2),py2=a2[1]+(b2[1]-a2[1])*(s2/steps2);
+    ctx.beginPath();ctx.arc(px2,py2,rad*0.64,0,TAU);ctx.fill();
+    if(s2%2===1){
+     var ox2=px2-cxP,oy2=py2-cyP,ol2=Math.hypot(ox2,oy2)||1;
+     ctx.beginPath();
+     ctx.moveTo(px2-oy2/ol2*rad*0.36,py2+ox2/ol2*rad*0.36);
+     ctx.lineTo(px2+ox2/ol2*rad*1.28,py2+oy2/ol2*rad*1.28);
+     ctx.lineTo(px2+oy2/ol2*rad*0.36,py2-ox2/ol2*rad*0.36);
+     ctx.closePath();ctx.fill();
+    }
+   }
+  }
+ }
+
+ // 1. Tall skinny Z-bent shaggy green legs + sleek curled red elf shoes with fine cuffs & gold bells
+ var hipY=-25.5-bob+cr*3.0;
+ var legs=[
+  {hipX:-3.5,hipY:hipY,kneeX:1.2+stride*0.5,kneeY:-13.8-liftL*0.4,ankX:-6.5+stride*0.85,ankY:-2.6-liftL,back:true},
+  {hipX:2.0,hipY:hipY,kneeX:8.0-stride*0.5,kneeY:-14.5-liftR*0.4,ankX:0.5-stride*0.85,ankY:-2.4-liftR,back:false}
+ ];
+ legs.forEach(function(lg){
+  var darkG=lg.back?'#4a7d1e':'#5f9e29',litG=lg.back?'#599126':'#76ba36',inkG='#24400e';
+  // Slender bent-knee thigh & tapered shin
+  ctx.fillStyle=darkG;ctx.strokeStyle=inkG;ctx.lineWidth=0.85;ctx.lineJoin='round';
+  ctx.beginPath();
+  ctx.moveTo(lg.hipX-2.0,lg.hipY);
+  ctx.lineTo(lg.kneeX+2.0,lg.kneeY-1.0);
+  ctx.lineTo(lg.kneeX+2.6,lg.kneeY+0.6);
+  ctx.lineTo(lg.ankX+1.4,lg.ankY);
+  ctx.lineTo(lg.ankX-1.5,lg.ankY);
+  ctx.lineTo(lg.kneeX-1.0,lg.kneeY+0.4);
+  ctx.lineTo(lg.hipX-3.8,lg.hipY+1.6);
+  ctx.closePath();ctx.fill();ctx.stroke();
+  // Shaggy calf fur spikes along back of shin
+  ctx.fillStyle=litG;
+  ctx.beginPath();
+  ctx.moveTo(lg.ankX-1.4,lg.ankY-2.8);ctx.lineTo(lg.ankX-3.4,lg.ankY-4.6);ctx.lineTo(lg.ankX-1.0,lg.ankY-5.6);
+  ctx.lineTo(lg.ankX-3.0,lg.ankY-7.6);ctx.lineTo(lg.ankX-0.4,lg.ankY-8.6);ctx.lineTo(lg.kneeX-0.9,lg.kneeY+0.6);
+  ctx.closePath();ctx.fill();
+  // Sleek low-profile curled red slipper + neat thin fur cuff + small yellow bell
+  var sx=lg.ankX,sy=lg.ankY+2.4;
+  ctx.fillStyle=lg.back?'#a81e1e':'#cf2525';ctx.strokeStyle='#4a0d0d';ctx.lineWidth=0.85;
+  ctx.beginPath();
+  ctx.moveTo(sx-3.5,sy);
+  ctx.quadraticCurveTo(sx+3.2,sy+0.7,sx+10.5,sy-0.4);
+  ctx.bezierCurveTo(sx+14.0,sy-1.0,sx+14.5,sy-5.2,sx+11.2,sy-6.2);
+  ctx.quadraticCurveTo(sx+10.6,sy-3.0,sx+7.0,sy-2.4);
+  ctx.quadraticCurveTo(sx+3.8,sy-2.6,sx+1.5,sy-3.8);
+  ctx.lineTo(sx-3.2,sy-3.4);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#ffe047';ctx.strokeStyle='#9e7808';ctx.lineWidth=0.55;
+  ctx.beginPath();ctx.arc(sx+11.2,sy-6.2,1.25,0,TAU);ctx.fill();ctx.stroke();
+  spikTrim([[sx-3.4,sy-3.4],[sx-0.8,sy-4.0],[sx+1.6,sy-3.8],[sx+2.0,sy-2.4],[sx-0.8,sy-2.2],[sx-3.2,sy-2.4]],'#ffffff','#b8c2ce',1.05);
+ });
+
+ // 2. High perched hunched torso pivot (~42-deg sneaky lean)
+ ctx.translate(-0.5,hipY+1.0);
+ var lean=0.42+cr*0.20;
+ ctx.rotate(lean);
+
+ // Compact behind-back burlap sack when loot is stolen or sprinting away
+ if((bagCount||0)>0||pose==='sprint'){
+  var bSc=0.66+(bagCount||0)*0.22;
+  ctx.save();ctx.translate(-12.5,-10.5);ctx.rotate(-0.48);ctx.scale(bSc,bSc);
+  ctx.fillStyle='#8b6036';ctx.strokeStyle='#4d3116';ctx.lineWidth=0.95;
+  ctx.beginPath();ctx.moveTo(-1,-12);ctx.bezierCurveTo(-13,-9,-14,6,-5,12);ctx.bezierCurveTo(3,15,10,8,8,-2);ctx.bezierCurveTo(7,-8,3,-11,-1,-12);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillStyle='#9e7143';ctx.beginPath();ctx.arc(-4.0,2,3.8,0,TAU);ctx.fill();ctx.beginPath();ctx.arc(2.2,4,3.2,0,TAU);ctx.fill();
+  ctx.strokeStyle='#c92a2a';ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(-3.2,-11.5);ctx.lineTo(2.8,-11.5);ctx.stroke();
+  if((bagCount||0)>0){
+   ctx.fillStyle='#1c7ed6';ctx.fillRect(-3.2,-17.0,4.8,4.4);
+   ctx.fillStyle='#ffd43b';ctx.fillRect(-1.6,-17.0,1.6,4.4);
+  }
+  ctx.restore();
+ }
+
+ // 3. Flared Crimson Santa Coat + Wide Diagonal Black Belt + Feathery White Fur Trim
+ ctx.fillStyle='#c92525';ctx.strokeStyle='#4f0d0d';ctx.lineWidth=0.95;ctx.lineJoin='round';
+ ctx.beginPath();
+ ctx.moveTo(-16.0,-1.0);
+ ctx.bezierCurveTo(-14.2,-8.0,-11.5,-15.5,-7.2,-21.5);
+ ctx.lineTo(5.8,-22.8);
+ ctx.bezierCurveTo(10.0,-17.5,9.2,-8.0,8.2,-0.5);
+ ctx.quadraticCurveTo(-3.5,2.2,-16.0,-1.0);
+ ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='rgba(75,10,10,0.20)';
+ ctx.beginPath();ctx.moveTo(-14.2,-2.2);ctx.quadraticCurveTo(-7.5,-8.5,-4.5,-18.5);ctx.lineTo(-8.5,-17.5);ctx.quadraticCurveTo(-12.0,-9.5,-14.2,-2.2);ctx.fill();
+ // Wide angled black belt strapped around waist
+ ctx.fillStyle='#1b191e';ctx.strokeStyle='#0d0c10';ctx.lineWidth=0.75;
+ ctx.beginPath();ctx.moveTo(-13.2,-8.5);ctx.quadraticCurveTo(-2.5,-7.2,8.4,-9.5);ctx.lineTo(8.7,-13.4);ctx.quadraticCurveTo(-2.5,-10.8,-11.6,-12.4);ctx.closePath();ctx.fill();ctx.stroke();
+ // Feathery crisp white trim along coat hem & plush collar
+ spikTrim([[-16.2,-1.2],[-10.0,0.6],[-3.0,1.1],[3.5,0.6],[8.4,-0.6],[7.9,1.8],[1.0,2.5],[-7.5,2.2],[-15.8,1.2]],'#ffffff','#b8c2ce',1.75);
+ spikTrim([[-7.0,-21.0],[-2.2,-23.0],[3.0,-23.4],[6.8,-21.4],[5.8,-18.6],[0.5,-19.2],[-6.0,-18.4]],'#ffffff','#b8c2ce',1.65);
+
+ // 4. Expressive Dr. Seuss Grinch Head (rounded cheeky snout, thin wicked smirk, golden eye, brow curl & tall crumpled hat)
+ ctx.save();
+ ctx.translate(4.8,-24.2);
+ ctx.rotate(-lean*0.76);
+ if(lookBack)ctx.scale(-1,1);
+ ctx.fillStyle='#61a12b';ctx.strokeStyle='#24400e';ctx.lineWidth=0.85;ctx.lineJoin='round';
+ ctx.beginPath();
+ ctx.moveTo(-5.2,2.8);ctx.lineTo(-7.8,1.4);ctx.lineTo(-5.2,-1.0);ctx.lineTo(-7.2,-3.2);
+ ctx.bezierCurveTo(-5.5,-10.8,3.2,-13.5,8.8,-10.2);
+ ctx.bezierCurveTo(11.6,-9.2,15.2,-7.0,16.0,-5.8);
+ ctx.bezierCurveTo(16.6,-4.7,15.4,-3.4,14.2,-2.8);
+ ctx.bezierCurveTo(14.5,-0.5,11.6,1.6,7.4,1.6);
+ ctx.bezierCurveTo(3.8,1.6,1.0,1.2,-1.2,2.9);
+ ctx.closePath();ctx.fill();ctx.stroke();
+ // Cheek crease & rounded jowl curve
+ ctx.strokeStyle='#2d5012';ctx.lineWidth=0.7;
+ ctx.beginPath();ctx.moveTo(1.4,-1.8);ctx.quadraticCurveTo(0.2,-0.5,-0.6,0.8);ctx.moveTo(2.6,-0.6);ctx.lineTo(1.2,0.8);ctx.stroke();
+ // Small upturned nose tip + subtle whisker dots
+ ctx.fillStyle='#2a4a10';ctx.beginPath();ctx.ellipse(15.8,-5.8,1.2,0.85,0.2,0,TAU);ctx.fill();
+ ctx.fillStyle='#2a4a10';ctx.beginPath();ctx.arc(12.8,-4.2,0.4,0,TAU);ctx.arc(14.0,-3.8,0.4,0,TAU);ctx.fill();
+ // Clean thin Dr. Seuss curved grin + cheek dimple hook
+ var gC=1.8+(grinAmt!=null?grinAmt:1)*2.2;
+ ctx.strokeStyle='#1d360a';ctx.lineWidth=0.95;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(14.0,-2.9);ctx.quadraticCurveTo(9.4,0.2,4.4,-2.4-gC*0.32);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(3.8,-3.1-gC*0.28);ctx.quadraticCurveTo(4.6,-2.4-gC*0.28,5.1,-1.6-gC*0.28);ctx.stroke();
+ // Unobstructed golden cat-slit eye + arched brow + signature black hair curl spiral!
+ ctx.fillStyle='#f5cf38';ctx.strokeStyle='#1d330a';ctx.lineWidth=0.75;
+ ctx.beginPath();ctx.ellipse(9.6,-7.5,2.35,1.5,-0.22,0,TAU);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#14100e';ctx.beginPath();ctx.ellipse(10.2,-7.4,0.78,1.15,0,0,TAU);ctx.fill();
+ ctx.strokeStyle='#161a12';ctx.lineWidth=1.1;
+ ctx.beginPath();ctx.moveTo(6.4,-9.4);ctx.quadraticCurveTo(9.6,-8.2,12.6,-9.5);ctx.stroke();
+ // Iconic curled Grinch brow swirl sticking out clearly below hat brim
+ ctx.lineWidth=1.0;
+ ctx.beginPath();ctx.moveTo(7.8,-9.9);ctx.bezierCurveTo(6.0,-12.8,9.8,-13.6,10.2,-11.2);ctx.stroke();
+ // Tall crumpled red Santa hat with airy feathery fur brim & dangling pom-pom
+ spikTrim([[-6.8,-13.2],[-1.5,-15.6],[4.5,-15.6],[10.4,-13.2],[9.9,-11.4],[4.0,-13.0],[-1.8,-12.8],[-6.4,-11.2]],'#ffffff','#b8c2ce',1.45);
+ ctx.fillStyle='#c92525';ctx.strokeStyle='#571010';ctx.lineWidth=0.9;ctx.lineJoin='round';
+ ctx.beginPath();
+ ctx.moveTo(-4.8,-14.2);
+ ctx.bezierCurveTo(-5.8,-21.8,-2.0,-27.8,3.2,-27.2);
+ ctx.bezierCurveTo(7.4,-26.6,9.5,-20.5,9.0,-14.0);
+ ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.beginPath();
+ ctx.moveTo(-3.6,-24.6);ctx.quadraticCurveTo(-11.8,-26.2,-13.8,-19.8);ctx.quadraticCurveTo(-8.8,-19.0,-4.5,-21.2);ctx.closePath();ctx.fill();ctx.stroke();
+ spikTrim([[-15.2,-20.8],[-12.6,-21.4],[-11.8,-18.2],[-14.2,-17.6]],'#ffffff','#b8c2ce',1.55);
+ ctx.restore();
+
+ // 5. Extended Crimson Sleeve + Crisp White Cuff + Long Spindly Green Fingers gripping front of gift!
+ ctx.fillStyle='#c92525';ctx.strokeStyle='#4f0d0d';ctx.lineWidth=0.9;ctx.lineJoin='round';
+ var handX=16.5,handY=-11.5,fAng=0;
+ if(pose==='peek'){
+  handX=13.0;handY=-20.5+Math.sin(walkPh)*1.5;fAng=-0.4;
+ }else if(pose==='shhh'){
+  handX=12.5;handY=-28.0;fAng=-0.9;
+ }else if(pose==='sneak'){
+  handX=16.5;handY=-14.5+Math.sin(walkPh*1.6)*1.6;fAng=-0.15;
+ }else if(pose==='sprint'){
+  handX=-6.0;handY=-19.5;fAng=-2.2;
+ }
+ ctx.beginPath();
+ ctx.moveTo(-0.5,-19.5);ctx.lineTo(3.8,-19.2);
+ ctx.quadraticCurveTo(6.0,-13.5,handX-2.0,handY-1.6);
+ ctx.lineTo(handX-3.4,handY+2.2);
+ ctx.quadraticCurveTo(1.2,-11.8,-0.5,-19.5);
+ ctx.closePath();ctx.fill();ctx.stroke();
+ spikTrim([[handX-4.0,handY-2.4],[handX-1.2,handY-2.4],[handX-0.9,handY+2.6],[handX-3.8,handY+2.6]],'#ffffff','#b8c2ce',1.45);
+ ctx.save();ctx.translate(handX-0.2,handY);ctx.rotate(fAng);
+ if(carrySlot){
+  drawGiftBox(ctx,7.8,6.8,carrySlot.w*0.50,carrySlot.h*0.50,carrySlot.box,carrySlot.rib,1,carrySlot.pat,-0.22);
+ }
+ ctx.fillStyle='#63a62b';ctx.strokeStyle='#24400e';ctx.lineWidth=0.75;ctx.lineJoin='round';
+ ctx.beginPath();
+ ctx.moveTo(0,-1.6);ctx.lineTo(2.8,-5.8);ctx.lineTo(3.9,-5.4);ctx.lineTo(2.7,-1.4);
+ ctx.lineTo(9.8,-1.5);ctx.lineTo(10.0,-0.7);ctx.lineTo(3.6,-0.1);
+ ctx.lineTo(10.8,0.9);ctx.lineTo(10.6,1.7);ctx.lineTo(3.5,1.2);
+ ctx.lineTo(9.4,3.2);ctx.lineTo(9.0,3.9);ctx.lineTo(2.4,2.3);
+ ctx.lineTo(0,2.0);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.restore();
+ ctx.restore();
+}
 function drawGiftBox(ctx,cx,botY,w,h,boxCol,ribCol,popSc,pat,rot){
  var scG=popSc==null?1:popSc;if(scG<=0.02)return;
  ctx.save();ctx.translate(cx,botY);ctx.scale(scG,scG);if(rot)ctx.rotate(rot);
@@ -1834,14 +2045,18 @@ function drawElf(ctx,x,footY,dir,walkPh,hatCol,tunicCol,reachUp,carrySlot,carryL
  ctx.restore();
 }
 function updateWinterGifts(now){
- if(S.season!=='winter'){W_GIFT.visiting=false;return}
- if(W_GIFT.nextAt===0)W_GIFT.nextAt=now+1400;
- if(!W_GIFT.visiting&&now>=W_GIFT.nextAt){
+ if(S.season!=='winter'){W_GIFT.visiting=false;W_GRINCH.visiting=false;W_GRINCH.nextAt=0;return}
+ if(W_GIFT.nextAt===0)W_GIFT.nextAt=now+1500;
+ if(!W_GIFT.visiting&&!W_GRINCH.visiting&&now>=W_GIFT.nextAt){
   W_GIFT.visiting=true;W_GIFT.visitStart=now;W_GIFT.dropped=false;W_GIFT.visitNum++;
   var modes=['sleigh','rope','walk'];
   W_GIFT.mode=modes[(W_GIFT.visitNum===1)?0:Math.floor(Math.random()*modes.length)];
   var nextSlot=W_GIFT.slots[Math.min(W_GIFT.slots.length-1,W_GIFT.placed)];
   W_GIFT.teamBig=!!(nextSlot&&nextSlot.big);
+  // Fast live-demo cadence: Grinch sneaks in 45-60s after Santa arrives
+  var grinchDelayMs=(45+Math.random()*15)*1000;
+  W_GRINCH.intervalMs=grinchDelayMs;
+  W_GRINCH.nextAt=now+grinchDelayMs;
  }
  if(W_GIFT.visiting){
   var p=(now-W_GIFT.visitStart)/W_GIFT.visitDur;
@@ -1853,19 +2068,68 @@ function updateWinterGifts(now){
   }
   if(p>=1){
    W_GIFT.visiting=false;
-   // Random interval strictly between 5 and 10 minutes
-   var delayMs=(5+Math.random()*5)*60000;
-   W_GIFT.intervalMs=delayMs;
-   W_GIFT.nextAt=now+delayMs;
+   // Repeat Santa every 2.5 to 3.5 minutes (150-210s), safely after Grinch finishes
+   var delayMs=(150+Math.random()*60)*1000;
+   var nextCandidate=now+delayMs;
+   if(W_GRINCH.nextAt>now&&nextCandidate<W_GRINCH.nextAt+W_GRINCH.visitDur+30000){
+    nextCandidate=W_GRINCH.nextAt+W_GRINCH.visitDur+35000;
+   }
+   W_GIFT.intervalMs=nextCandidate-now;
+   W_GIFT.nextAt=nextCandidate;
+  }
+ }
+ // Grinch heist lifecycle (45-60s after Santa arrives in Nov, Dec, Jan: steals 1 or 2 gifts!)
+ if(!W_GRINCH.visiting&&!W_GIFT.visiting&&W_GRINCH.nextAt>0&&now>=W_GRINCH.nextAt){
+  W_GRINCH.visiting=true;W_GRINCH.visitStart=now;W_GRINCH.visitNum++;
+  W_GRINCH.stolen1=false;W_GRINCH.stolen2=false;W_GRINCH.bagCount=0;
+  var canSteal=Math.max(0,W_GIFT.placed);
+  var want=(canSteal>=4&&Math.random()<0.65)?2:Math.min(1,canSteal);
+  W_GRINCH.stealCount=want;
+  W_GRINCH.t1=want>=1?W_GIFT.slots[W_GIFT.placed-1]:null;
+  W_GRINCH.t2=want>=2?W_GIFT.slots[W_GIFT.placed-2]:null;
+  if(W_GIFT.nextAt<now+W_GRINCH.visitDur+25000){
+   W_GIFT.nextAt=now+W_GRINCH.visitDur+25000;
+  }
+ }
+ if(W_GRINCH.visiting){
+  var gp=(now-W_GRINCH.visitStart)/W_GRINCH.visitDur;
+  if(W_GRINCH.stealCount>=1&&gp>=0.47&&!W_GRINCH.stolen1){
+   W_GRINCH.stolen1=true;W_GRINCH.bagCount=1;
+   W_GIFT.placed=Math.max(0,W_GIFT.placed-1);
+   if(W_GRINCH.t1){W_GRINCH.sparkAt=now;W_GRINCH.sparkX=W_GRINCH.t1.x;W_GRINCH.sparkY=W_GRINCH.t1.y-W_GRINCH.t1.h*0.5}
+  }
+  if(W_GRINCH.stealCount>=2&&gp>=0.65&&!W_GRINCH.stolen2){
+   W_GRINCH.stolen2=true;W_GRINCH.bagCount=2;
+   W_GIFT.placed=Math.max(0,W_GIFT.placed-1);
+   if(W_GRINCH.t2){W_GRINCH.sparkAt=now;W_GRINCH.sparkX=W_GRINCH.t2.x;W_GRINCH.sparkY=W_GRINCH.t2.y-W_GRINCH.t2.h*0.5}
+  }
+  if(gp>=1){
+   W_GRINCH.visiting=false;
+   W_GRINCH.nextAt=0;
   }
  }
  var shEl=document.getElementById('sh');
  if(shEl){
-  var remMs=Math.max(0,W_GIFT.nextAt-now),remMin=Math.ceil(remMs/60000);
+  function fmtWait(ms){var s=Math.max(1,Math.ceil(ms/1000));return s<60?(s+'s'):(Math.floor(s/60)+'m'+(s%60?' '+(s%60)+'s':''))}
   var mTag=S.t<1?'❄️ Nov':(S.t<2?'🎅 Dec':'🎁 Jan');
-  var modeLabel=W_GIFT.mode==='sleigh'?'flying his Reindeer Sleigh!':(W_GIFT.mode==='rope'?'rappelling down a rope!':'walking in with the Elves!');
-  var bigNote=W_GIFT.teamBig?' (2 Elves carrying a HUGE gift — oops, watch them tumble & stack it!)':' Stacking gifts around, in front & on the pot!';
-  var statusMsg=W_GIFT.visiting?(mTag+': Santa is '+modeLabel+bigNote):(mTag+': '+W_GIFT.placed+' gifts stacked · Next random Santa visit (5–10m) in ~'+(remMin>0?remMin+'m':'<1m'));
+  var statusMsg='';
+  if(W_GRINCH.visiting){
+   var gpNow=(now-W_GRINCH.visitStart)/W_GRINCH.visitDur;
+   var nStolen=W_GRINCH.stealCount;
+   statusMsg=gpNow<0.38
+    ?('😈 '+mTag.slice(2)+': Shhh! The Grinch is tiptoeing in with his Santa coat to steal '+nStolen+(nStolen===1?' gift!':' gifts!'))
+    :(gpNow<0.74
+     ?('😈 '+mTag.slice(2)+': Snatch! The Grinch stuffed '+W_GRINCH.bagCount+' of '+nStolen+' stolen '+(nStolen===1?'gift':'gifts')+' into his sack!')
+     :('😈 '+mTag.slice(2)+': Hehehe! The Grinch is tiptoe-sprinting away with '+W_GRINCH.bagCount+' stolen '+(W_GRINCH.bagCount===1?'gift!':'gifts!')));
+  }else if(W_GIFT.visiting){
+   var modeLabel=W_GIFT.mode==='sleigh'?'flying his Reindeer Sleigh!':(W_GIFT.mode==='rope'?'rappelling down a rope!':'walking in with the Elves!');
+   var bigNote=W_GIFT.teamBig?' (2 Elves carrying a HUGE gift — oops, watch them tumble & stack it!)':' Stacking gifts around, in front & on the pot!';
+   statusMsg=mTag+': Santa is '+modeLabel+bigNote;
+  }else{
+   var gWait=W_GRINCH.nextAt>now?(' · Grinch sneaks in ~'+fmtWait(W_GRINCH.nextAt-now)):'';
+   var sWait=W_GIFT.nextAt>now?fmtWait(W_GIFT.nextAt-now):'soon';
+   statusMsg=mTag+': '+W_GIFT.placed+' gifts stacked · Next Santa in ~'+sWait+gWait;
+  }
   if(W_GIFT.lastNote!==statusMsg){W_GIFT.lastNote=statusMsg;shEl.textContent=statusMsg}
  }
 }
@@ -2532,6 +2796,68 @@ function frame(now){
     drawElf(X,e2x,e2y,flip?1:-1,e2Walk,'#2b7a3d','#c92a2a',e2Reach,e2Carry,false);
    }
   }
+  // 5. Storybook Grinch Heist (7-8 min after Santa comes in Nov, Dec, Jan: tiptoe sneak -> Shhh/rub hands -> steal 1 or 2 gifts -> tiptoe sprint off!)
+  if(W_GRINCH.sparkAt>0&&(now-W_GRINCH.sparkAt)<900){
+   var gspT=(now-W_GRINCH.sparkAt)/900;
+   X.save();X.globalAlpha=1-gspT;X.fillStyle='#86efac';
+   for(var gk=0;gk<6;gk++){
+    var ga=gk*TAU/6-gspT*2.5;
+    X.beginPath();X.arc(W_GRINCH.sparkX+Math.cos(ga)*(6+gspT*20),W_GRINCH.sparkY+Math.sin(ga)*(6+gspT*20)-gspT*14,2.4*(1-gspT),0,TAU);X.fill();
+   }
+   X.restore();
+  }
+  if(W_GRINCH.visiting){
+   var gp=(now-W_GRINCH.visitStart)/W_GRINCH.visitDur;
+   var gFlip=(W_GRINCH.visitNum%2===1);
+   var t1=W_GRINCH.t1||{x:600,y:720,w:36,h:24,box:'#c92a2a',rib:'#ffd43b',pat:'stripe'};
+   var t2=W_GRINCH.t2||t1;
+   var gStart=gFlip?(CW+100):-100,gStop=gFlip?Math.max(610,t1.x+42):Math.min(470,t1.x-42),gEnd=gStart;
+   var gx=gStop,gy=727,gDir=gFlip?-1:1,gWalk=gp*70,gCrouch=0.1,gPose='sneak',gGrin=0.6,gCarry=null,gLookBack=false;
+   if(gp<0.24){
+    // Tiptoe creep onto scene
+    var q1=gp/0.24,e1=1-Math.pow(1-q1,2);
+    gx=gStart+(gStop-gStart)*e1;gPose='sneak';gCrouch=0.18;gGrin=0.55;
+   }else if(gp<0.38){
+    // Peek behind pot/piles, "Shhh!" & rub hands gleefully
+    var q2=(gp-0.24)/0.14;
+    gx=gStop;gWalk=now*0.012;gCrouch=0.35;gGrin=1.0;
+    gPose=q2<0.55?'shhh':'peek';
+    gDir=t1.x>=gx?1:-1;
+   }else if(gp<0.56){
+    // Grab gift #1 and stuff into sack
+    var q3=(gp-0.38)/0.18,grabX=t1.x+(t1.x>=gStop?-30:30);
+    if(q3<0.50){
+     var qs=q3/0.50;gx=gStop+(grabX-gStop)*qs;gDir=t1.x>=gx?1:-1;gPose='grab';gCrouch=0.25;
+    }else{
+     gx=grabX;gDir=t1.x>=gx?1:-1;gPose='grab';gCrouch=0.15;
+     gCarry=(q3<0.78)?t1:null;
+    }
+    gGrin=1.0;
+   }else if(gp<0.74){
+    // If stealing 2 gifts, dart to gift #2 and stuff it; else tie sack & gloat
+    var q4=(gp-0.56)/0.18;
+    if(W_GRINCH.stealCount>=2&&W_GRINCH.t2){
+     var prevX=t1.x+(t1.x>=gStop?-30:30),grab2X=t2.x+(t2.x>=prevX?-30:30);
+     if(q4<0.45){
+      var qm=q4/0.45;gx=prevX+(grab2X-prevX)*qm;gDir=t2.x>=gx?1:-1;gPose='sneak';gWalk=gp*95;gCrouch=0.25;
+     }else{
+      gx=grab2X;gDir=t2.x>=gx?1:-1;gPose='grab';gCrouch=0.15;
+      gCarry=(q4<0.78)?t2:null;
+     }
+    }else{
+     gx=t1.x+(t1.x>=gStop?-30:30);gDir=gFlip?1:-1;gPose='peek';gWalk=now*0.016;gCrouch=0.12;
+    }
+    gGrin=1.0;
+   }else{
+    // Tiptoe-sprint getaway clutching bulging sack + sneaky look back!
+    var q5=(gp-0.74)/0.26,e5=q5*q5;
+    var departX=(W_GRINCH.stealCount>=2&&W_GRINCH.t2)?(t2.x+(t2.x>=gStop?-30:30)):(t1.x+(t1.x>=gStop?-30:30));
+    gx=departX+(gEnd-departX)*e5;
+    gDir=gEnd>=departX?1:-1;gPose='sprint';gWalk=gp*118;gCrouch=0.22;gGrin=1.0;
+    gLookBack=(q5<0.55);
+   }
+   drawGrinch(X,gx,gy,gDir,gWalk,gCrouch,gPose,gGrin,gCarry,W_GRINCH.bagCount,gLookBack);
+  }
  }
  wet=wet.filter(function(w){w.y+=14;return w.y<M+PH});
  wet.forEach(function(w){X.fillStyle='rgba(124,196,242,.85)';X.fillRect(w.x,w.y,3,14)});
@@ -2693,6 +3019,17 @@ function start(){
   document.getElementById('o1').textContent=S.contrib;document.getElementById('o2').textContent=S.streak;document.getElementById('o3').textContent=0;
   if(!reduce)for(var i=0;i<30;i++)wet.push({x:M+Math.random()*PW,y:Math.random()*-120});
   refresh()});
+ window.triggerSantaNow=function(){
+  if(S.season!=='winter')window.setSeasonMonth('12');
+  W_GRINCH.visiting=false;
+  W_GIFT.visiting=false;W_GIFT.nextAt=performance.now()+50;
+ };
+ window.triggerGrinchNow=function(){
+  if(S.season!=='winter')window.setSeasonMonth('12');
+  W_GIFT.visiting=false;
+  if(W_GIFT.placed<2)W_GIFT.placed=10;
+  W_GRINCH.visiting=false;W_GRINCH.nextAt=performance.now()+50;
+ };
  requestAnimationFrame(frame);
 }
 Object.keys(SRC).forEach(function(k){var i=new Image();i.onload=function(){I[k]=i;if(--left==0)start()};i.src=SRC[k]});

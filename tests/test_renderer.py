@@ -105,7 +105,7 @@ class TestBonsaiRenderer(unittest.TestCase):
     def test_winter_santa_elves_and_gifts_render_seamlessly(self):
         from PIL import Image
         renderer = BonsaiRenderer(BonsaiState(contrib=900, streak=60, inactive=0, season="winter", festive=True))
-        for mode in ("walk", "rope", "sleigh", "team"):
+        for mode in ("walk", "rope", "sleigh", "team", "grinch"):
             c0 = Image.new("RGBA", (renderer.cw, renderer.ch), (0, 0, 0, 0))
             c_mid = Image.new("RGBA", (renderer.cw, renderer.ch), (0, 0, 0, 0))
             renderer._draw_seasonal_visitors(c0, 0.0, 0.0, winter_mode=mode)
@@ -114,6 +114,12 @@ class TestBonsaiRenderer(unittest.TestCase):
             arr_mid = np.array(c_mid)
             self.assertGreater(int((arr0[:, :, 3] > 0).sum()), 0)
             self.assertGreater(int((arr_mid[:, :, 3] > 0).sum()), int((arr0[:, :, 3] > 0).sum()))
+        # Grinch mode steals 1 or 2 gifts after sneaking in, leaving fewer gifts at t_norm=0.80 while off-screen at 0.98
+        c_before = Image.new("RGBA", (renderer.cw, renderer.ch), (0, 0, 0, 0))
+        c_after = Image.new("RGBA", (renderer.cw, renderer.ch), (0, 0, 0, 0))
+        renderer._draw_seasonal_visitors(c_before, 0.0, 0.0, winter_mode="grinch")
+        renderer._draw_seasonal_visitors(c_after, 0.98, 0.0, winter_mode="grinch")
+        self.assertLess(int((np.array(c_after)[:, :, 3] > 0).sum()), int((np.array(c_before)[:, :, 3] > 0).sum()))
         f0 = np.array(renderer.render_frame(0.0))
         f1 = np.array(renderer.render_frame(1.0))
         self.assertTrue(np.array_equal(f0, f1))

@@ -1588,6 +1588,209 @@ class BonsaiRenderer:
             gp = up(12.0, arm_y + 2.5)
             self._draw_gift_box(draw, gp[0], gp[1], carry_slot[2], carry_slot[3], carry_slot[4], carry_slot[5], 0.78, carry_slot[6])
 
+    def _draw_grinch(
+        self,
+        draw: ImageDraw.ImageDraw,
+        x: float,
+        foot_y: float,
+        direction: int = 1,
+        walk_ph: float = 0.0,
+        crouch: float = 0.0,
+        pose: str = "sneak",
+        grin_amt: float = 1.0,
+        carry_slot: Optional[tuple] = None,
+        bag_count: int = 0,
+        look_back: bool = False,
+        overlay_img: Optional[Image.Image] = None,
+    ):
+        """Draw the Dr. Seuss storybook Grinch (~108px tall): tall Z-bent shaggy green legs, high flared Santa coat, fine fur, curled brow & spindly claws."""
+        d = 1.60 if direction >= 0 else -1.60
+        tiptoe = pose in ("sneak", "sprint")
+        stride = math.sin(walk_ph) * (4.8 if tiptoe else 3.2)
+        lift_l = max(0.0, math.sin(walk_ph)) * (3.0 if tiptoe else 1.1)
+        lift_r = max(0.0, -math.sin(walk_ph)) * (3.0 if tiptoe else 1.1)
+        bob = abs(math.sin(walk_ph)) * (1.6 if tiptoe else 0.9)
+        cr = crouch or 0.0
+
+        draw.ellipse([x - 32, foot_y - 6, x + 32, foot_y + 7], fill=(12, 16, 12, 68))
+
+        def gp_pt(lx: float, ly: float) -> Tuple[float, float]:
+            return (x + lx * d, foot_y + ly * 1.60)
+
+        def spik_poly(pt_fn, pts: List[Tuple[float, float]], col, outline=(184, 194, 206, 255), r_out: float = 1.8):
+            cx_p = sum(p[0] for p in pts) / len(pts)
+            cy_p = sum(p[1] for p in pts) / len(pts)
+            base_pts = [pt_fn(p[0], p[1]) for p in pts]
+            sc_f = 1.60
+            for i in range(len(pts)):
+                a, b = pts[i], pts[(i + 1) % len(pts)]
+                for s_i in range(4):
+                    px = a[0] + (b[0] - a[0]) * (s_i / 4.0)
+                    py = a[1] + (b[1] - a[1]) * (s_i / 4.0)
+                    ox, oy = px - cx_p, py - cy_p
+                    ol = math.hypot(ox, oy) or 1.0
+                    cx0, cy0 = pt_fn(px + (ox / ol) * 0.35, py + (oy / ol) * 0.35)
+                    rr = r_out * 0.72 * sc_f
+                    draw.ellipse([cx0 - rr, cy0 - rr, cx0 + rr, cy0 + rr], fill=outline)
+            draw.polygon(base_pts, fill=col)
+            for i in range(len(pts)):
+                a, b = pts[i], pts[(i + 1) % len(pts)]
+                for s_i in range(4):
+                    px = a[0] + (b[0] - a[0]) * (s_i / 4.0)
+                    py = a[1] + (b[1] - a[1]) * (s_i / 4.0)
+                    cx0, cy0 = pt_fn(px, py)
+                    rr = r_out * 0.64 * sc_f
+                    draw.ellipse([cx0 - rr, cy0 - rr, cx0 + rr, cy0 + rr], fill=col)
+                    if s_i % 2 == 1:
+                        ox, oy = px - cx_p, py - cy_p
+                        ol = math.hypot(ox, oy) or 1.0
+                        ux, uy = ox / ol, oy / ol
+                        draw.polygon([
+                            pt_fn(px - uy * r_out * 0.36, py + ux * r_out * 0.36),
+                            pt_fn(px + ux * r_out * 1.28, py + uy * r_out * 1.28),
+                            pt_fn(px + uy * r_out * 0.36, py - ux * r_out * 0.36),
+                        ], fill=col)
+
+        # 1. Tall skinny Z-bent shaggy green legs + sleek curled red bell slippers
+        hip_y = -25.5 - bob + cr * 3.0
+        legs = [
+            (-3.5, hip_y, 1.2 + stride * 0.5, -13.8 - lift_l * 0.4, -6.5 + stride * 0.85, -2.6 - lift_l, True),
+            (2.0, hip_y, 8.0 - stride * 0.5, -14.5 - lift_r * 0.4, 0.5 - stride * 0.85, -2.4 - lift_r, False),
+        ]
+        for hx, hy, kx, ky, ax, ay, is_back in legs:
+            dark_g = (74, 125, 30, 255) if is_back else (95, 158, 41, 255)
+            lit_g = (89, 145, 38, 255) if is_back else (118, 186, 54, 255)
+            ink_g = (36, 64, 14, 255)
+            leg_poly = [
+                gp_pt(hx - 2.0, hy), gp_pt(kx + 2.0, ky - 1.0), gp_pt(kx + 2.6, ky + 0.6),
+                gp_pt(ax + 1.4, ay), gp_pt(ax - 1.5, ay), gp_pt(kx - 1.0, ky + 0.4), gp_pt(hx - 3.8, hy + 1.6),
+            ]
+            draw.polygon(leg_poly, fill=dark_g, outline=ink_g)
+            draw.polygon([
+                gp_pt(ax - 1.4, ay - 2.8), gp_pt(ax - 3.4, ay - 4.6), gp_pt(ax - 1.0, ay - 5.6),
+                gp_pt(ax - 3.0, ay - 7.6), gp_pt(ax - 0.4, ay - 8.6), gp_pt(kx - 0.9, ky + 0.6),
+            ], fill=lit_g)
+            sx, sy = ax, ay + 2.4
+            shoe_col = (168, 30, 30, 255) if is_back else (207, 37, 37, 255)
+            shoe_poly = [
+                gp_pt(sx - 3.5, sy), gp_pt(sx + 3.2, sy + 0.7), gp_pt(sx + 10.5, sy - 0.4),
+                gp_pt(sx + 14.0, sy - 1.8), gp_pt(sx + 13.8, sy - 5.2), gp_pt(sx + 11.2, sy - 6.2),
+                gp_pt(sx + 9.2, sy - 3.0), gp_pt(sx + 6.5, sy - 2.4), gp_pt(sx + 1.5, sy - 3.8), gp_pt(sx - 3.2, sy - 3.4),
+            ]
+            draw.polygon(shoe_poly, fill=shoe_col, outline=(74, 13, 13, 255))
+            bx, by = gp_pt(sx + 11.2, sy - 6.2)
+            draw.ellipse([bx - 2.0, by - 2.0, bx + 2.0, by + 2.0], fill=(255, 224, 71, 255), outline=(158, 120, 8, 255))
+            spik_poly(gp_pt, [(sx - 3.4, sy - 3.4), (sx - 0.8, sy - 4.0), (sx + 1.6, sy - 3.8), (sx + 2.0, sy - 2.4), (sx - 0.8, sy - 2.2), (sx - 3.2, sy - 2.4)], (255, 255, 255, 255), r_out=1.05)
+
+        # 2. High perched hunched torso pivot (~42-deg forward sneaky lean)
+        lean = 0.42 + cr * 0.20
+        ct, st = math.cos(lean), math.sin(lean)
+        ox, oy = -0.5, hip_y + 1.0
+
+        def up(lx: float, ly: float) -> Tuple[float, float]:
+            rx = lx * ct - ly * st
+            ry = lx * st + ly * ct
+            return (x + (ox + rx) * d, foot_y + (oy + ry) * 1.60)
+
+        def uoval(lx: float, ly: float, rx: float, ry: float, n: int = 12) -> List[Tuple[float, float]]:
+            return [up(lx + math.cos(i * TAU / n) * rx, ly + math.sin(i * TAU / n) * ry) for i in range(n)]
+
+        if bag_count > 0 or pose == "sprint":
+            b_sc = 0.66 + bag_count * 0.22
+            sack_poly = [
+                up(-12.5 - 1.0 * b_sc, -10.5 - 12.0 * b_sc),
+                up(-12.5 - 12.5 * b_sc, -10.5 - 3.0 * b_sc),
+                up(-12.5 - 11.0 * b_sc, -10.5 + 9.0 * b_sc),
+                up(-12.5 - 2.0 * b_sc, -10.5 + 12.0 * b_sc),
+                up(-12.5 + 7.5 * b_sc, -10.5 + 7.0 * b_sc),
+                up(-12.5 + 8.0 * b_sc, -10.5 - 3.0 * b_sc),
+                up(-12.5 + 3.0 * b_sc, -10.5 - 11.0 * b_sc),
+            ]
+            draw.polygon(sack_poly, fill=(139, 96, 54, 255), outline=(77, 49, 22, 255))
+            draw.polygon(uoval(-12.5 - 4.0 * b_sc, -10.5 + 2.0 * b_sc, 3.8 * b_sc, 3.6 * b_sc), fill=(158, 113, 67, 255))
+            draw.line([up(-12.5 - 3.2 * b_sc, -10.5 - 11.5 * b_sc), up(-12.5 + 2.8 * b_sc, -10.5 - 11.5 * b_sc)], fill=(201, 42, 42, 255), width=2)
+            if bag_count > 0:
+                draw.polygon([
+                    up(-12.5 - 3.2 * b_sc, -10.5 - 17.0 * b_sc),
+                    up(-12.5 + 1.8 * b_sc, -10.5 - 17.0 * b_sc),
+                    up(-12.5 + 1.8 * b_sc, -10.5 - 12.2 * b_sc),
+                    up(-12.5 - 3.2 * b_sc, -10.5 - 12.2 * b_sc),
+                ], fill=(28, 126, 214, 255), outline=(20, 40, 80, 255))
+
+        # 3. Flared Crimson Santa Coat + Wide Diagonal Black Belt + Feathery White Fur Trim
+        coat_poly = [
+            up(-16.0, -1.0), up(-14.2, -8.0), up(-11.5, -15.5), up(-7.2, -21.5),
+            up(5.8, -22.8), up(9.5, -17.5), up(9.2, -8.0), up(8.2, -0.5), up(-3.5, 2.2),
+        ]
+        draw.polygon(coat_poly, fill=(201, 37, 37, 255), outline=(79, 13, 13, 255))
+        draw.polygon([up(-13.2, -8.5), up(-2.5, -7.2), up(8.4, -9.5), up(8.7, -13.4), up(-2.5, -10.8), up(-11.6, -12.4)], fill=(27, 25, 30, 255), outline=(13, 12, 16, 255))
+        spik_poly(up, [(-16.2, -1.2), (-10.0, 0.6), (-3.0, 1.1), (3.5, 0.6), (8.4, -0.6), (7.9, 1.8), (1.0, 2.5), (-7.5, 2.2), (-15.8, 1.2)], (255, 255, 255, 255), r_out=1.75)
+        spik_poly(up, [(-7.0, -21.0), (-2.2, -23.0), (3.0, -23.4), (6.8, -21.4), (5.8, -18.6), (0.5, -19.2), (-6.0, -18.4)], (255, 255, 255, 255), r_out=1.65)
+
+        # 4. Expressive Dr. Seuss Grinch Head + Curled Brow + Tall Crumpled Hat
+        hx_dir = -1.0 if look_back else 1.0
+        h_rot = -lean * 0.76
+        ch, sh_ang = math.cos(h_rot), math.sin(h_rot)
+
+        def hp(lx: float, ly: float) -> Tuple[float, float]:
+            px, py = lx * hx_dir, ly
+            rx = px * ch - py * sh_ang
+            ry = px * sh_ang + py * ch
+            return up(4.8 + rx, -24.2 + ry)
+
+        def hoval(lx: float, ly: float, rx: float, ry: float, n: int = 12) -> List[Tuple[float, float]]:
+            return [hp(lx + math.cos(i * TAU / n) * rx, ly + math.sin(i * TAU / n) * ry) for i in range(n)]
+
+        head_poly = [
+            hp(-5.2, 2.8), hp(-7.8, 1.4), hp(-5.2, -1.0), hp(-7.2, -3.2),
+            hp(-4.2, -9.2), hp(1.5, -11.8), hp(8.6, -10.2), hp(13.8, -7.8),
+            hp(16.0, -5.8), hp(14.2, -2.8), hp(12.2, 0.2), hp(7.4, 1.6), hp(2.0, 1.4), hp(-1.2, 2.9),
+        ]
+        draw.polygon(head_poly, fill=(97, 161, 43, 255), outline=(36, 64, 14, 255))
+        draw.line([hp(1.4, -1.8), hp(-0.6, 0.8)], fill=(45, 80, 18, 255), width=1)
+        draw.polygon(hoval(15.8, -5.8, 1.2, 0.85, 8), fill=(42, 74, 16, 255))
+        g_c = 1.8 + max(0.0, min(1.0, grin_amt)) * 2.2
+        draw.line([hp(14.0, -2.9), hp(9.4, -0.3), hp(4.4, -2.4 - g_c * 0.32)], fill=(29, 54, 10, 255), width=2)
+        draw.polygon(hoval(9.6, -7.5, 2.35, 1.5, 10), fill=(245, 207, 56, 255), outline=(29, 51, 10, 255))
+        draw.polygon(hoval(10.2, -7.4, 0.78, 1.15, 8), fill=(20, 16, 14, 255))
+        draw.line([hp(6.4, -9.4), hp(9.6, -8.2), hp(12.6, -9.5)], fill=(22, 26, 18, 255), width=2)
+        draw.line([hp(7.8, -9.9), hp(6.5, -12.8), hp(9.8, -12.6)], fill=(22, 26, 18, 255), width=2)
+
+        spik_poly(hp, [(-6.8, -13.2), (-1.5, -15.6), (4.5, -15.6), (10.4, -13.2), (9.9, -11.4), (4.0, -13.0), (-1.8, -12.8), (-6.4, -11.2)], (255, 255, 255, 255), r_out=1.45)
+        draw.polygon([hp(-4.8, -14.2), hp(-5.0, -22.2), hp(2.2, -27.2), hp(7.8, -22.0), hp(9.0, -14.0)], fill=(201, 37, 37, 255), outline=(87, 16, 16, 255))
+        draw.polygon([hp(-3.6, -24.6), hp(-11.8, -25.2), hp(-13.8, -19.8), hp(-4.5, -21.2)], fill=(201, 37, 37, 255), outline=(87, 16, 16, 255))
+        spik_poly(hp, [(-15.2, -20.8), (-12.6, -21.4), (-11.8, -18.2), (-14.2, -17.6)], (255, 255, 255, 255), r_out=1.55)
+
+        # 5. Extended Crimson Sleeve + Crisp White Cuff + Spindly Green Fingers gripping front of gift
+        hand_x, hand_y, f_ang = 16.5, -11.5, 0.0
+        if pose == "peek":
+            hand_x, hand_y, f_ang = 13.0, -20.5 + math.sin(walk_ph) * 1.5, -0.4
+        elif pose == "shhh":
+            hand_x, hand_y, f_ang = 12.5, -28.0, -0.9
+        elif pose == "sneak":
+            hand_x, hand_y, f_ang = 16.5, -14.5 + math.sin(walk_ph * 1.6) * 1.6, -0.15
+        elif pose == "sprint":
+            hand_x, hand_y, f_ang = -6.0, -19.5, -2.2
+
+        sleeve_poly = [up(-0.5, -19.5), up(3.8, -19.2), up(hand_x - 2.0, hand_y - 1.6), up(hand_x - 3.4, hand_y + 2.2), up(1.2, -11.8)]
+        draw.polygon(sleeve_poly, fill=(201, 37, 37, 255), outline=(79, 13, 13, 255))
+        spik_poly(up, [(hand_x - 4.0, hand_y - 2.4), (hand_x - 1.2, hand_y - 2.4), (hand_x - 0.9, hand_y + 2.6), (hand_x - 3.8, hand_y + 2.6)], (255, 255, 255, 255), r_out=1.45)
+
+        cf, sf = math.cos(f_ang), math.sin(f_ang)
+        def fp(lx: float, ly: float) -> Tuple[float, float]:
+            return up((hand_x - 0.2) + lx * cf - ly * sf, hand_y + lx * sf + ly * cf)
+
+        if carry_slot is not None:
+            gp_c = fp(7.8, 6.8)
+            self._draw_gift_box(draw, gp_c[0], gp_c[1], carry_slot[2], carry_slot[3], carry_slot[4], carry_slot[5], 0.70, carry_slot[6], -0.22, overlay_img)
+        hand_poly = [
+            fp(0.0, -1.6), fp(2.8, -5.8), fp(3.9, -5.4), fp(2.7, -1.4),
+            fp(9.8, -1.5), fp(10.0, -0.7), fp(3.6, -0.1),
+            fp(10.8, 0.9), fp(10.6, 1.7), fp(3.5, 1.2),
+            fp(9.4, 3.2), fp(9.0, 3.9), fp(2.4, 2.3), fp(0.0, 2.0),
+        ]
+        draw.polygon(hand_poly, fill=(99, 166, 43, 255), outline=(36, 64, 14, 255))
+
     def _draw_uguisu(
         self,
         draw: ImageDraw.ImageDraw,
@@ -1881,202 +2084,261 @@ class BonsaiRenderer:
             ]
             n_gifts = max(10, min(len(gift_slots), 10 + self.state.streak // 4))
             seed_sum = sum(ord(c) for c in self.state.username) + self.state.contrib
-            team_big = (winter_mode == "team") or (winter_mode is None and (seed_sum % 4 == 1))
-            vis_slots = [slot for idx_g, slot in enumerate(gift_slots[:n_gifts]) if not (team_big and idx_g == 12 and t_norm < 0.72)]
+            is_grinch = (winter_mode == "grinch") or (winter_mode is None and (seed_sum % 4 == 3))
+            team_big = (winter_mode == "team") or (winter_mode is None and not is_grinch and (seed_sum % 4 == 1))
+            steal_count = 2 if (is_grinch and n_gifts >= 4 and (seed_sum % 2 == 0)) else (1 if is_grinch else 0)
+            if is_grinch:
+                hidden_idxs = set()
+                if steal_count >= 1 and t_norm >= 0.47:
+                    hidden_idxs.add(n_gifts - 1)
+                if steal_count >= 2 and t_norm >= 0.65:
+                    hidden_idxs.add(n_gifts - 2)
+                vis_slots = [slot for idx_g, slot in enumerate(gift_slots[:n_gifts]) if idx_g not in hidden_idxs]
+            else:
+                vis_slots = [slot for idx_g, slot in enumerate(gift_slots[:n_gifts]) if not (team_big and idx_g == 12 and t_norm < 0.72)]
             vis_slots.sort(key=lambda s: s[7])
             for slot in vis_slots:
                 self._draw_gift_box(draw, slot[0], slot[1], slot[2], slot[3], slot[4], slot[5], 1.0, slot[6], slot[8], vis_img)
 
-            # Wooden ladder + Santa (walk / rope / sleigh) + Ladder or 2-Elf Big Gift Tumble
+            # Wooden ladder + Santa (walk / rope / sleigh) + Elves OR Storybook Grinch heist
             if t_norm < 0.96:
                 foot_y = ground_y + 10
-                w_mode = "sleigh" if winter_mode == "team" else (winter_mode or ("sleigh", "rope", "walk")[seed_sum % 3])
-                l_bot_x, l_top_x = mx0 + 191.0, mx0 + 155.0
-                l_bot_y, l_top_y = float(foot_y - 2), float(pot_top_y - 3)
-                if not team_big and 0.20 <= t_norm <= 0.74:
-                    self._draw_wooden_ladder(draw, l_bot_x, l_bot_y, l_top_x, l_top_y)
-
-                s_front = (mx0 + 60.0) if team_big else (mx0 - 65.0)
-                s_drop = 0.72 if team_big else 0.52
-                s_slot = gift_slots[1] if team_big else gift_slots[2]
-                if w_mode == "rope":
-                    rope_x, front_x = mx0 - 295.0, s_front
-                    s_bend, s_wave, s_walk, s_carry = 0.0, None, 0.0, (s_slot if t_norm < s_drop else None)
-                    if t_norm < 0.28:
-                        qr = t_norm / 0.28
-                        sy = -75.0 + (foot_y + 75.0) * (1.0 - (1.0 - qr) ** 2.0)
-                        sx = rope_x + math.sin(qr * TAU) * 5.0
-                        s_wave = "rope"
-                        self._draw_festive_rope(draw, rope_x, 0.0, sx + 12.0, sy - 81.0)
-                    elif t_norm < 0.66:
-                        q2 = (t_norm - 0.28) / 0.38
-                        self._draw_festive_rope(draw, rope_x, 0.0, rope_x + math.sin(q2 * TAU) * 3.0, foot_y - 102.0)
-                        sy = foot_y
-                        if q2 < 0.24:
-                            sx, s_walk = rope_x + (front_x - rope_x) * (q2 / 0.24), t_norm * TAU * 6.0
-                        elif q2 < 0.76:
-                            sx = front_x
-                            s_bend = math.sin(((q2 - 0.24) / 0.31) * math.pi) if q2 < 0.55 else 0.0
-                            s_wave = t_norm * TAU * 8.0 if q2 >= 0.58 else None
-                        else:
-                            sx, s_walk = front_x + (rope_x - front_x) * ((q2 - 0.76) / 0.24), t_norm * TAU * 6.0
-                    else:
-                        qo = (t_norm - 0.66) / 0.30
-                        sy = foot_y - (foot_y + 90.0) * (qo ** 2.0)
-                        sx = rope_x + math.sin(qo * TAU) * 5.0
-                        s_wave = "rope"
-                        self._draw_festive_rope(draw, rope_x, 0.0, sx + 12.0, sy - 81.0)
-                    self._draw_santa_claus(draw, sx, sy, 1, s_walk, s_bend, s_wave, s_carry)
-                elif w_mode == "sleigh":
-                    sl_start_x, sl_park_x, sl_end_x = -210.0, mx0 - 447.0, float(self.cw + 240)
-                    if t_norm < 0.30:
-                        qs = t_norm / 0.30
-                        es = 1.0 - (1.0 - qs) ** 2.0
-                        sl_x = sl_start_x + (sl_park_x - sl_start_x) * es
-                        sl_y = 75.0 + (foot_y - 75.0) * es - math.sin(qs * math.pi) * 90.0
-                        self._draw_reindeer_sleigh(draw, sl_x, sl_y, 1, 0.18 * (1.0 - qs), t_norm * TAU * 5.0, True)
-                    elif t_norm < 0.66:
-                        self._draw_reindeer_sleigh(draw, sl_park_x, foot_y, 1, 0.0, 0.0, False)
-                        qm = (t_norm - 0.30) / 0.36
-                        st_front = s_front
-                        walk_p = qm / 0.25 if qm < 0.25 else ((1.0 - qm) / 0.25 if qm > 0.75 else 1.0)
-                        walk_x = sl_park_x + (st_front - sl_park_x) * walk_p
-                        b_st = math.sin(((qm - 0.25) / 0.37) * math.pi) if 0.25 <= qm <= 0.62 else 0.0
-                        w_st = t_norm * TAU * 8.0 if 0.64 < qm < 0.85 else None
-                        self._draw_santa_claus(draw, walk_x, foot_y, 1, (t_norm * TAU * 6.0 if (qm < 0.25 or qm > 0.75) else 0.0), b_st, w_st, s_slot if t_norm < s_drop else None)
-                    else:
-                        qe = (t_norm - 0.66) / 0.30
-                        ee = qe ** 2.0
-                        sl_x = sl_park_x + (sl_end_x - sl_park_x) * ee
-                        sl_y = foot_y + (55.0 - foot_y) * ee - math.sin(qe * math.pi) * 85.0
-                        self._draw_reindeer_sleigh(draw, sl_x, sl_y, 1, -0.26, t_norm * TAU * 5.0, True)
-                else:
-                    s_start, s_stop, s_end = -95.0, s_front, float(self.cw + 95)
-                    if t_norm < 0.28:
-                        q = t_norm / 0.28
-                        sx = s_start + (s_stop - s_start) * (1.0 - (1.0 - q) ** 2.0)
-                        s_bend, s_wave, s_carry = 0.0, None, s_slot
-                    elif t_norm < 0.68:
-                        q2 = (t_norm - 0.28) / 0.40
-                        sx = s_stop
-                        s_bend = math.sin((q2 / 0.56) * math.pi) if q2 < 0.56 else 0.0
-                        s_wave = t_norm * TAU * 8.0 if q2 >= 0.60 else None
-                        s_carry = s_slot if q2 < 0.52 else None
-                    else:
-                        q3 = (t_norm - 0.68) / 0.28
-                        sx = s_stop + (s_end - s_stop) * (q3 ** 2.0)
-                        s_bend, s_wave, s_carry = 0.0, (t_norm * TAU * 8.0 if q3 < 0.22 else None), None
-                    self._draw_santa_claus(draw, sx, foot_y, 1, t_norm * TAU * 6.0, s_bend, s_wave, s_carry)
-
-                if team_big:
-                    big_slot = gift_slots[12]
-                    start_cx, trip_cx, place_cx, exit_cx = float(self.cw + 130), mx0 + 350.0, float(big_slot[0]), float(self.cw + 130)
-                    sep = big_slot[2] * 0.5 + 14.0
-                    box_y, box_tilt, reach_both, fall_amt = float(big_slot[1]), 0.0, False, 0.0
-                    e1y = e2y = foot_y
-                    e1d, e2d, e1w, e2w = 1, -1, 0.0, 0.0
-                    if t_norm < 0.28:
-                        qa = t_norm / 0.28
-                        cx = start_cx + (trip_cx - start_cx) * (1.0 - (1.0 - qa) ** 2.0)
-                        box_y = foot_y - 22.0 + abs(math.sin(t_norm * TAU * 4.5)) * 3.0
-                        box_tilt = math.sin(t_norm * TAU * 4.5) * 0.07
-                        e1x, e2x = cx - sep, cx + sep
-                        e1w, e2w = t_norm * TAU * 8.0, t_norm * TAU * 8.0 + 1.5
-                    elif t_norm < 0.45:
-                        qf = (t_norm - 0.28) / 0.17
-                        spraw = math.sin(min(1.0, qf / 0.40) * math.pi * 0.5)
-                        cx = trip_cx
-                        fall_amt = spraw
-                        drop_f = min(1.0, qf / 0.35)
-                        bnc = abs(math.sin(qf * math.pi * 3.0)) * 11.0 * (1.0 - qf) if qf < 0.55 else 0.0
-                        box_y = (foot_y - 22.0) + 22.0 * drop_f - bnc
-                        box_tilt = 0.20 * (1.0 - qf * 0.4) * math.sin(drop_f * math.pi * 0.5 + 0.4)
-                        e1x, e2x = cx - sep - spraw * 16.0, cx + sep + spraw * 16.0
-                        e1w, e2w = t_norm * TAU * 5.0, t_norm * TAU * 5.0 + 1.2
-                        if qf < 0.65:
-                            for pf in range(6):
-                                pa = pf * TAU / 6.0 + 0.3
-                                pr = qf * 36.0
-                                draw.ellipse([cx + math.cos(pa) * pr - 4.0, foot_y - 6.0 - abs(math.sin(pa)) * pr * 0.45 - 4.0, cx + math.cos(pa) * pr + 4.0, foot_y - 6.0 - abs(math.sin(pa)) * pr * 0.45 + 4.0], fill=(255, 255, 255, int(180 * (1.0 - qf / 0.65))))
-                        if qf > 0.22:
-                            for st_i in range(2):
-                                sx_star = (e1x - 6.0 if st_i == 0 else e2x + 6.0) + math.cos(t_norm * TAU * 7.0 + st_i * 2.0) * 8.0
-                                sy_star = foot_y - 44.0 + math.sin(t_norm * TAU * 7.0 + st_i * 2.0) * 4.0
-                                draw.ellipse([sx_star - 3.0, sy_star - 3.0, sx_star + 3.0, sy_star + 3.0], fill=(255, 212, 59, 255))
-                    elif t_norm < 0.62:
-                        qu = (t_norm - 0.45) / 0.17
-                        stand, lift = min(1.0, qu / 0.55), max(0.0, (qu - 0.55) / 0.45)
-                        cx = trip_cx
-                        fall_amt = 1.0 - stand
-                        box_y = foot_y - 22.0 * lift
-                        box_tilt = 0.12 * (1.0 - lift)
-                        e1x, e2x = cx - sep - (1.0 - stand) * 16.0, cx + sep + (1.0 - stand) * 16.0
-                    elif t_norm < 0.72:
-                        qk = (t_norm - 0.62) / 0.10
-                        cx = trip_cx + (place_cx - trip_cx) * (1.0 - (1.0 - qk) ** 2.0)
-                        lower = (qk - 0.65) / 0.35 if qk > 0.65 else 0.0
-                        box_y = (foot_y - 22.0) + (float(big_slot[1]) - (foot_y - 22.0)) * lower
-                        box_tilt = big_slot[8] * lower
-                        e1x, e2x = cx - sep - lower * 6.0, cx + sep + lower * 6.0
-                        e1w = (t_norm * TAU * 8.0) if qk < 0.65 else 0.0
-                        e2w = (t_norm * TAU * 8.0 + 1.5) if qk < 0.65 else 0.0
-                    elif t_norm < 0.82:
-                        qh = (t_norm - 0.72) / 0.10
-                        cx = place_cx
-                        e1x, e2x = cx - sep - 10.0, cx + sep + 10.0
-                        reach_both = True
-                        hop = abs(math.sin(qh * math.pi)) * 14.0
-                        e1y = e2y = foot_y - hop
-                    else:
-                        qo = (t_norm - 0.82) / 0.14
-                        ex = place_cx + (exit_cx - place_cx) * (qo ** 2.0)
-                        cx = place_cx
-                        e1x, e2x = ex - 14.0, ex + 14.0
-                        e1d = e2d = 1
-                        e1w, e2w = t_norm * TAU * 9.0, t_norm * TAU * 9.0 + 1.8
-
-                    if t_norm < 0.72:
-                        self._draw_gift_box(draw, cx, box_y, big_slot[2], big_slot[3], big_slot[4], big_slot[5], 1.0, big_slot[6], box_tilt, vis_img)
-                    self._draw_elf(draw, e1x, e1y, e1d, e1w, (201, 42, 42), (43, 122, 61), reach_both, None, False, fall_amt)
-                    self._draw_elf(draw, e2x, e2y, e2d, e2w, (43, 122, 61), (201, 42, 42), reach_both, None, False, fall_amt)
-                else:
-                    e1_start, e1_stop, e1_end = float(self.cw + 75), l_bot_x + 18.0, -75.0
-                    if t_norm < 0.20:
-                        q1 = t_norm / 0.20
-                        e1x = e1_start + (e1_stop - e1_start) * (1.0 - (1.0 - q1) ** 2.0)
-                    elif t_norm <= 0.74:
-                        e1x = e1_stop
-                    else:
-                        q1o = (t_norm - 0.74) / 0.22
-                        e1x = e1_stop + (e1_end - e1_stop) * (q1o ** 2.0)
-                    e1_carry_lad = t_norm < 0.20 or t_norm > 0.74
-                    self._draw_elf(draw, e1x, foot_y, -1, t_norm * TAU * 8.0, (201, 42, 42), (43, 122, 61), 0.20 <= t_norm <= 0.74, None, e1_carry_lad)
-
-                    e2_start, e2_base, e2_end = float(self.cw + 125), l_bot_x - 10.0, -125.0
+                if is_grinch:
+                    t1_g = gift_slots[n_gifts - 1]
+                    t2_g = gift_slots[n_gifts - 2] if steal_count >= 2 else t1_g
+                    g_flip = (seed_sum % 2 == 1)
+                    g_start = float(self.cw + 100) if g_flip else -100.0
+                    g_stop = max(float(mx0 + 68), float(t1_g[0]) + 42.0) if g_flip else min(float(mx0 - 72), float(t1_g[0]) - 42.0)
+                    g_end = g_start
+                    g_dir = -1 if g_flip else 1
+                    g_walk = t_norm * TAU * 7.0
+                    g_crouch, g_pose, g_grin, g_carry, g_look = 0.12, "sneak", 0.6, None, False
+                    bag_cnt = (1 if t_norm >= 0.47 else 0) + (1 if (steal_count >= 2 and t_norm >= 0.65) else 0)
                     if t_norm < 0.24:
-                        qc = t_norm / 0.24
-                        e2x = e2_start + (e2_base - e2_start) * (1.0 - (1.0 - qc) ** 2.0)
-                        e2y, e2_walk, e2_reach = foot_y, t_norm * TAU * 8.0, False
-                    elif t_norm < 0.44:
-                        climb = ((t_norm - 0.24) / 0.20) * 0.72
-                        e2x = l_bot_x + (l_top_x - l_bot_x) * climb + 4.0
-                        e2y = l_bot_y + (l_top_y - l_bot_y) * climb
-                        e2_walk, e2_reach = climb * 30.0, False
+                        q1 = t_norm / 0.24
+                        gx = g_start + (g_stop - g_start) * (1.0 - (1.0 - q1) ** 2.0)
+                        g_crouch, g_pose, g_grin = 0.18, "sneak", 0.55
+                    elif t_norm < 0.38:
+                        q2 = (t_norm - 0.24) / 0.14
+                        gx = g_stop
+                        g_crouch, g_grin = 0.35, 1.0
+                        g_pose = "shhh" if q2 < 0.55 else "peek"
+                        g_dir = 1 if t1_g[0] >= gx else -1
                     elif t_norm < 0.56:
-                        climb = 0.72
-                        e2x = l_bot_x + (l_top_x - l_bot_x) * climb + 4.0
-                        e2y = l_bot_y + (l_top_y - l_bot_y) * climb
-                        e2_walk, e2_reach = 0.0, True
-                    elif t_norm < 0.72:
-                        climb = 0.72 * (1.0 - (t_norm - 0.56) / 0.16)
-                        e2x = l_bot_x + (l_top_x - l_bot_x) * climb + 4.0
-                        e2y = l_bot_y + (l_top_y - l_bot_y) * climb
-                        e2_walk, e2_reach = climb * 30.0, False
+                        q3 = (t_norm - 0.38) / 0.18
+                        grab_x = float(t1_g[0]) + (-30.0 if t1_g[0] >= g_stop else 30.0)
+                        gx = g_stop + (grab_x - g_stop) * min(1.0, q3 / 0.50) if q3 < 0.50 else grab_x
+                        g_dir = 1 if t1_g[0] >= gx else -1
+                        g_pose, g_crouch, g_grin = "grab", (0.25 if q3 < 0.50 else 0.15), 1.0
+                        g_carry = t1_g if (0.50 <= q3 < 0.78) else None
+                    elif t_norm < 0.74:
+                        q4 = (t_norm - 0.56) / 0.18
+                        prev_x = float(t1_g[0]) + (-30.0 if t1_g[0] >= g_stop else 30.0)
+                        if steal_count >= 2:
+                            grab2_x = float(t2_g[0]) + (-30.0 if t2_g[0] >= prev_x else 30.0)
+                            gx = prev_x + (grab2_x - prev_x) * min(1.0, q4 / 0.45) if q4 < 0.45 else grab2_x
+                            g_dir = 1 if t2_g[0] >= gx else -1
+                            g_pose = "sneak" if q4 < 0.45 else "grab"
+                            g_crouch, g_grin = (0.25 if q4 < 0.45 else 0.15), 1.0
+                            g_carry = t2_g if (0.45 <= q4 < 0.78) else None
+                        else:
+                            gx, g_pose, g_crouch, g_grin = prev_x, "peek", 0.12, 1.0
+                            g_dir = 1 if g_flip else -1
                     else:
-                        qo = (t_norm - 0.72) / 0.24
-                        e2x = e2_base + (e2_end - e2_base) * (qo ** 2.0)
-                        e2y, e2_walk, e2_reach = foot_y, t_norm * TAU * 8.0, False
-                    self._draw_elf(draw, e2x, e2y, -1, e2_walk, (43, 122, 61), (201, 42, 42), e2_reach, gift_slots[1] if t_norm < 0.52 else None)
+                        q5 = (t_norm - 0.74) / 0.22
+                        depart_x = (float(t2_g[0]) + (-30.0 if t2_g[0] >= g_stop else 30.0)) if steal_count >= 2 else (float(t1_g[0]) + (-30.0 if t1_g[0] >= g_stop else 30.0))
+                        gx = depart_x + (g_end - depart_x) * (q5 ** 2.0)
+                        g_dir = 1 if g_end >= depart_x else -1
+                        g_pose, g_walk, g_crouch, g_grin, g_look = "sprint", t_norm * TAU * 12.0, 0.22, 1.0, (q5 < 0.55)
+                    self._draw_grinch(draw, gx, foot_y + 5, g_dir, g_walk, g_crouch, g_pose, g_grin, g_carry, bag_cnt, g_look, vis_img)
+                else:
+                    w_mode = "sleigh" if winter_mode == "team" else (winter_mode or ("sleigh", "rope", "walk")[seed_sum % 3])
+                    l_bot_x, l_top_x = mx0 + 191.0, mx0 + 155.0
+                    l_bot_y, l_top_y = float(foot_y - 2), float(pot_top_y - 3)
+                    if not team_big and 0.20 <= t_norm <= 0.74:
+                        self._draw_wooden_ladder(draw, l_bot_x, l_bot_y, l_top_x, l_top_y)
+
+                    s_front = (mx0 + 60.0) if team_big else (mx0 - 65.0)
+                    s_drop = 0.72 if team_big else 0.52
+                    s_slot = gift_slots[1] if team_big else gift_slots[2]
+                    if w_mode == "rope":
+                        rope_x, front_x = mx0 - 295.0, s_front
+                        s_bend, s_wave, s_walk, s_carry = 0.0, None, 0.0, (s_slot if t_norm < s_drop else None)
+                        if t_norm < 0.28:
+                            qr = t_norm / 0.28
+                            sy = -75.0 + (foot_y + 75.0) * (1.0 - (1.0 - qr) ** 2.0)
+                            sx = rope_x + math.sin(qr * TAU) * 5.0
+                            s_wave = "rope"
+                            self._draw_festive_rope(draw, rope_x, 0.0, sx + 12.0, sy - 81.0)
+                        elif t_norm < 0.66:
+                            q2 = (t_norm - 0.28) / 0.38
+                            self._draw_festive_rope(draw, rope_x, 0.0, rope_x + math.sin(q2 * TAU) * 3.0, foot_y - 102.0)
+                            sy = foot_y
+                            if q2 < 0.24:
+                                sx, s_walk = rope_x + (front_x - rope_x) * (q2 / 0.24), t_norm * TAU * 6.0
+                            elif q2 < 0.76:
+                                sx = front_x
+                                s_bend = math.sin(((q2 - 0.24) / 0.31) * math.pi) if q2 < 0.55 else 0.0
+                                s_wave = t_norm * TAU * 8.0 if q2 >= 0.58 else None
+                            else:
+                                sx, s_walk = front_x + (rope_x - front_x) * ((q2 - 0.76) / 0.24), t_norm * TAU * 6.0
+                        else:
+                            qo = (t_norm - 0.66) / 0.30
+                            sy = foot_y - (foot_y + 90.0) * (qo ** 2.0)
+                            sx = rope_x + math.sin(qo * TAU) * 5.0
+                            s_wave = "rope"
+                            self._draw_festive_rope(draw, rope_x, 0.0, sx + 12.0, sy - 81.0)
+                        self._draw_santa_claus(draw, sx, sy, 1, s_walk, s_bend, s_wave, s_carry)
+                    elif w_mode == "sleigh":
+                        sl_start_x, sl_park_x, sl_end_x = -210.0, mx0 - 447.0, float(self.cw + 240)
+                        if t_norm < 0.30:
+                            qs = t_norm / 0.30
+                            es = 1.0 - (1.0 - qs) ** 2.0
+                            sl_x = sl_start_x + (sl_park_x - sl_start_x) * es
+                            sl_y = 75.0 + (foot_y - 75.0) * es - math.sin(qs * math.pi) * 90.0
+                            self._draw_reindeer_sleigh(draw, sl_x, sl_y, 1, 0.18 * (1.0 - qs), t_norm * TAU * 5.0, True)
+                        elif t_norm < 0.66:
+                            self._draw_reindeer_sleigh(draw, sl_park_x, foot_y, 1, 0.0, 0.0, False)
+                            qm = (t_norm - 0.30) / 0.36
+                            st_front = s_front
+                            walk_p = qm / 0.25 if qm < 0.25 else ((1.0 - qm) / 0.25 if qm > 0.75 else 1.0)
+                            walk_x = sl_park_x + (st_front - sl_park_x) * walk_p
+                            b_st = math.sin(((qm - 0.25) / 0.37) * math.pi) if 0.25 <= qm <= 0.62 else 0.0
+                            w_st = t_norm * TAU * 8.0 if 0.64 < qm < 0.85 else None
+                            self._draw_santa_claus(draw, walk_x, foot_y, 1, (t_norm * TAU * 6.0 if (qm < 0.25 or qm > 0.75) else 0.0), b_st, w_st, s_slot if t_norm < s_drop else None)
+                        else:
+                            qe = (t_norm - 0.66) / 0.30
+                            ee = qe ** 2.0
+                            sl_x = sl_park_x + (sl_end_x - sl_park_x) * ee
+                            sl_y = foot_y + (55.0 - foot_y) * ee - math.sin(qe * math.pi) * 85.0
+                            self._draw_reindeer_sleigh(draw, sl_x, sl_y, 1, -0.26, t_norm * TAU * 5.0, True)
+                    else:
+                        s_start, s_stop, s_end = -95.0, s_front, float(self.cw + 95)
+                        if t_norm < 0.28:
+                            q = t_norm / 0.28
+                            sx = s_start + (s_stop - s_start) * (1.0 - (1.0 - q) ** 2.0)
+                            s_bend, s_wave, s_carry = 0.0, None, s_slot
+                        elif t_norm < 0.68:
+                            q2 = (t_norm - 0.28) / 0.40
+                            sx = s_stop
+                            s_bend = math.sin((q2 / 0.56) * math.pi) if q2 < 0.56 else 0.0
+                            s_wave = t_norm * TAU * 8.0 if q2 >= 0.60 else None
+                            s_carry = s_slot if q2 < 0.52 else None
+                        else:
+                            q3 = (t_norm - 0.68) / 0.28
+                            sx = s_stop + (s_end - s_stop) * (q3 ** 2.0)
+                            s_bend, s_wave, s_carry = 0.0, (t_norm * TAU * 8.0 if q3 < 0.22 else None), None
+                        self._draw_santa_claus(draw, sx, foot_y, 1, t_norm * TAU * 6.0, s_bend, s_wave, s_carry)
+
+                    if team_big:
+                        big_slot = gift_slots[12]
+                        start_cx, trip_cx, place_cx, exit_cx = float(self.cw + 130), mx0 + 350.0, float(big_slot[0]), float(self.cw + 130)
+                        sep = big_slot[2] * 0.5 + 14.0
+                        box_y, box_tilt, reach_both, fall_amt = float(big_slot[1]), 0.0, False, 0.0
+                        e1y = e2y = foot_y
+                        e1d, e2d, e1w, e2w = 1, -1, 0.0, 0.0
+                        if t_norm < 0.28:
+                            qa = t_norm / 0.28
+                            cx = start_cx + (trip_cx - start_cx) * (1.0 - (1.0 - qa) ** 2.0)
+                            box_y = foot_y - 22.0 + abs(math.sin(t_norm * TAU * 4.5)) * 3.0
+                            box_tilt = math.sin(t_norm * TAU * 4.5) * 0.07
+                            e1x, e2x = cx - sep, cx + sep
+                            e1w, e2w = t_norm * TAU * 8.0, t_norm * TAU * 8.0 + 1.5
+                        elif t_norm < 0.45:
+                            qf = (t_norm - 0.28) / 0.17
+                            spraw = math.sin(min(1.0, qf / 0.40) * math.pi * 0.5)
+                            cx = trip_cx
+                            fall_amt = spraw
+                            drop_f = min(1.0, qf / 0.35)
+                            bnc = abs(math.sin(qf * math.pi * 3.0)) * 11.0 * (1.0 - qf) if qf < 0.55 else 0.0
+                            box_y = (foot_y - 22.0) + 22.0 * drop_f - bnc
+                            box_tilt = 0.20 * (1.0 - qf * 0.4) * math.sin(drop_f * math.pi * 0.5 + 0.4)
+                            e1x, e2x = cx - sep - spraw * 16.0, cx + sep + spraw * 16.0
+                            e1w, e2w = t_norm * TAU * 5.0, t_norm * TAU * 5.0 + 1.2
+                            if qf < 0.65:
+                                for pf in range(6):
+                                    pa = pf * TAU / 6.0 + 0.3
+                                    pr = qf * 36.0
+                                    draw.ellipse([cx + math.cos(pa) * pr - 4.0, foot_y - 6.0 - abs(math.sin(pa)) * pr * 0.45 - 4.0, cx + math.cos(pa) * pr + 4.0, foot_y - 6.0 - abs(math.sin(pa)) * pr * 0.45 + 4.0], fill=(255, 255, 255, int(180 * (1.0 - qf / 0.65))))
+                            if qf > 0.22:
+                                for st_i in range(2):
+                                    sx_star = (e1x - 6.0 if st_i == 0 else e2x + 6.0) + math.cos(t_norm * TAU * 7.0 + st_i * 2.0) * 8.0
+                                    sy_star = foot_y - 44.0 + math.sin(t_norm * TAU * 7.0 + st_i * 2.0) * 4.0
+                                    draw.ellipse([sx_star - 3.0, sy_star - 3.0, sx_star + 3.0, sy_star + 3.0], fill=(255, 212, 59, 255))
+                        elif t_norm < 0.62:
+                            qu = (t_norm - 0.45) / 0.17
+                            stand, lift = min(1.0, qu / 0.55), max(0.0, (qu - 0.55) / 0.45)
+                            cx = trip_cx
+                            fall_amt = 1.0 - stand
+                            box_y = foot_y - 22.0 * lift
+                            box_tilt = 0.12 * (1.0 - lift)
+                            e1x, e2x = cx - sep - (1.0 - stand) * 16.0, cx + sep + (1.0 - stand) * 16.0
+                        elif t_norm < 0.72:
+                            qk = (t_norm - 0.62) / 0.10
+                            cx = trip_cx + (place_cx - trip_cx) * (1.0 - (1.0 - qk) ** 2.0)
+                            lower = (qk - 0.65) / 0.35 if qk > 0.65 else 0.0
+                            box_y = (foot_y - 22.0) + (float(big_slot[1]) - (foot_y - 22.0)) * lower
+                            box_tilt = big_slot[8] * lower
+                            e1x, e2x = cx - sep - lower * 6.0, cx + sep + lower * 6.0
+                            e1w = (t_norm * TAU * 8.0) if qk < 0.65 else 0.0
+                            e2w = (t_norm * TAU * 8.0 + 1.5) if qk < 0.65 else 0.0
+                        elif t_norm < 0.82:
+                            qh = (t_norm - 0.72) / 0.10
+                            cx = place_cx
+                            e1x, e2x = cx - sep - 10.0, cx + sep + 10.0
+                            reach_both = True
+                            hop = abs(math.sin(qh * math.pi)) * 14.0
+                            e1y = e2y = foot_y - hop
+                        else:
+                            qo = (t_norm - 0.82) / 0.14
+                            ex = place_cx + (exit_cx - place_cx) * (qo ** 2.0)
+                            cx = place_cx
+                            e1x, e2x = ex - 14.0, ex + 14.0
+                            e1d = e2d = 1
+                            e1w, e2w = t_norm * TAU * 9.0, t_norm * TAU * 9.0 + 1.8
+
+                        if t_norm < 0.72:
+                            self._draw_gift_box(draw, cx, box_y, big_slot[2], big_slot[3], big_slot[4], big_slot[5], 1.0, big_slot[6], box_tilt, vis_img)
+                        self._draw_elf(draw, e1x, e1y, e1d, e1w, (201, 42, 42), (43, 122, 61), reach_both, None, False, fall_amt)
+                        self._draw_elf(draw, e2x, e2y, e2d, e2w, (43, 122, 61), (201, 42, 42), reach_both, None, False, fall_amt)
+                    else:
+                        e1_start, e1_stop, e1_end = float(self.cw + 75), l_bot_x + 18.0, -75.0
+                        if t_norm < 0.20:
+                            q1 = t_norm / 0.20
+                            e1x = e1_start + (e1_stop - e1_start) * (1.0 - (1.0 - q1) ** 2.0)
+                        elif t_norm <= 0.74:
+                            e1x = e1_stop
+                        else:
+                            q1o = (t_norm - 0.74) / 0.22
+                            e1x = e1_stop + (e1_end - e1_stop) * (q1o ** 2.0)
+                        e1_carry_lad = t_norm < 0.20 or t_norm > 0.74
+                        self._draw_elf(draw, e1x, foot_y, -1, t_norm * TAU * 8.0, (201, 42, 42), (43, 122, 61), 0.20 <= t_norm <= 0.74, None, e1_carry_lad)
+
+                        e2_start, e2_base, e2_end = float(self.cw + 125), l_bot_x - 10.0, -125.0
+                        if t_norm < 0.24:
+                            qc = t_norm / 0.24
+                            e2x = e2_start + (e2_base - e2_start) * (1.0 - (1.0 - qc) ** 2.0)
+                            e2y, e2_walk, e2_reach = foot_y, t_norm * TAU * 8.0, False
+                        elif t_norm < 0.44:
+                            climb = ((t_norm - 0.24) / 0.20) * 0.72
+                            e2x = l_bot_x + (l_top_x - l_bot_x) * climb + 4.0
+                            e2y = l_bot_y + (l_top_y - l_bot_y) * climb
+                            e2_walk, e2_reach = climb * 30.0, False
+                        elif t_norm < 0.56:
+                            climb = 0.72
+                            e2x = l_bot_x + (l_top_x - l_bot_x) * climb + 4.0
+                            e2y = l_bot_y + (l_top_y - l_bot_y) * climb
+                            e2_walk, e2_reach = 0.0, True
+                        elif t_norm < 0.72:
+                            climb = 0.72 * (1.0 - (t_norm - 0.56) / 0.16)
+                            e2x = l_bot_x + (l_top_x - l_bot_x) * climb + 4.0
+                            e2y = l_bot_y + (l_top_y - l_bot_y) * climb
+                            e2_walk, e2_reach = climb * 30.0, False
+                        else:
+                            qo = (t_norm - 0.72) / 0.24
+                            e2x = e2_base + (e2_end - e2_base) * (qo ** 2.0)
+                            e2y, e2_walk, e2_reach = foot_y, t_norm * TAU * 8.0, False
+                        self._draw_elf(draw, e2x, e2y, -1, e2_walk, (43, 122, 61), (201, 42, 42), e2_reach, gift_slots[1] if t_norm < 0.52 else None)
 
         # 3. Spring (Feb: Uguisu; Mar: landing Butterflies, Bees & Bonbori/Sun; Apr: Swooping Swallows & Butterfly)
         if self.state.season == "spring" and self.state.streak >= 5 and self.state.inactive < 6 and grown:

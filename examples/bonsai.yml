@@ -30,8 +30,8 @@ jobs:
           theme: Tokoname     # Antique weathered Tokoname ceramic pot
           bg: transparent     # Clean transparent background for GitHub light/dark mode
           scale: 0.75         # Crisp optimized resolution
-          frames: 32          # Smooth 32-frame seamless animation loop
-          fps: 20
+          frames: 64          # Smooth 64-frame seamless loop (6.4s @ 10fps)
+          fps: 10
 
       - name: Commit and push the updated bonsai
         shell: bash

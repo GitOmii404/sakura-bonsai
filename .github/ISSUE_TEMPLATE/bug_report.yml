@@ -1,0 +1,43 @@
+name: Bug Report
+description: Report a rendering, seasonal sync, CLI, or GitHub Action bug
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: Thank you for reporting an issue with Sakura Bonsai! Please include enough details so we can reproduce it.
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - GitHub Action (profile workflow)
+        - Python Renderer / CLI
+        - C++17 Engine
+        - Interactive Web Demo
+        - Documentation
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear description of the bug or unexpected visual output.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Workflow or CLI command used...
+        2. Parameters (theme, bg, pack, frames, fps)...
+        3. Observed behavior...
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Environment
+      description: OS, Python version, or GitHub Actions runner
+      placeholder: "Ubuntu 24.04 / Python 3.11"

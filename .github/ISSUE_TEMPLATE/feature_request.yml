@@ -1,0 +1,17 @@
+name: Feature Request
+description: Suggest a seasonal detail, pot theme, art pack idea, or improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Feature description
+      description: What would you like Sakura Bonsai to do?
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Why would this be useful?
+      description: How does it improve profile visuals, accuracy, or usability?

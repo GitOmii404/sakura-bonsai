@@ -12,6 +12,7 @@ description = "A living, breathing GitHub activity bonsai tree for your profile 
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "GPL-3.0-only" }
+keywords = ["github-profile", "github-actions", "bonsai", "sakura", "pixel-art", "gif"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
@@ -25,6 +26,8 @@ dependencies = [
 [project.urls]
 Homepage = "https://github.com/GitOmii404/sakura-bonsai"
 Repository = "https://github.com/GitOmii404/sakura-bonsai.git"
+Documentation = "https://github.com/GitOmii404/sakura-bonsai/blob/main/docs/getting-started.md"
+Issues = "https://github.com/GitOmii404/sakura-bonsai/issues"
 
 [project.scripts]
 sakura-bonsai = "sakura_bonsai.cli:main"

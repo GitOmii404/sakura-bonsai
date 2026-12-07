@@ -1,0 +1,100 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag name to release (e.g. v1.0.0)"
+        required: true
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  build-python:
+    name: Build Python Wheel & Sdist
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build distributions
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+          twine check dist/*
+
+      - name: Upload Python artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: python-dist
+          path: dist/*
+
+  build-cpp:
+    name: Build Native C++ Binary (${{ matrix.target }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: linux-x86_64
+            bin: build/sakura-bonsai
+            archive: sakura-bonsai-linux-x86_64.tar.gz
+          - os: windows-latest
+            target: windows-x86_64
+            bin: build/Release/sakura-bonsai.exe
+            archive: sakura-bonsai-windows-x86_64.zip
+          - os: macos-latest
+            target: macos-arm64
+            bin: build/sakura-bonsai
+            archive: sakura-bonsai-macos-arm64.tar.gz
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure & build C++17 engine
+        run: |
+          cmake -B build -S cpp
+          cmake --build build --config Release
+
+      - name: Package binary
+        shell: bash
+        run: |
+          mkdir -p release-bin
+          cp "${{ matrix.bin }}" release-bin/
+          cp LICENSE README.md release-bin/
+          python -c "import shutil; fmt='zip' if '${{ matrix.archive }}'.endswith('.zip') else 'gztar'; shutil.make_archive('${{ matrix.archive }}'.replace('.zip','').replace('.tar.gz',''), fmt, 'release-bin')"
+
+      - name: Upload C++ binary archive
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: ${{ matrix.archive }}
+
+  publish-release:
+    name: Publish GitHub Release
+    needs: [build-python, build-cpp]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          files: |
+            artifacts/*
