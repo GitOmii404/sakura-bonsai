@@ -35,8 +35,8 @@ def render_bonsai_gif(state: BonsaiState, output_path: str) -> str:
         else:
             frames.append(frame.convert("P", palette=Image.Palette.ADAPTIVE, colors=256))
 
-    # Calculate frame duration in milliseconds
-    duration_ms = int(1000.0 / state.fps)
+    # Align frame duration to GIF 10ms centiseconds so playback matches real-time demo speed
+    duration_ms = max(20, int(round(1000.0 / max(1, state.fps) / 10.0)) * 10)
 
     os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
     frames[0].save(

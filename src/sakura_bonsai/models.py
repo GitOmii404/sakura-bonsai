@@ -23,8 +23,8 @@ class BonsaiState:
     snow: bool = True           # Snow enabled in winter
     width: int = 1080
     height: int = 770
-    fps: int = 24
-    frames: int = 36            # Default frames for seamless looping GIF
+    fps: int = 10
+    frames: int = 64            # 64 frames @ 10fps = 6.4s seamless loop matching demo speed
     scale: float = 1.0          # Export scale (e.g. 0.5 for 540x385, 1.0 for 1080x770)
     background: str = "transparent" # 'transparent', 'dark', 'light', or '#hex'
     languages: Dict[str, float] = field(default_factory=dict)

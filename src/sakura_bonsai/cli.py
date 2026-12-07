@@ -36,8 +36,8 @@ def main():
     p_render.add_argument("--no-festive", dest="festive", action="store_false", help="Disable festive fairy lights")
     p_render.add_argument("--bg", type=str, default="transparent", choices=["transparent", "dark", "light"], help="Background style")
     p_render.add_argument("--scale", type=float, default=1.0, help="Scale factor (e.g. 0.5 for half resolution)")
-    p_render.add_argument("--frames", "-f", type=int, default=32, help="Number of animation frames in looping GIF")
-    p_render.add_argument("--fps", type=int, default=24, help="Frames per second")
+    p_render.add_argument("--frames", "-f", type=int, default=64, help="Number of animation frames in looping GIF")
+    p_render.add_argument("--fps", type=int, default=10, help="Frames per second")
     p_render.add_argument("--still", action="store_true", help="Render a still PNG instead of GIF")
     p_render.add_argument("--strict", action="store_true", help="Fail if live GitHub stats cannot be fetched (disallow mock fallback)")
 
@@ -132,14 +132,14 @@ def main():
             festive = True if s == "winter" else False
             st = BonsaiState(
                 username="demo-user",
-                contrib=950,
+                contrib=900,
                 streak=90,
                 inactive=0,
                 season=s,
                 festive=festive,
-                frames=28,
-                fps=20,
-                scale=0.65,
+                frames=128 if s == "winter" else 64,
+                fps=10,
+                scale=0.55,
                 background="transparent"
             )
             out_file = os.path.join(out_dir, f"sample_{s}.gif")

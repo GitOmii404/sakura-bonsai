@@ -297,17 +297,20 @@ class BonsaiRenderer:
         # 4b. Ground Collection Layer (fallen petals/blossoms, summer leaves, autumn leaf drifts, foreground snow wisps)
         self._draw_ground_season(canvas)
 
-        # 5. Tree Trunk with Sway Physics (reduced sway under inactivity stress)
+        # 5. Tree Trunk with Sway Physics (3.2s cycle = 2x per 6.4s loop matching demo ph)
+        dur_ms = max(20, int(round(1000.0 / max(1, self.state.fps) / 10.0)) * 10)
+        gif_dur_s = (self.state.frames * dur_ms) / 1000.0
+        part_cycles = max(1, int(round(gif_dur_s / 3.2)))
         sway_scale = 1.0 - 0.5 * min(1.0, self.state.inactive / 10.0)
-        sway = math.sin(t_norm * TAU) * 0.016 * sway_scale
-        sway_px = math.sin(t_norm * TAU) * 6.0 * sway_scale
+        sway = math.sin(t_norm * part_cycles * TAU) * 0.016 * sway_scale
+        sway_px = math.sin(t_norm * part_cycles * TAU) * 6.0 * sway_scale
         self._draw_tree_trunk(canvas, sway, sway_px)
 
         # 6. Seasonal Foliage (Blossoms / Leaves / Snow Mounds)
         self._draw_foliage(canvas, t_norm, sway, sway_px)
 
         # 7. Dynamic Falling Particles (Petals / Leaves / Snowflakes / Summer Fireflies)
-        self._draw_particles(canvas, t_norm, sway_px)
+        self._draw_particles(canvas, (t_norm * part_cycles) % 1.0, sway_px)
 
         # 7b. Ecological & Festive Visitors (Spring butterfly; Summer Yamagara family; Winter Santa, elves & gifts)
         if (self.state.season in ("spring", "summer") and self.state.inactive < 6) or (
@@ -2135,7 +2138,7 @@ class BonsaiRenderer:
         light_img = Image.new("RGBA", (self.cw, self.ch), (0, 0, 0, 0))
         draw = ImageDraw.Draw(light_img)
 
-        now = t_norm * TAU
+        now = t_norm * max(1, int(round((self.state.frames * max(20, int(round(1000.0 / max(1, self.state.fps) / 10.0)) * 10) / 1000.0) / 6.4))) * TAU
         for i, p in enumerate(self.lights):
             b = 0.72 + 0.28 * math.sin(now * p["spd"] + p["ph"])
             droop = self._droop_px(p["x"], p["y"])
