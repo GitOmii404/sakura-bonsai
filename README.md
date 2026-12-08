@@ -7,7 +7,12 @@
 </p>
 
 <p align="center">
+  <a href="https://gitomii404.github.io/sakura-bonsai/"><img src="https://img.shields.io/badge/🌐%20Try%20Live%20Interactive%20Demo-ff69b4?style=for-the-badge" alt="Try Live Interactive Demo" /></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/GitOmii404/sakura-bonsai/releases"><img src="https://img.shields.io/badge/GitHub%20Action-v1-ff69b4?style=flat-square&logo=githubactions" alt="GitHub Action" /></a>
+  <a href="https://gitomii404.github.io/sakura-bonsai/"><img src="https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-brightgreen?style=flat-square&logo=githubpages" alt="Live Demo" /></a>
   <img src="https://img.shields.io/badge/Python-3.8%2B-blue?style=flat-square&logo=python" alt="Python 3.8+" />
   <img src="https://img.shields.io/badge/C%2B%2B-17-00599C?style=flat-square&logo=c%2B%2B" alt="C++17" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-green?style=flat-square" alt="GPL-3.0 License" /></a>
@@ -23,7 +28,7 @@
   - **Spring (Mar–May)**: Soft cherry blossoms flutter on boughs while pink petals drift, settle on the ground, and 2 high-contrast butterflies visit the upper crown.
   - **Summer (Jun–Aug)**: Lush emerald canopy with morning dew, soft summer rain, drifting breeze leaves, and a growing *Yamagara* songbird family (nest building → chicks → 6 birds flying & hopping across branches).
   - **Autumn (Sep–Nov)**: Fiery crimson, blazing orange, and golden foliage carpet the pot.
-  - **Winter (Dec–Feb)**: Pillowy snow mounds blanket the branches with crystalline snowflakes, snowbanks, plus Santa & Elves stacking festive gifts around & on the pot.
+  - **Winter (Dec–Feb)**: Pillowy snow mounds blanket the branches with crystalline snowflakes, snowbanks, plus Santa & Elves stacking gifts around & on the pot (while a sneaky **Grinch** tries to steal `1–2` — or *all* if your repo sits inactive!).
 - 🏺 **Antique Weathered Tokoname Pot**:
   - Authentic Japanese terracotta ceramic finish with satin clay sheen.
   - Seamlessly sculpted Japanese arched feet.
@@ -35,7 +40,7 @@
   - Real-time colored specular reflections cast onto the front ceramic rim bevel.
 - ⚡ **Dual Engine**: High-fidelity procedural renderer in **Python** (Pillow) and ultra-fast native **C++17** executable.
 - 🎨 **Pluggable Art Packs & Procedural Fallback**: Decoupled asset architecture. Run with the default art pack, load private/custom packs (`--pack ./my-pack`), or run in pure procedural code mode (`--pack code`) with zero external image dependencies. See [ASSETS.md](ASSETS.md) for details.
-- 🌐 **Interactive Demo**: Live browser simulator included in `demo/index.html` (auto-deployed via GitHub Pages).
+- 🌐 **Interactive Demo**: Play with contributions, commit streak, inactivity, and all 12 months live in your browser: **[gitomii404.github.io/sakura-bonsai](https://gitomii404.github.io/sakura-bonsai/)** ([`demo/index.html`](demo/index.html)).
 
 ---
 
@@ -46,7 +51,8 @@
 ### 1. Add the Daily Workflow
 In your `<username>/<username>` profile repository:
 1. Enable **Settings → Actions → General → Workflow permissions → Read and write permissions**.
-2. Add `.github/workflows/bonsai.yml` (ready-to-copy template in [examples/bonsai.yml](examples/bonsai.yml)):
+2. *(Optional, if most of your commits are in private repos)* Enable **GitHub Profile Settings → Contributions & Activity → Include private contributions on my profile** so `GITHUB_TOKEN` counts them.
+3. Add `.github/workflows/bonsai.yml` (ready-to-copy template in [examples/bonsai.yml](examples/bonsai.yml)):
 
 ```yaml
 name: Sakura Bonsai Daily Update
@@ -118,7 +124,10 @@ jobs:
 ## 💻 CLI & Python Library
 
 ```bash
-# Install from source (or PyPI once published: pip install sakura-bonsai)
+# Install directly from GitHub
+pip install git+https://github.com/GitOmii404/sakura-bonsai.git
+
+# Or clone and install locally
 pip install .
 
 # Render from your GitHub profile
@@ -183,8 +192,10 @@ Sakura Bonsai **automatically simulates real-world seasons** in sync with the ca
 | **March – May** | 🌸 **Spring** | Soft pink sakura blossoms cover the boughs while petals drift and 2 high-contrast butterflies visit the upper crown. |
 | **June – August** | 🌿 **Summer** | Dense emerald foliage with morning dew, *Tsuyu* rain, and a growing *Yamagara* bird family (nest → chicks → 6 birds flying & playing). |
 | **September – November** | 🍁 **Autumn** | Canopy shifts to crimson, burnt orange, and gold with falling leaves carpeting the soil. |
-| **December – February** | ❄️ **Winter** | Snow settles over the branches and pot soil as crystalline snowflakes drift downward and Santa & Elves deliver gifts. |
+| **December – February** | ❄️ **Winter** | Snow settles over the branches and pot soil as crystalline snowflakes drift downward while Santa & Elves stack gifts (and the Grinch sneaks in!). |
 | **Dec 1 – Jan 6** | 🕯️ **Holiday Window** | Twinkling multi-colored fairy lights automatically illuminate the branches with rim reflections. |
+
+> Note: The GitHub Action & CLI renderers follow the meteorological seasons above (`Mar–May`, `Jun–Aug`, `Sep–Nov`, `Dec–Feb`), while the [Interactive Browser Demo](https://gitomii404.github.io/sakura-bonsai/) lets you preview all 12 individual months (`Jan–Dec`) seamlessly.
 
 ### 🎮 Run the Simulation Locally
 
@@ -216,8 +227,11 @@ Open **`http://localhost:3000/`** in your browser to scrub through months, contr
 
 ---
 
-## 🤝 Contributing, Security & License
+## ⭐ Support & Contributing
 
+If Sakura Bonsai brings a calm seasonal touch to your GitHub profile, consider giving the repo a **⭐ Star** or sharing your profile in Issues/Discussions!
+
+- **Live Demo**: [gitomii404.github.io/sakura-bonsai](https://gitomii404.github.io/sakura-bonsai/)
 - **Getting Started**: [docs/getting-started.md](docs/getting-started.md)
 - **Changelog**: [CHANGELOG.md](CHANGELOG.md)
 - **Contributing**: [CONTRIBUTING.md](CONTRIBUTING.md)

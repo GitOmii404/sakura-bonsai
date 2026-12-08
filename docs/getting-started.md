@@ -1,6 +1,6 @@
 # Getting Started with Sakura Bonsai
 
-Sakura Bonsai can be used in three ways:
+Sakura Bonsai can be used in three ways (or previewed immediately in the **[Live Interactive Browser Demo](https://gitomii404.github.io/sakura-bonsai/)**) :
 1. **GitHub Profile README Action** (daily automatic updates)
 2. **Command-Line Interface (`sakura-bonsai`)**
 3. **Python Library (`sakura_bonsai`)**
@@ -11,10 +11,11 @@ Sakura Bonsai can be used in three ways:
 
 Your GitHub profile README lives in a special repository named `<your-username>/<your-username>`.
 
-### Step 1: Enable Workflow Write Permissions
+### Step 1: Enable Workflow Write Permissions (and Private Contribs if Needed)
 In your `<your-username>/<your-username>` repository:
 1. Go to **Settings → Actions → General**.
 2. Under **Workflow permissions**, select **Read and write permissions** and click **Save**.
+3. *(Optional)* If you commit primarily to private repositories, enable **Include private contributions on my profile** in your GitHub profile settings (or pass a `read:user` PAT via repository secrets as `github_token`).
 
 ### Step 2: Create the Workflow File
 Create `.github/workflows/bonsai.yml` in `<your-username>/<your-username>`:
@@ -102,7 +103,7 @@ See also [`examples/bonsai.yml`](../examples/bonsai.yml).
 ### Install
 
 ```bash
-pip install sakura-bonsai
+pip install git+https://github.com/GitOmii404/sakura-bonsai.git
 ```
 
 Or install from source:
