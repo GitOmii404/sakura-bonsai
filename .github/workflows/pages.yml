@@ -19,6 +19,8 @@ concurrency:
 
 jobs:
   deploy:
+    # GitHub Pages requires a public repo on GitHub Free; skip cleanly while private so pushes stay green
+    if: ${{ !github.event.repository.private }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

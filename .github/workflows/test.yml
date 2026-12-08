@@ -62,7 +62,9 @@ jobs:
         run: |
           if [ -f ./build/sakura-bonsai ]; then
             ./build/sakura-bonsai --frames 12 --output cpp_winter.gif
-          else
+          elif [ -f ./build/Release/sakura-bonsai.exe ]; then
             ./build/Release/sakura-bonsai.exe --frames 12 --output cpp_winter.gif
+          else
+            ./build/sakura-bonsai.exe --frames 12 --output cpp_winter.gif
           fi
           test -f cpp_winter.gif || exit 1
