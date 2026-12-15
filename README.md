@@ -90,8 +90,6 @@ Sakura Bonsai **automatically simulates real-world seasons** in sync with the ca
 | **December – February** | ❄️ **Winter** | Snow settles over the branches and pot soil as crystalline snowflakes drift downward while Santa & Elves stack gifts (and the Grinch sneaks in!). |
 | **Dec 1 – Jan 6** | 🕯️ **Holiday Window** | Twinkling multi-colored fairy lights automatically illuminate the branches with rim reflections. |
 
-> Note: The GitHub Action & CLI renderers follow the meteorological seasons above (`Mar–May`, `Jun–Aug`, `Sep–Nov`, `Dec–Feb`), while the [Interactive Browser Demo](https://gitomii404.github.io/sakura-bonsai/) lets you preview all 12 individual months (`Jan–Dec`) seamlessly.
-
 ---
 
 ## 📁 Repository Structure
