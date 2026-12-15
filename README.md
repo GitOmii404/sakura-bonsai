@@ -40,7 +40,6 @@
   - Real-time colored specular reflections cast onto the front ceramic rim bevel.
 - ⚡ **Dual Engine**: High-fidelity procedural renderer in **Python** (Pillow) and ultra-fast native **C++17** executable.
 - 🎨 **Pluggable Art Packs & Procedural Fallback**: Decoupled asset architecture. Run with the default art pack, load private/custom packs (`--pack ./my-pack`), or run in pure procedural code mode (`--pack code`) with zero external image dependencies. See [ASSETS.md](ASSETS.md) for details.
-- 🌐 **Interactive Demo**: Play with contributions, commit streak, inactivity, and all 12 months live in your browser: **[gitomii404.github.io/sakura-bonsai](https://gitomii404.github.io/sakura-bonsai/)** ([`demo/index.html`](demo/index.html)).
 
 ---
 
