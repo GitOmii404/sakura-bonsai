@@ -44,110 +44,6 @@
 
 ---
 
-## 🚀 Quick Start (Profile README)
-
-> Full guide for the **GitHub Action**, **CLI**, and **Python Library**: see [docs/getting-started.md](docs/getting-started.md).
-
-### 1. Add the Daily Workflow
-In your `<username>/<username>` profile repository:
-1. Enable **Settings → Actions → General → Workflow permissions → Read and write permissions**.
-2. *(Optional, if most of your commits are in private repos)* Enable **GitHub Profile Settings → Contributions & Activity → Include private contributions on my profile** so `GITHUB_TOKEN` counts them.
-3. Add `.github/workflows/bonsai.yml` (ready-to-copy template in [examples/bonsai.yml](examples/bonsai.yml)):
-
-```yaml
-name: Sakura Bonsai Daily Update
-
-on:
-  schedule:
-    - cron: "30 0 * * *"
-  workflow_dispatch:
-
-permissions:
-  contents: write
-
-concurrency: bonsai
-
-jobs:
-  bonsai:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Generate Sakura Bonsai
-        uses: GitOmii404/sakura-bonsai@v1
-        with:
-          user: ${{ github.repository_owner }}
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          output_dir: bonsai
-          theme: Tokoname
-          bg: transparent
-          scale: 0.75
-          frames: 64
-          fps: 10
-
-      - name: Commit and push the updated bonsai
-        shell: bash
-        run: |
-          git add bonsai/bonsai.gif
-          git diff --cached --quiet && exit 0
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "bonsai: nurture the daily bonsai"
-          git push
-```
-
-### 2. Embed in Your Profile `README.md`
-
-```markdown
-<p align="center">
-  <img src="./bonsai/bonsai.gif" alt="My Sakura Bonsai" width="480" />
-</p>
-```
-
-### ⚙️ Action Inputs
-
-| Input | Default | Description |
-| :--- | :--- | :--- |
-| `user` | `github.repository_owner` | GitHub username to fetch stats for |
-| `github_token` | `github.token` | GitHub token (`GITHUB_TOKEN` or PAT) |
-| `output_dir` | `bonsai` | Output directory for `bonsai.gif` |
-| `theme` | `Tokoname` | Pot theme (`Tokoname`, `Natural`, `Dark`, `Python`, `JavaScript`, `Rust`, `Go`, `Java`) |
-| `pack` | `default` | Art pack (`default`, `code`, `minimal`, or custom directory) |
-| `bg` | `transparent` | Background (`transparent`, `dark`, `light`) |
-| `scale` | `0.75` | Scale factor (`0.5` – `1.0`) |
-| `frames` | `64` | Animation frame count (`64` frames @ `10` fps = `6.4s` loop) |
-| `fps` | `10` | Animation framerate (frames per second) |
-| `festive` | `""` | Override holiday lights (`true`, `false`, or auto Dec 1 – Jan 6) |
-
----
-
-## 💻 CLI & Python Library
-
-```bash
-# Install directly from GitHub
-pip install git+https://github.com/GitOmii404/sakura-bonsai.git
-
-# Or clone and install locally
-pip install .
-
-# Render from your GitHub profile
-sakura-bonsai render --user GitOmii404 --output bonsai.gif
-
-# Render with custom stats
-sakura-bonsai render --user demo --contrib 900 --streak 45 --output bonsai.gif
-```
-
-```python
-from sakura_bonsai import BonsaiState, render_bonsai_gif
-
-state = BonsaiState(username="GitOmii404", contrib=900, streak=45, theme="Tokoname", scale=0.75)
-render_bonsai_gif(state, "bonsai.gif")
-```
-
-Prebuilt native **C++17** CLI binaries are available on the [Releases](https://github.com/GitOmii404/sakura-bonsai/releases) page.
-
----
-
 ## 🍂 Seasonal Simulation & Gallery
 
 Sakura Bonsai **automatically simulates real-world seasons** in sync with the calendar year (`season: auto`). Every day your profile workflow runs, the tree transitions naturally through all four seasons:
@@ -197,18 +93,6 @@ Sakura Bonsai **automatically simulates real-world seasons** in sync with the ca
 
 > Note: The GitHub Action & CLI renderers follow the meteorological seasons above (`Mar–May`, `Jun–Aug`, `Sep–Nov`, `Dec–Feb`), while the [Interactive Browser Demo](https://gitomii404.github.io/sakura-bonsai/) lets you preview all 12 individual months (`Jan–Dec`) seamlessly.
 
-### 🎮 Run the Simulation Locally
-
-```bash
-# 1. Generate all 4 seasonal animated GIFs in examples/
-python -m sakura_bonsai.cli demo --dir examples
-
-# 2. Launch the interactive browser simulator (contributions, streak, inactivity & seasons)
-python -m http.server 3000 --directory demo
-```
-
-Open **`http://localhost:3000/`** in your browser to scrub through months, contributions, commit streaks, and inactivity in real time.
-
 ---
 
 ## 📁 Repository Structure
@@ -230,13 +114,6 @@ Open **`http://localhost:3000/`** in your browser to scrub through months, contr
 ## ⭐ Support & Contributing
 
 If Sakura Bonsai brings a calm seasonal touch to your GitHub profile, consider giving the repo a **⭐ Star** or sharing your profile in Issues/Discussions!
-
-- **Live Demo**: [gitomii404.github.io/sakura-bonsai](https://gitomii404.github.io/sakura-bonsai/)
-- **Getting Started**: [docs/getting-started.md](docs/getting-started.md)
-- **Changelog**: [CHANGELOG.md](CHANGELOG.md)
-- **Contributing**: [CONTRIBUTING.md](CONTRIBUTING.md)
-- **Code of Conduct**: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md)
-- **Security Policy**: [SECURITY.md](SECURITY.md)
 
 Copyright (c) 2026 GitOmii404. All rights reserved.  
 Licensed under the **GNU General Public License v3.0 (GPL-3.0)**.  
