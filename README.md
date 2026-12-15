@@ -8,6 +8,7 @@
 
 <p align="center">
   <a href="https://gitomii404.github.io/sakura-bonsai/"><img src="https://img.shields.io/badge/🌐%20Try%20Live%20Interactive%20Demo-ff69b4?style=for-the-badge" alt="Try Live Interactive Demo" /></a>
+  <a href="docs/getting-started.md"><img src="https://img.shields.io/badge/📖%20Add%20to%20Your%20Profile-2ea44f?style=for-the-badge" alt="Add to Your Profile" /></a>
 </p>
 
 <p align="center">
@@ -116,9 +117,9 @@ If Sakura Bonsai brings a calm seasonal touch to your GitHub profile, consider g
 
 ## 👤 Author
 
-**Om Magar**  
-Email: [ommagar414@gmail.com](mailto:ommagar414@gmail.com)  
-GitHub: [@GitOmii404](https://github.com/GitOmii404)
+**Om Magar**
+- Email: [ommagar414@gmail.com](mailto:ommagar414@gmail.com)
+- GitHub: [@GitOmii404](https://github.com/GitOmii404)
 
 ---
 

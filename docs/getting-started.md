@@ -1,6 +1,6 @@
 # Getting Started with Sakura Bonsai
 
-Sakura Bonsai can be used in three ways (or previewed immediately in the **[Live Interactive Browser Demo](https://gitomii404.github.io/sakura-bonsai/)**) :
+Sakura Bonsai can be used in three ways (or previewed immediately in the **[Live Interactive Browser Demo](https://gitomii404.github.io/sakura-bonsai/)**):
 1. **GitHub Profile README Action** (daily automatic updates)
 2. **Command-Line Interface (`sakura-bonsai`)**
 3. **Python Library (`sakura_bonsai`)**
