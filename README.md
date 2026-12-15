@@ -115,6 +115,16 @@ Sakura Bonsai **automatically simulates real-world seasons** in sync with the ca
 
 If Sakura Bonsai brings a calm seasonal touch to your GitHub profile, consider giving the repo a **⭐ Star** or sharing your profile in Issues/Discussions!
 
+---
+
+## 👤 Author
+
+**Om Magar**  
+Email: [ommagar414@gmail.com](mailto:ommagar414@gmail.com)  
+GitHub: [@GitOmii404](https://github.com/GitOmii404)
+
+---
+
 Copyright (c) 2026 GitOmii404. All rights reserved.  
 Licensed under the **GNU General Public License v3.0 (GPL-3.0)**.  
 Under this copyleft license, any modifications, distributions, or derivative works must retain the original copyright notice of GitOmii404, provide author attribution, and remain fully open-source under GPL-3.0. Claiming this work as proprietary or removing author attribution is strictly prohibited.
