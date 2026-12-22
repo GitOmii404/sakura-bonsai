@@ -8,11 +8,11 @@ version = "1.0.0"
 authors = [
   { name = "GitOmii404", email = "ommagar414@gmail.com" },
 ]
-description = "A living, breathing GitHub activity bonsai tree for your profile README."
+description = "A living, breathing GitHub activity bonsai tree for your profile README — grows with your commits and transforms across all 4 seasons."
 readme = "README.md"
 requires-python = ">=3.8"
 license = { text = "GPL-3.0-only" }
-keywords = ["github-profile", "github-actions", "bonsai", "sakura", "pixel-art", "gif"]
+keywords = ["github-profile-readme", "github-actions", "bonsai", "pixel-art", "python", "sakura", "profile-readme", "gif"]
 classifiers = [
     "Programming Language :: Python :: 3",
     "License :: OSI Approved :: GNU General Public License v3 (GPLv3)",
@@ -25,6 +25,7 @@ dependencies = [
 
 [project.urls]
 Homepage = "https://github.com/GitOmii404/sakura-bonsai"
+Demo = "https://gitomii404.github.io/sakura-bonsai/"
 Repository = "https://github.com/GitOmii404/sakura-bonsai.git"
 Documentation = "https://github.com/GitOmii404/sakura-bonsai/blob/main/docs/getting-started.md"
 Issues = "https://github.com/GitOmii404/sakura-bonsai/issues"
