@@ -89,7 +89,7 @@
     main {
       max-width: 1120px;
       margin: 0 auto;
-      padding: 28px 20px 48px;
+      padding: 18px 20px 28px;
     }
 
     .topbar {
@@ -97,9 +97,9 @@
       flex-wrap: wrap;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 12px 24px;
-      padding-bottom: 18px;
-      margin-bottom: 22px;
+      gap: 10px 20px;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
       border-bottom: 1px solid var(--line);
     }
 
@@ -164,8 +164,8 @@
 
     .grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.42fr) minmax(320px, 1fr);
-      gap: 24px;
+      grid-template-columns: minmax(0, 1.48fr) minmax(310px, 1fr);
+      gap: 18px;
       align-items: start;
     }
 
@@ -173,6 +173,12 @@
       .grid {
         grid-template-columns: 1fr;
       }
+    }
+
+    .stage-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     /* Stage */
@@ -188,9 +194,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      padding: 9px 14px;
+      padding: 7px 14px;
       border-bottom: 1px solid var(--line);
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       color: var(--mute);
     }
 
@@ -229,7 +235,7 @@
     }
 
     .scene {
-      padding: 10px;
+      padding: 6px;
     }
 
     .scene[data-bg=t] {
@@ -253,17 +259,16 @@
     .stat {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px 24px;
-      padding: 10px 14px;
+      align-items: baseline;
+      gap: 4px 16px;
+      padding: 8px 14px;
       border-top: 1px solid var(--line);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--mute);
     }
 
     .stat > span {
-      display: inline-flex;
-      align-items: baseline;
-      gap: 6px;
+      white-space: nowrap;
     }
 
     .stat > span[hidden] {
@@ -271,6 +276,7 @@
     }
 
     .stat b {
+      margin-left: 4px;
       color: var(--ink);
       font-family: var(--font-mono);
       font-weight: 500;
@@ -282,18 +288,18 @@
       background: var(--panel);
       border: 1px solid var(--line);
       border-radius: var(--radius);
-      padding: 18px 20px;
+      padding: 14px 16px;
     }
 
     .row {
-      margin-bottom: 16px;
-      padding-bottom: 14px;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
       border-bottom: 1px solid var(--line);
     }
 
     .row:last-of-type {
       border-bottom: 0;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
       padding-bottom: 0;
     }
 
@@ -302,13 +308,13 @@
       justify-content: space-between;
       align-items: baseline;
       gap: 10px;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 600;
     }
 
     .row output {
       font-family: var(--font-mono);
-      font-size: 0.84rem;
+      font-size: 0.81rem;
       font-weight: 500;
       font-variant-numeric: tabular-nums;
       color: var(--ink);
@@ -317,9 +323,9 @@
     .hint {
       display: block;
       color: var(--mute);
-      font-size: 0.78rem;
-      margin-top: 5px;
-      line-height: 1.4;
+      font-size: 0.74rem;
+      margin-top: 3px;
+      line-height: 1.35;
     }
 
     input[type=range] {
@@ -330,7 +336,7 @@
       border-radius: 2px;
       background: var(--line-strong);
       outline: none;
-      margin: 12px 0 4px;
+      margin: 8px 0 2px;
       cursor: pointer;
     }
 
@@ -357,13 +363,13 @@
     select {
       width: 100%;
       font: inherit;
-      font-size: 0.84rem;
+      font-size: 0.82rem;
       color: var(--ink);
       background: var(--bg);
       border: 1px solid var(--line-strong);
       border-radius: var(--radius);
-      padding: 7px 10px;
-      margin-top: 7px;
+      padding: 5px 9px;
+      margin-top: 5px;
       cursor: pointer;
     }
 
@@ -378,18 +384,18 @@
       border: 1px solid var(--line-strong);
       border-radius: var(--radius);
       overflow: hidden;
-      margin: 10px 0 8px;
+      margin: 7px 0 5px;
     }
 
     .btn-season {
       width: 100%;
-      padding: 6px 4px;
+      padding: 5px 4px;
       border: 0;
       border-right: 1px solid var(--line);
       border-radius: 0;
       background: var(--bg);
       color: var(--mute);
-      font-size: 0.77rem;
+      font-size: 0.76rem;
       font-weight: 500;
       cursor: pointer;
       text-align: center;
@@ -430,15 +436,15 @@
     .winter-actions {
       display: none;
       gap: 8px;
-      margin-top: 10px;
+      margin-top: 8px;
       flex-wrap: wrap;
     }
 
     .btn-winter {
       width: auto;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 500;
-      padding: 5px 11px;
+      padding: 4px 10px;
       border-radius: var(--radius);
       cursor: pointer;
       background: var(--bg);
@@ -454,14 +460,14 @@
     #push {
       font: inherit;
       width: 100%;
-      padding: 10px 14px;
+      padding: 9px 14px;
       border: 0;
       border-radius: var(--radius);
       background: var(--accent);
       color: var(--accent-ink);
       font-weight: 600;
       cursor: pointer;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
     }
 
     #push:hover {
@@ -474,12 +480,11 @@
     }
 
     .how {
-      margin-top: 20px;
-      padding-top: 16px;
-      border-top: 1px solid var(--line);
+      margin: 0;
+      padding: 2px 2px 0;
       color: var(--mute);
-      font-size: 0.84rem;
-      max-width: 72ch;
+      font-size: 0.8rem;
+      line-height: 1.45;
     }
 
     .how b {
@@ -513,23 +518,26 @@
     </header>
 
     <div class="grid">
-      <section class="stage-card" aria-label="Bonsai Preview Canvas">
-        <div class="stage-bar">
-          <span class="stage-label">Preview</span>
-          <div class="bg-switcher" role="group" aria-label="Canvas background">
-            <button type="button" class="bg-btn active" data-bg-btn="d" onclick="window.setSceneBg('d')">Dark</button>
-            <button type="button" class="bg-btn" data-bg-btn="l" onclick="window.setSceneBg('l')">Light</button>
-            <button type="button" class="bg-btn" data-bg-btn="t" onclick="window.setSceneBg('t')">Checker</button>
+      <div class="stage-col">
+        <section class="stage-card" aria-label="Bonsai Preview Canvas">
+          <div class="stage-bar">
+            <span class="stage-label">Preview</span>
+            <div class="bg-switcher" role="group" aria-label="Canvas background">
+              <button type="button" class="bg-btn active" data-bg-btn="d" onclick="window.setSceneBg('d')">Dark</button>
+              <button type="button" class="bg-btn" data-bg-btn="l" onclick="window.setSceneBg('l')">Light</button>
+              <button type="button" class="bg-btn" data-bg-btn="t" onclick="window.setSceneBg('t')">Checker</button>
+            </div>
           </div>
-        </div>
-        <div class="scene" id="sc" data-bg="d"><canvas id="c" aria-label="Cherry blossom bonsai tree"></canvas></div>
-        <div class="stat">
-          <span>Stage: <b id="st">–</b></span>
-          <span><span id="bll">Blossoms</span>: <b id="bl">0</b></span>
-          <span>Mood: <b id="md">–</b></span>
-          <span id="lw" hidden>Lights: <b id="lt">0</b></span>
-        </div>
-      </section>
+          <div class="scene" id="sc" data-bg="d"><canvas id="c" aria-label="Cherry blossom bonsai tree"></canvas></div>
+          <div class="stat">
+            <span>Stage:<b id="st">–</b></span>
+            <span><span id="bll">Blossoms</span>:<b id="bl">0</b></span>
+            <span>Mood:<b id="md">–</b></span>
+            <span id="lw" hidden>Lights:<b id="lt">0</b></span>
+          </div>
+        </section>
+        <p class="how"><b>How it works:</b> a nightly <a href="https://github.com/GitOmii404/sakura-bonsai/blob/main/docs/getting-started.md" target="_blank" rel="noopener">GitHub Action</a> reads your rolling 365-day contributions, streak, inactivity, and top languages, then renders and commits an updated looping GIF to your profile README.</p>
+      </div>
 
       <aside class="ctl" aria-label="Simulation Controls">
         <div class="row"><label for="contrib">Total contributions <output id="o1"></output></label>
@@ -587,8 +595,6 @@
         <button id="push">Push commit (water tree)</button>
       </aside>
     </div>
-
-    <p class="how"><b>How it works:</b> a nightly <a href="https://github.com/GitOmii404/sakura-bonsai/blob/main/docs/getting-started.md" target="_blank" rel="noopener">GitHub Action</a> reads your rolling 365-day contributions, streak, inactivity, and top languages, then renders and commits an updated looping GIF to your profile README.</p>
   </main>
   <script>
     (function () {
