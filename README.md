@@ -97,14 +97,14 @@ Sakura Bonsai **automatically simulates real-world seasons** in sync with the ca
 
 ```text
 .
-├── .github/          # CI tests, GitHub Pages, Releases, Dependabot & issue forms
-├── cpp/              # Ultra-fast native C++17 renderer
-├── demo/             # Interactive browser simulator (GitHub Pages source)
-├── docs/             # Getting-started guide for Action, CLI & Python library
-├── examples/         # Profile README workflow template & seasonal GIF showcase
-├── src/sakura_bonsai/# Python renderer, GitHub collector, models & CLI
-├── tests/            # Unit & rendering test suite
-└── action.yml        # GitHub Action entrypoint
+├── .github/            # CI tests, GitHub Pages, Releases, Dependabot & issue forms
+├── cpp/                # Ultra-fast native C++17 renderer
+├── demo/               # Interactive browser simulator (GitHub Pages source)
+├── docs/               # Getting-started guide for Action, CLI & Python library
+├── examples/           # Profile README workflow template & seasonal GIF showcase
+├── src/sakura_bonsai/  # Python renderer, GitHub collector, models & CLI
+├── tests/              # Unit & rendering test suite
+└── action.yml          # GitHub Action entrypoint
 ```
 
 ---
