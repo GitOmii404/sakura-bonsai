@@ -87,9 +87,10 @@
     }
 
     main {
-      max-width: 1120px;
+      width: 100%;
+      max-width: 1560px;
       margin: 0 auto;
-      padding: 18px 20px 28px;
+      padding: 16px 28px 24px;
     }
 
     .topbar {
@@ -122,7 +123,6 @@
       color: var(--mute);
       margin: 0;
       font-size: 0.92rem;
-      max-width: 58ch;
     }
 
     .nav-actions {
@@ -164,12 +164,15 @@
 
     .grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.48fr) minmax(310px, 1fr);
-      gap: 18px;
+      grid-template-columns: minmax(0, 1fr) minmax(350px, 430px);
+      gap: 22px;
       align-items: start;
     }
 
-    @media (max-width: 880px) {
+    @media (max-width: 920px) {
+      main {
+        padding: 14px 16px 24px;
+      }
       .grid {
         grid-template-columns: 1fr;
       }
@@ -253,7 +256,10 @@
     canvas {
       display: block;
       width: 100%;
-      height: auto;
+      max-height: calc(100vh - 205px);
+      aspect-ratio: 1080 / 770;
+      object-fit: contain;
+      margin: 0 auto;
     }
 
     .stat {
