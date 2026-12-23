@@ -552,14 +552,6 @@
           <input type="range" id="inactive" min="0" max="14" value="0">
           <span class="hint">Foliage dries and thins with inactivity; Grinch raids winter gifts at 10+ days.</span>
         </div>
-
-        <div class="row"><label for="lang">Pot finish</label>
-          <select id="lang">
-            <option value="Weathered" selected>Antique Weathered Tokoname (常滑焼 古色朱泥)</option>
-            <option value="Tokoname">Pristine Tokoname Red-Clay (常滑焼 朱泥)</option>
-            <option value="Natural">Original Natural Ceramic</option>
-          </select>
-        </div>
         <div class="row"><label>Season <output id="so"></output></label>
           <span class="hint" id="sdesc"></span>
           <div class="season-pills">
@@ -3588,7 +3580,7 @@
           refresh();
         };
         syncThemeBtn();
-        bind('contrib', 'contrib', 'o1', 1); bind('streak', 'streak', 'o2', 1); bind('inactive', 'inactive', 'o3', 1); bind('lang', 'lang');
+        bind('contrib', 'contrib', 'o1', 1); bind('streak', 'streak', 'o2', 1); bind('inactive', 'inactive', 'o3', 1);
         document.getElementById('month').addEventListener('input', function (e) { S.sel = e.target.value; syncSeasonPills(S.sel); applySeason() });
         document.getElementById('festive').addEventListener('input', applySeason);
         applySeason();
