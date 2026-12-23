@@ -16,71 +16,54 @@
   <meta property="og:url" content="https://gitomii404.github.io/sakura-bonsai/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #fbf6f8;
-      --bg-glow-1: rgba(236, 118, 158, 0.16);
-      --bg-glow-2: rgba(255, 198, 165, 0.18);
-      --panel: rgba(255, 255, 255, 0.88);
-      --panel-solid: #ffffff;
-      --surface: #f7eff2;
-      --surface-hover: #efe3e8;
-      --ink: #24161d;
-      --mute: #6f5963;
-      --line: rgba(130, 72, 96, 0.14);
-      --line-strong: rgba(130, 72, 96, 0.24);
-      --accent: #d94676;
-      --accent-2: #ef6c96;
-      --accent-soft: rgba(217, 70, 118, 0.12);
-      --accent-ink: #ffffff;
-      --shadow: 0 18px 45px -20px rgba(72, 24, 44, 0.18), 0 4px 14px -6px rgba(72, 24, 44, 0.08);
-      --radius-lg: 20px;
-      --radius-md: 12px;
-      --radius-sm: 9px;
-      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-      --font-pixel: "DotGothic16", monospace;
+      --bg: #f6f3ee;
+      --panel: #fcfaf6;
+      --surface: #efebe3;
+      --surface-hover: #e6e0d5;
+      --ink: #1e1b18;
+      --mute: #6d665e;
+      --line: #dfd9ce;
+      --line-strong: #c9c1b4;
+      --accent: #a63d4f;
+      --accent-hover: #8f3242;
+      --accent-ink: #fcfaf6;
+      --radius: 6px;
+      --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
     @media (prefers-color-scheme:dark) {
       :root:not([data-theme="light"]) {
-        --bg: #0a0d13;
-        --bg-glow-1: rgba(238, 102, 148, 0.14);
-        --bg-glow-2: rgba(88, 128, 224, 0.12);
-        --panel: rgba(19, 24, 34, 0.86);
-        --panel-solid: #131822;
-        --surface: #1b2230;
-        --surface-hover: #242d3f;
-        --ink: #f3ebf0;
-        --mute: #9ba4b5;
-        --line: rgba(255, 255, 255, 0.09);
-        --line-strong: rgba(255, 255, 255, 0.18);
-        --accent: #f06d97;
-        --accent-2: #ff8cb2;
-        --accent-soft: rgba(240, 109, 151, 0.15);
-        --accent-ink: #220b14;
-        --shadow: 0 22px 52px -18px rgba(0, 0, 0, 0.65), 0 4px 16px -4px rgba(0, 0, 0, 0.35);
+        --bg: #0d1117;
+        --panel: #161b22;
+        --surface: #1c2128;
+        --surface-hover: #262c36;
+        --ink: #e6edf3;
+        --mute: #8b949e;
+        --line: #30363d;
+        --line-strong: #484f58;
+        --accent: #d9758a;
+        --accent-hover: #e58b9e;
+        --accent-ink: #0d1117;
       }
     }
 
     :root[data-theme="dark"] {
-      --bg: #0a0d13;
-      --bg-glow-1: rgba(238, 102, 148, 0.14);
-      --bg-glow-2: rgba(88, 128, 224, 0.12);
-      --panel: rgba(19, 24, 34, 0.86);
-      --panel-solid: #131822;
-      --surface: #1b2230;
-      --surface-hover: #242d3f;
-      --ink: #f3ebf0;
-      --mute: #9ba4b5;
-      --line: rgba(255, 255, 255, 0.09);
-      --line-strong: rgba(255, 255, 255, 0.18);
-      --accent: #f06d97;
-      --accent-2: #ff8cb2;
-      --accent-soft: rgba(240, 109, 151, 0.15);
-      --accent-ink: #220b14;
-      --shadow: 0 22px 52px -18px rgba(0, 0, 0, 0.65), 0 4px 16px -4px rgba(0, 0, 0, 0.35);
+      --bg: #0d1117;
+      --panel: #161b22;
+      --surface: #1c2128;
+      --surface-hover: #262c36;
+      --ink: #e6edf3;
+      --mute: #8b949e;
+      --line: #30363d;
+      --line-strong: #484f58;
+      --accent: #d9758a;
+      --accent-hover: #e58b9e;
+      --accent-ink: #0d1117;
     }
 
     html {
@@ -94,31 +77,30 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background-color: var(--bg);
-      background-image:
-        radial-gradient(ellipse 70% 50% at 15% 0%, var(--bg-glow-1), transparent 70%),
-        radial-gradient(ellipse 65% 45% at 88% 8%, var(--bg-glow-2), transparent 70%);
+      background: var(--bg);
       color: var(--ink);
       font-family: var(--font-sans);
+      font-size: 14px;
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
       padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
     }
 
     main {
-      max-width: 1200px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 24px 22px 48px;
+      padding: 28px 20px 48px;
     }
 
-    /* Top Header */
     .topbar {
       display: flex;
       flex-wrap: wrap;
-      align-items: center;
+      align-items: flex-end;
       justify-content: space-between;
-      gap: 14px 20px;
+      gap: 12px 24px;
+      padding-bottom: 18px;
       margin-bottom: 22px;
+      border-bottom: 1px solid var(--line);
     }
 
     .brand {
@@ -127,146 +109,112 @@
       gap: 4px;
     }
 
-    .brand-title {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
     h1 {
-      font-size: clamp(1.5rem, 2.4vw, 1.95rem);
+      font-family: var(--font-serif);
+      font-size: clamp(1.75rem, 2.8vw, 2.2rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
       margin: 0;
-      font-weight: 700;
-      letter-spacing: -0.025em;
-      line-height: 1.15;
-    }
-
-    .badge-live {
-      font-family: var(--font-pixel);
-      font-size: 0.78rem;
-      letter-spacing: 0.03em;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
     }
 
     .sub {
       color: var(--mute);
       margin: 0;
-      font-size: 0.94rem;
-      max-width: 62ch;
+      font-size: 0.92rem;
+      max-width: 58ch;
     }
 
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 16px;
       flex-wrap: wrap;
     }
 
     .nav-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 8px 13px;
-      border-radius: 999px;
-      border: 1px solid var(--line-strong);
-      background: var(--panel);
-      color: var(--ink);
+      background: none;
+      border: 0;
+      padding: 4px 0;
+      width: auto;
+      color: var(--mute);
       text-decoration: none;
-      font-size: 0.84rem;
-      font-weight: 600;
-      cursor: pointer;
       font-family: inherit;
-      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      border-bottom: 1px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
     }
 
     .nav-link:hover {
-      background: var(--surface-hover);
-      transform: translateY(-1px);
+      color: var(--ink);
+      border-bottom-color: var(--line-strong);
+      filter: none;
     }
 
     .nav-link.primary {
-      background: var(--accent-soft);
-      border-color: color-mix(in srgb, var(--accent) 35%, transparent);
       color: var(--accent);
+      font-weight: 600;
     }
 
-    /* Main Workspace Grid */
+    .nav-link.primary:hover {
+      border-bottom-color: var(--accent);
+    }
+
     .grid {
       display: grid;
-      grid-template-columns: minmax(0, 1.45fr) minmax(330px, 1fr);
-      gap: 22px;
+      grid-template-columns: minmax(0, 1.42fr) minmax(320px, 1fr);
+      gap: 24px;
       align-items: start;
     }
 
-    @media (max-width: 900px) {
+    @media (max-width: 880px) {
       .grid {
         grid-template-columns: 1fr;
       }
     }
 
-    /* Left Stage Card */
+    /* Stage */
     .stage-card {
       background: var(--panel);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--line);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow);
-      padding: 14px;
+      border-radius: var(--radius);
+      overflow: hidden;
     }
 
     .stage-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-      padding: 2px 4px;
-    }
-
-    .stage-label {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.82rem;
-      font-weight: 600;
+      gap: 12px;
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.78rem;
       color: var(--mute);
     }
 
-    .stage-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #22c55e;
-      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.18);
+    .stage-label {
+      font-family: var(--font-mono);
+      letter-spacing: 0.01em;
     }
 
     .bg-switcher {
       display: inline-flex;
-      background: var(--surface);
-      padding: 3px;
-      border-radius: 999px;
-      border: 1px solid var(--line);
-      gap: 2px;
+      gap: 12px;
     }
 
     .bg-btn {
       width: auto;
-      background: transparent;
-      color: var(--mute);
+      background: none;
       border: 0;
-      border-radius: 999px;
-      padding: 4px 11px;
-      font-size: 0.76rem;
-      font-weight: 600;
+      padding: 2px 0;
+      color: var(--mute);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
       cursor: pointer;
-      transition: all 0.15s ease;
+      border-bottom: 1.5px solid transparent;
     }
 
     .bg-btn:hover {
@@ -275,36 +223,25 @@
     }
 
     .bg-btn.active {
-      background: var(--panel-solid);
       color: var(--ink);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+      font-weight: 600;
+      border-bottom-color: var(--accent);
     }
 
     .scene {
-      border-radius: 14px;
-      overflow: hidden;
-      border: 1px solid var(--line);
       padding: 10px;
-      transition: background 0.25s ease;
     }
 
     .scene[data-bg=t] {
-      background-color: #f3eff1;
-      background-image:
-        linear-gradient(45deg, rgba(0, 0, 0, 0.045) 25%, transparent 25%),
-        linear-gradient(-45deg, rgba(0, 0, 0, 0.045) 25%, transparent 25%),
-        linear-gradient(45deg, transparent 75%, rgba(0, 0, 0, 0.045) 75%),
-        linear-gradient(-45deg, transparent 75%, rgba(0, 0, 0, 0.045) 75%);
-      background-size: 20px 20px;
-      background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+      background: conic-gradient(#e6e2da 25%, #f4f1ea 0 50%, #e6e2da 0 75%, #f4f1ea 0) 0 0/16px 16px;
     }
 
     .scene[data-bg=l] {
-      background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f5f7fa 100%);
+      background: #ffffff;
     }
 
     .scene[data-bg=d] {
-      background: radial-gradient(circle at 50% 42%, #151c28 0%, #0d1117 78%);
+      background: #0d1117;
     }
 
     canvas {
@@ -313,25 +250,20 @@
       height: auto;
     }
 
-    /* Telemetry Strip */
     .stat {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-      gap: 10px;
-      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 24px;
+      padding: 10px 14px;
+      border-top: 1px solid var(--line);
+      font-size: 0.8rem;
+      color: var(--mute);
     }
 
     .stat > span {
-      display: flex;
-      flex-direction: column;
-      gap: 2px;
-      padding: 9px 12px;
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-md);
-      color: var(--mute);
-      font-size: 0.74rem;
-      font-weight: 500;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
     }
 
     .stat > span[hidden] {
@@ -340,73 +272,52 @@
 
     .stat b {
       color: var(--ink);
-      font-weight: 700;
-      font-size: 0.9rem;
       font-family: var(--font-mono);
+      font-weight: 500;
       font-variant-numeric: tabular-nums;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
     }
 
-    /* Right Control Studio */
+    /* Controls */
     .ctl {
-      border: 1px solid var(--line);
       background: var(--panel);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
       padding: 18px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .ctl-group-title {
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--mute);
-      margin: 2px 0 -4px;
     }
 
     .row {
-      margin: 0;
+      margin-bottom: 16px;
       padding-bottom: 14px;
       border-bottom: 1px solid var(--line);
     }
 
     .row:last-of-type {
       border-bottom: 0;
-      padding-bottom: 4px;
+      margin-bottom: 14px;
+      padding-bottom: 0;
     }
 
     .row label {
       display: flex;
       justify-content: space-between;
-      align-items: center;
+      align-items: baseline;
       gap: 10px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
     }
 
     .row output {
       font-family: var(--font-mono);
-      font-size: 0.82rem;
-      font-weight: 600;
+      font-size: 0.84rem;
+      font-weight: 500;
       font-variant-numeric: tabular-nums;
-      color: var(--accent);
-      background: var(--accent-soft);
-      padding: 2px 9px;
-      border-radius: 999px;
+      color: var(--ink);
     }
 
     .hint {
       display: block;
       color: var(--mute);
-      font-size: 0.79rem;
+      font-size: 0.78rem;
       margin-top: 5px;
       line-height: 1.4;
     }
@@ -415,133 +326,102 @@
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 6px;
-      border-radius: 999px;
-      background: var(--surface-hover);
+      height: 3px;
+      border-radius: 2px;
+      background: var(--line-strong);
       outline: none;
-      margin: 10px 0 4px;
+      margin: 12px 0 4px;
       cursor: pointer;
     }
 
     input[type=range]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 18px;
-      height: 18px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
       background: var(--accent);
-      border: 2.5px solid var(--panel-solid);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      border: 2px solid var(--panel);
       cursor: pointer;
-      transition: transform 0.12s ease;
-    }
-
-    input[type=range]::-webkit-slider-thumb:hover {
-      transform: scale(1.14);
     }
 
     input[type=range]::-moz-range-thumb {
-      width: 18px;
-      height: 18px;
+      width: 14px;
+      height: 14px;
       border-radius: 50%;
       background: var(--accent);
-      border: 2.5px solid var(--panel-solid);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+      border: 2px solid var(--panel);
       cursor: pointer;
     }
 
     select {
       width: 100%;
       font: inherit;
-      font-size: 0.86rem;
-      font-weight: 500;
+      font-size: 0.84rem;
       color: var(--ink);
-      background: var(--surface);
+      background: var(--bg);
       border: 1px solid var(--line-strong);
-      border-radius: var(--radius-sm);
-      padding: 8px 11px;
+      border-radius: var(--radius);
+      padding: 7px 10px;
       margin-top: 7px;
       cursor: pointer;
-      transition: border-color 0.15s ease;
     }
 
-    select:hover {
-      border-color: var(--accent);
+    select:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
     }
 
-    /* Season Pills */
     .season-pills {
-      display: flex;
-      gap: 6px;
-      margin: 10px 0 6px;
-      flex-wrap: wrap;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 10px 0 8px;
     }
 
     .btn-season {
-      width: auto;
-      padding: 5px 11px;
-      border-radius: 999px;
-      border: 1px solid var(--line-strong);
-      background: var(--surface);
-      color: var(--ink);
-      font-size: 0.78rem;
-      font-weight: 600;
+      width: 100%;
+      padding: 6px 4px;
+      border: 0;
+      border-right: 1px solid var(--line);
+      border-radius: 0;
+      background: var(--bg);
+      color: var(--mute);
+      font-size: 0.77rem;
+      font-weight: 500;
       cursor: pointer;
-      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .btn-season:last-child {
+      border-right: 0;
     }
 
     .btn-season:hover {
-      background: var(--surface-hover);
+      background: var(--surface);
+      color: var(--ink);
       filter: none;
-      transform: translateY(-1px);
     }
 
     .btn-season.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    details {
-      margin-top: 6px;
-    }
-
-    details summary {
-      cursor: pointer;
-      user-select: none;
+      background: var(--surface-hover);
+      color: var(--ink);
       font-weight: 600;
-      list-style: none;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
     }
 
-    details summary::-webkit-details-marker {
-      display: none;
-    }
-
-    details summary::before {
-      content: "▸";
-      display: inline-block;
-      transition: transform 0.15s ease;
-    }
-
-    details[open] summary::before {
-      transform: rotate(90deg);
-    }
-
-    /* Festive Toggle & Winter Triggers */
     .check-row {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       cursor: pointer;
       justify-content: flex-start !important;
     }
 
     input[type=checkbox] {
-      width: 17px;
-      height: 17px;
+      width: 15px;
+      height: 15px;
       accent-color: var(--accent);
       cursor: pointer;
       margin: 0;
@@ -556,77 +436,36 @@
 
     .btn-winter {
       width: auto;
-      font-size: 0.79rem;
-      font-weight: 600;
-      padding: 6px 12px;
-      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: var(--radius);
       cursor: pointer;
+      background: var(--bg);
+      color: var(--ink);
       border: 1px solid var(--line-strong);
-      transition: transform 0.12s ease, filter 0.15s ease;
     }
 
-    .btn-winter.santa {
-      background: rgba(220, 53, 69, 0.14);
-      border-color: rgba(220, 53, 69, 0.35);
-      color: #ef6b78;
-    }
-
-    :root:not([data-theme="dark"]) .btn-winter.santa {
-      color: #a61e2a;
-    }
-
-    @media (prefers-color-scheme:dark) {
-      :root:not([data-theme="light"]) .btn-winter.santa {
-        color: #ff8a95;
-      }
-    }
-
-    .btn-winter.grinch {
-      background: rgba(64, 168, 76, 0.14);
-      border-color: rgba(64, 168, 76, 0.35);
-      color: #266b2f;
-    }
-
-    :root[data-theme="dark"] .btn-winter.grinch {
-      color: #7ee087;
-    }
-
-    @media (prefers-color-scheme:dark) {
-      :root:not([data-theme="light"]) .btn-winter.grinch {
-        color: #7ee087;
-      }
-    }
-
-    button {
-      font: inherit;
-      width: 100%;
-      padding: 11px 16px;
-      border: 0;
-      border-radius: var(--radius-md);
-      background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
-      color: var(--accent-ink);
-      font-weight: 700;
-      cursor: pointer;
-      font-size: 0.95rem;
-      letter-spacing: 0.01em;
-      transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    .btn-winter:hover {
+      background: var(--surface);
+      filter: none;
     }
 
     #push {
-      box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--accent) 65%, transparent);
+      font: inherit;
+      width: 100%;
+      padding: 10px 14px;
+      border: 0;
+      border-radius: var(--radius);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.9rem;
     }
 
     #push:hover {
-      filter: brightness(1.06);
-      transform: translateY(-1px);
-    }
-
-    #push:active {
-      transform: translateY(0);
-    }
-
-    button:hover {
-      filter: brightness(1.04);
+      background: var(--accent-hover);
     }
 
     :focus-visible {
@@ -634,29 +473,27 @@
       outline-offset: 2px;
     }
 
-    /* Footer Info Grid */
-    .how-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 14px;
-      margin-top: 22px;
-    }
-
-    .how-card {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
-      font-size: 0.84rem;
+    .how {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
       color: var(--mute);
+      font-size: 0.84rem;
+      max-width: 72ch;
     }
 
-    .how-card b {
-      display: block;
+    .how b {
       color: var(--ink);
-      font-weight: 700;
-      margin-bottom: 4px;
-      font-size: 0.88rem;
+      font-weight: 600;
+    }
+
+    .how a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .how a:hover {
+      text-decoration: underline;
     }
   </style>
 </head>
@@ -665,43 +502,39 @@
   <main>
     <header class="topbar">
       <div class="brand">
-        <div class="brand-title">
-          <h1>🌸 Sakura Bonsai</h1>
-          <span class="badge-live">Live Simulator</span>
-        </div>
-        <p class="sub">Preview how your GitHub commits, streaks, inactivity, and the 12-month seasonal cycle shape your profile bonsai in real time.</p>
+        <h1>Sakura Bonsai</h1>
+        <p class="sub">Interactive preview of how GitHub commits, streaks, inactivity, and the 12-month calendar shape your bonsai.</p>
       </div>
       <div class="nav-actions">
-        <button type="button" id="theme-toggle" class="nav-link" onclick="window.toggleUiTheme()" aria-label="Toggle color theme">🌙 Theme</button>
-        <a class="nav-link" href="https://github.com/GitOmii404/sakura-bonsai" target="_blank" rel="noopener">⭐ GitHub</a>
-        <a class="nav-link primary" href="https://github.com/GitOmii404/sakura-bonsai/blob/main/docs/getting-started.md" target="_blank" rel="noopener">📖 Add to Profile</a>
+        <button type="button" id="theme-toggle" class="nav-link" onclick="window.toggleUiTheme()" aria-label="Toggle color theme">Dark mode</button>
+        <a class="nav-link" href="https://github.com/GitOmii404/sakura-bonsai" target="_blank" rel="noopener">GitHub</a>
+        <a class="nav-link primary" href="https://github.com/GitOmii404/sakura-bonsai/blob/main/docs/getting-started.md" target="_blank" rel="noopener">Add to profile</a>
       </div>
     </header>
 
     <div class="grid">
       <section class="stage-card" aria-label="Bonsai Preview Canvas">
         <div class="stage-bar">
-          <span class="stage-label"><span class="stage-dot" aria-hidden="true"></span><span>Profile README Preview</span></span>
+          <span class="stage-label">Preview</span>
           <div class="bg-switcher" role="group" aria-label="Canvas background">
-            <button type="button" class="bg-btn active" data-bg-btn="d" onclick="window.setSceneBg('d')">GitHub Dark</button>
-            <button type="button" class="bg-btn" data-bg-btn="l" onclick="window.setSceneBg('l')">GitHub Light</button>
-            <button type="button" class="bg-btn" data-bg-btn="t" onclick="window.setSceneBg('t')">Transparent</button>
+            <button type="button" class="bg-btn active" data-bg-btn="d" onclick="window.setSceneBg('d')">Dark</button>
+            <button type="button" class="bg-btn" data-bg-btn="l" onclick="window.setSceneBg('l')">Light</button>
+            <button type="button" class="bg-btn" data-bg-btn="t" onclick="window.setSceneBg('t')">Checker</button>
           </div>
         </div>
         <div class="scene" id="sc" data-bg="d"><canvas id="c" aria-label="Cherry blossom bonsai tree"></canvas></div>
         <div class="stat">
-          <span>Stage<b id="st">–</b></span>
-          <span><span id="bll">Blossoms</span><b id="bl">0</b></span>
-          <span>Mood<b id="md">–</b></span>
-          <span id="lw" hidden>Fairy Lights<b id="lt">0</b></span>
+          <span>Stage: <b id="st">–</b></span>
+          <span><span id="bll">Blossoms</span>: <b id="bl">0</b></span>
+          <span>Mood: <b id="md">–</b></span>
+          <span id="lw" hidden>Lights: <b id="lt">0</b></span>
         </div>
       </section>
 
       <aside class="ctl" aria-label="Simulation Controls">
-        <div class="ctl-group-title">GitHub Activity</div>
         <div class="row"><label for="contrib">Total contributions <output id="o1"></output></label>
           <input type="range" id="contrib" min="0" max="1500" step="10" value="900">
-          <span class="hint">Trunk, limbs, and twigs mature with commits. Streak cannot exceed total contributions.</span>
+          <span class="hint">Trunk, limbs, and twigs mature with commits. Streak cannot exceed this.</span>
         </div>
         <div class="row"><label for="streak">Commit streak (days) <output id="o2"></output></label>
           <input type="range" id="streak" min="0" max="200" value="45">
@@ -709,70 +542,53 @@
         </div>
         <div class="row"><label for="inactive">Days inactive <output id="o3"></output></label>
           <input type="range" id="inactive" min="0" max="14" value="0">
-          <span class="hint">Leaves thin and branches droop with neglect (Winter Grinch steals gifts at 10+ days).</span>
+          <span class="hint">Foliage dries and thins with inactivity; Grinch raids winter gifts at 10+ days.</span>
         </div>
 
-        <div class="ctl-group-title">Pot &amp; Season</div>
-        <div class="row"><label for="lang">Bonsai pot finish</label>
+        <div class="row"><label for="lang">Pot finish</label>
           <select id="lang">
             <option value="Weathered" selected>Antique Weathered Tokoname (常滑焼 古色朱泥)</option>
             <option value="Tokoname">Pristine Tokoname Red-Clay (常滑焼 朱泥)</option>
             <option value="Natural">Original Natural Ceramic</option>
           </select>
         </div>
-        <div class="row"><label>Time of year <output id="so"></output></label>
+        <div class="row"><label>Season <output id="so"></output></label>
           <span class="hint" id="sdesc"></span>
           <div class="season-pills">
-            <button type="button" class="btn-season" data-m="3" onclick="window.setSeasonMonth('3')">🌸 Spring</button>
-            <button type="button" class="btn-season" data-m="7" onclick="window.setSeasonMonth('7')">🌿 Summer</button>
-            <button type="button" class="btn-season" data-m="9" onclick="window.setSeasonMonth('9')">🍁 Autumn</button>
-            <button type="button" class="btn-season" data-m="12" onclick="window.setSeasonMonth('12')">❄️ Winter</button>
-            <button type="button" class="btn-season active" data-m="auto" onclick="window.setSeasonMonth('auto')">🔄 Today</button>
+            <button type="button" class="btn-season" data-m="3" onclick="window.setSeasonMonth('3')">Spring</button>
+            <button type="button" class="btn-season" data-m="7" onclick="window.setSeasonMonth('7')">Summer</button>
+            <button type="button" class="btn-season" data-m="9" onclick="window.setSeasonMonth('9')">Autumn</button>
+            <button type="button" class="btn-season" data-m="12" onclick="window.setSeasonMonth('12')">Winter</button>
+            <button type="button" class="btn-season active" data-m="auto" onclick="window.setSeasonMonth('auto')">Today</button>
           </div>
-          <details open>
-            <summary class="hint">Preview month &amp; season</summary>
-            <select id="month" aria-label="Preview month">
-              <option value="auto" selected>Automatic (today)</option>
-              <option value="1">January (frost, deep snow &amp; festive lights)</option>
-              <option value="2">February (early spring buds)</option>
-              <option value="3">March (full bloom)</option>
-              <option value="4">April (falling petals)</option>
-              <option value="5">May (fresh shoots, dew &amp; last blossoms)</option>
-              <option value="6">June (Tsuyu summer rain &amp; wet sheen)</option>
-              <option value="7">July (Komorebi sunbeams, breeze &amp; Yamagara)</option>
-              <option value="8">August (amber &amp; golden foliage transition)</option>
-              <option value="9">September (peak fiery crimson &amp; autumn blaze)</option>
-              <option value="10">October (late autumn gusts &amp; leaf fall)</option>
-              <option value="11">November (winter snowfall &amp; festive lights)</option>
-              <option value="12">December (festive lights &amp; deep snow)</option>
-            </select>
-          </details>
+          <select id="month" aria-label="Preview month">
+            <option value="auto" selected>Automatic (today)</option>
+            <option value="1">January (frost, deep snow &amp; festive lights)</option>
+            <option value="2">February (early spring buds)</option>
+            <option value="3">March (full bloom)</option>
+            <option value="4">April (falling petals)</option>
+            <option value="5">May (fresh shoots, dew &amp; last blossoms)</option>
+            <option value="6">June (Tsuyu summer rain &amp; wet sheen)</option>
+            <option value="7">July (Komorebi sunbeams, breeze &amp; Yamagara)</option>
+            <option value="8">August (amber &amp; golden foliage transition)</option>
+            <option value="9">September (peak fiery crimson &amp; autumn blaze)</option>
+            <option value="10">October (late autumn gusts &amp; leaf fall)</option>
+            <option value="11">November (winter snowfall &amp; festive lights)</option>
+            <option value="12">December (festive lights &amp; deep snow)</option>
+          </select>
         </div>
-        <div class="row"><label for="festive" class="check-row"><input type="checkbox" id="festive" checked>Festive lights (Winter: Nov, Dec, Jan)</label><span
-            class="hint">200 fairy lights: each streak day lights one more glowing bulb along the branches.</span>
+        <div class="row"><label for="festive" class="check-row"><input type="checkbox" id="festive" checked>Winter fairy lights (Nov, Dec, Jan)</label><span
+            class="hint">200 fairy lights: each streak day illuminates another bulb along the branches.</span>
           <div id="w-preview" class="winter-actions">
-            <button type="button" class="btn-winter santa" onclick="window.triggerSantaNow()">🎅 Trigger Santa</button>
-            <button type="button" class="btn-winter grinch" onclick="window.triggerGrinchNow()">😈 Trigger Grinch</button>
+            <button type="button" class="btn-winter" onclick="window.triggerSantaNow()">Preview Santa</button>
+            <button type="button" class="btn-winter" onclick="window.triggerGrinchNow()">Preview Grinch</button>
           </div>
         </div>
-        <button id="push">💧 Push commit (water the tree)</button>
+        <button id="push">Push commit (water tree)</button>
       </aside>
     </div>
 
-    <section class="how-grid" aria-label="How Sakura Bonsai Works">
-      <div class="how-card">
-        <b>🌿 Nightly Profile Action</b>
-        Runs automatically on your profile repository (`GitOmii404/sakura-bonsai@v1`) and commits an updated looping GIF.
-      </div>
-      <div class="how-card">
-        <b>🌸 True Calendar Sync</b>
-        Follows real-world seasons across the year — sakura blossoms, summer rain &amp; birds, autumn gusts, and winter snow.
-      </div>
-      <div class="how-card">
-        <b>🎅 Winter Story Events</b>
-        Santa &amp; Elves deliver gifts on active streaks, while a sneaky Grinch raids the stash if your repo sits inactive.
-      </div>
-    </section>
+    <p class="how"><b>How it works:</b> a nightly <a href="https://github.com/GitOmii404/sakura-bonsai/blob/main/docs/getting-started.md" target="_blank" rel="noopener">GitHub Action</a> reads your rolling 365-day contributions, streak, inactivity, and top languages, then renders and commits an updated looping GIF to your profile README.</p>
   </main>
   <script>
     (function () {
@@ -3755,7 +3571,7 @@
           var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
           var isDark = root.dataset.theme === 'dark' || (root.dataset.theme !== 'light' && prefersDark);
           var btn = document.getElementById('theme-toggle');
-          if (btn) btn.textContent = isDark ? '☀️ Light' : '🌙 Dark';
+          if (btn) btn.textContent = isDark ? 'Light mode' : 'Dark mode';
         }
         window.toggleUiTheme = function () {
           var root = document.documentElement;
