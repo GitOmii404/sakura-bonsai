@@ -304,10 +304,11 @@ class BonsaiRenderer:
         # 4b. Ground Collection Layer (fallen petals/blossoms, summer leaves, autumn leaf drifts, foreground snow wisps)
         self._draw_ground_season(canvas)
 
-        # 5. Tree Trunk with Sway Physics (3.2s cycle = 2x per 6.4s loop matching demo ph)
+        # 5. Tree Trunk with Sway Physics (3.2s sway, 6.4s particle drift matching demo)
         dur_ms = max(20, int(round(1000.0 / max(1, self.state.fps) / 10.0)) * 10)
         gif_dur_s = (self.state.frames * dur_ms) / 1000.0
         part_cycles = max(1, int(round(gif_dur_s / 3.2)))
+        fall_cycles = max(1, int(round(gif_dur_s / 6.4)))
         sway_scale = 1.0 - 0.5 * min(1.0, self.state.inactive / 10.0)
         sway = math.sin(t_norm * part_cycles * TAU) * 0.016 * sway_scale
         sway_px = math.sin(t_norm * part_cycles * TAU) * 6.0 * sway_scale
@@ -317,7 +318,7 @@ class BonsaiRenderer:
         self._draw_foliage(canvas, t_norm, sway, sway_px)
 
         # 7. Dynamic Falling Particles (Petals / Leaves / Snowflakes / Summer Fireflies)
-        self._draw_particles(canvas, (t_norm * part_cycles) % 1.0, sway_px)
+        self._draw_particles(canvas, (t_norm * fall_cycles) % 1.0, sway_px)
 
         # 7b. Ecological & Festive Visitors (Spring butterfly; Summer Yamagara family; Winter Santa, elves & Grinch)
         if (self.state.season in ("spring", "summer") and self.state.inactive < 6) or (
@@ -2141,52 +2142,24 @@ class BonsaiRenderer:
                 else:
                     steal_count = 2 if (seed_sum % 2 == 0) else 1
             else:
-                # Default profile GIF mode: cycle smoothly through Sleigh, Rope, Team Elves + Grinch heist
-                if self.state.frames >= 96 and n_gifts >= 4:
-                    i_sleigh, i_rope, i_team = n_gifts - 3, n_gifts - 2, n_gifts - 1
-                    if t_norm < 0.25:
-                        wt = t_norm / 0.25
-                        is_grinch, team_big, w_mode = False, False, "sleigh"
-                        act_slot_idx = i_sleigh
-                        hidden_idxs.update((i_rope, i_team))
-                        if wt < 0.52:
-                            hidden_idxs.add(i_sleigh)
-                    elif t_norm < 0.50:
-                        wt = (t_norm - 0.25) / 0.25
-                        is_grinch, team_big, w_mode = False, False, "rope"
-                        act_slot_idx = i_rope
-                        hidden_idxs.add(i_team)
-                        if wt < 0.52:
-                            hidden_idxs.add(i_rope)
-                    elif t_norm < 0.75:
-                        wt = (t_norm - 0.50) / 0.25
-                        is_grinch, team_big, w_mode = False, True, "walk"
-                        act_slot_idx = i_team
-                        if wt < 0.72:
-                            hidden_idxs.add(i_team)
-                    else:
-                        wt = (t_norm - 0.75) / 0.25
-                        is_grinch, team_big, w_mode = True, False, "grinch"
-                        steal_count = 3
-                        targets_override = [i_team, i_rope, i_sleigh]
+                # Default profile GIF mode: 2 unhurried storybook acts (~10s Santa rotating daily + ~10s Grinch heist) matching live demo pace
+                day_num = datetime.now().timetuple().tm_yday
+                daily_santa = ("sleigh", "rope", "team")[(seed_sum + day_num) % 3]
+                i_act = n_gifts - 1
+                if t_norm < 0.52:
+                    wt = t_norm / 0.52
+                    is_grinch = False
+                    team_big = (daily_santa == "team")
+                    w_mode = "walk" if team_big else daily_santa
+                    act_slot_idx = i_act
+                    s_thr = 0.72 if team_big else 0.52
+                    if wt < s_thr:
+                        hidden_idxs.add(i_act)
                 else:
-                    day_num = datetime.now().timetuple().tm_yday
-                    daily_santa = ("sleigh", "rope", "team")[(seed_sum + day_num) % 3]
-                    i_act = n_gifts - 1
-                    if t_norm < 0.55:
-                        wt = t_norm / 0.55
-                        is_grinch = False
-                        team_big = (daily_santa == "team")
-                        w_mode = "walk" if team_big else daily_santa
-                        act_slot_idx = i_act
-                        s_thr = 0.72 if team_big else 0.52
-                        if wt < s_thr:
-                            hidden_idxs.add(i_act)
-                    else:
-                        wt = (t_norm - 0.55) / 0.45
-                        is_grinch, team_big, w_mode = True, False, "grinch"
-                        steal_count = 1
-                        targets_override = [i_act]
+                    wt = (t_norm - 0.52) / 0.48
+                    is_grinch, team_big, w_mode = True, False, "grinch"
+                    steal_count = 1
+                    targets_override = [i_act]
 
             if is_grinch:
                 if targets_override is not None:

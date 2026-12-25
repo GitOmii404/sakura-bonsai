@@ -50,8 +50,8 @@ jobs:
           theme: Tokoname
           bg: transparent
           scale: 0.45
-          frames: 100
-          fps: 7
+          frames: 108
+          fps: 6
 
       - name: Commit and push the updated bonsai
         shell: bash
@@ -90,8 +90,8 @@ See also [`examples/bonsai.yml`](../examples/bonsai.yml).
 | `pack` | `default` | Art pack (`default`, `code`, `minimal`, or path to custom pack) |
 | `bg` | `transparent` | Background style (`transparent`, `dark`, `light`) |
 | `scale` | `0.45` | Resolution scale factor (`0.4` – `1.0`) |
-| `frames` | `100` | Number of animation frames in looping GIF |
-| `fps` | `7` | Playback framerate (`7` fps × `100` frames = `14.0s` loop) |
+| `frames` | `108` | Number of animation frames in looping GIF |
+| `fps` | `6` | Playback framerate (`6` fps × `108` frames = `17.3s` loop) |
 | `festive` | `""` | Fairy lights override (`true`, `false`, or empty for auto Dec 1 – Jan 6) |
 
 **Outputs**: `gif_path` — relative path to the generated GIF (e.g. `bonsai/bonsai.gif`).

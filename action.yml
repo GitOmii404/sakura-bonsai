@@ -38,11 +38,11 @@ inputs:
   frames:
     description: "Number of animation frames in the looping GIF"
     required: false
-    default: "100"
+    default: "108"
   fps:
     description: "Animation framerate (frames per second)"
     required: false
-    default: "7"
+    default: "6"
   festive:
     description: "Enable festive fairy lights (true, false, or leave empty for auto in Dec/Jan)"
     required: false
