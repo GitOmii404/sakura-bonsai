@@ -64,7 +64,11 @@ class BonsaiRenderer:
 
         self._themed_pot = self._build_themed_pot()
         self._masked_tree = self._build_masked_tree()
-        branch_sp = min(1.0, (0.45 + 0.55 * min(1.0, self.state.streak / 60.0)) * (1.0 + (self.state.inactive / 14.0) * 0.28))
+        m_now = datetime.now().month
+        base_sp = {11: 0.62, 12: 0.90, 1: 0.94, 2: 0.72}.get(m_now, 0.88)
+        streak_snow_mod = 0.45 if self.state.contrib < 10 else (0.62 + 0.38 * min(1.0, self.state.streak / 80.0))
+        self._winter_sp = min(1.0, base_sp * streak_snow_mod) if (self.state.season == "winter" and self.state.snow) else 0.0
+        branch_sp = min(1.0, self._winter_sp * (1.0 + (self.state.inactive / 14.0) * 0.28)) if self._winter_sp > 0.0 else 0.0
         self._masked_snow = self._apply_droop_warp(self._apply_growth_mask(self.assets.get_image("snow"), snow_progress=branch_sp))
         self._masked_sn2 = self._apply_droop_warp(self._apply_growth_mask(self.assets.get_image("sn2"), snow_progress=branch_sp))
 
@@ -416,15 +420,32 @@ class BonsaiRenderer:
                 py = my0 + math.sin(ang) * rad * 11.5
                 draw.ellipse([px - 5, py - 2.8, px + 5, py + 2.8], fill=fall_cols[i % len(fall_cols)])
         elif self.state.season == "winter":
-            # Winter snow cover (sparse thin frost when seedling <10 contribs, icy hardened when neglected)
-            if self.state.contrib < 10:
-                draw.ellipse([mx0 - 150, my0 - 10, mx0 + 150, my0 + 10], fill=(228, 238, 250, 165))
-            elif inact >= 8:
-                draw.ellipse([mx0 - 188, my0 - 15.5, mx0 + 188, my0 + 15.5], fill=(208, 222, 238, 225))
-                draw.ellipse([mx0 - 155, my0 - 9.5, mx0 + 155, my0 + 9.5], fill=(232, 240, 250, 235))
+            # Moss/soil base matching Live Demo, crowned with layered snow cushions when snowy
+            if inact >= 8:
+                draw.ellipse([mx0 - 188, my0 - 15.5, mx0 + 188, my0 + 15.5], fill=(42, 46, 36, 215))
             else:
-                draw.ellipse([mx0 - 188, my0 - 15.5, mx0 + 188, my0 + 15.5], fill=(235, 242, 252, 235))
-                draw.ellipse([mx0 - 165, my0 - 11, mx0 + 165, my0 + 11], fill=(255, 255, 255, 245))
+                draw.ellipse([mx0 - 188, my0 - 15.5, mx0 + 188, my0 + 15.5], fill=(32, 66, 34, 200))
+            if self.state.snow:
+                q_sn = 0.42 if self.state.contrib < 10 else min(1.0, max(0.50, self._winter_sp * 1.15))
+
+                def _r31(seed: float) -> float:
+                    n = math.sin(seed * 31.137 + 7.91) * 43758.5453
+                    return n - math.floor(n)
+
+                for i in range(12):
+                    ox = (_r31(i * 4.1 + 1.0) * 2.0 - 1.0) * 150.0
+                    if abs(ox) < 24.0:
+                        ox += -40.0 if ox < 0 else 40.0
+                    oy = (_r31(i * 7.3 + 2.0) * 2.0 - 1.0) * 5.0 + (7.5 if abs(ox) < 60.0 else 0.0)
+                    rx = (20.0 + 20.0 * _r31(i * 11.7 + 3.0)) * q_sn
+                    ry = (4.5 + 3.8 * _r31(i * 15.9 + 4.0)) * q_sn
+                    cx = max(mx0 - 175.0 + rx, min(mx0 + 175.0 - rx, mx0 + ox))
+                    cy = my0 + oy * 0.65
+                    draw.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=(236, 244, 255, int(238 * q_sn)))
+                    draw.ellipse(
+                        [cx - rx * 0.72, cy - ry * 0.85, cx + rx * 0.58, cy + ry * 0.35],
+                        fill=(255, 255, 255, int(246 * q_sn)),
+                    )
 
         canvas.alpha_composite(soil)
 
@@ -501,24 +522,35 @@ class BonsaiRenderer:
         canvas.alpha_composite(moss_img)
 
     def _draw_winter_ground_snow(self, canvas: Image.Image):
-        """Draw soft feathered winter snowbanks underneath the pot, shadows & gift stacks."""
+        """Draw clean sculpted winter ground snow cushions avoiding hard-cut transparent GIF fringes."""
         snow_img = Image.new("RGBA", (self.cw, self.ch), (0, 0, 0, 0))
         draw = ImageDraw.Draw(snow_img)
         gcx = M + self.ax + 14.0
         gy = M + self.ph - 6.0
         sc_x = min(1.0, self.cw / 1080.0)
-        mounds = [
-            (gcx, gy + 6.0, 365.0 * sc_x, 25.0, 225),
-            (gcx - 210.0 * sc_x, gy + 4.0, 155.0 * sc_x, 19.0, 210),
-            (gcx + 210.0 * sc_x, gy + 4.0, 155.0 * sc_x, 19.0, 210),
-            (gcx - 5.0, gy + 11.0, 220.0 * sc_x, 17.0, 238),
-        ]
-        for mx, my, rx, ry, max_a in mounds:
-            for step in range(8, 0, -1):
-                u = step / 8.0
-                fade = 1.0 - (u ** 1.7) * 0.72
-                col = (248, 252, 255, int(max_a * fade)) if u < 0.65 else (226, 238, 252, int(max_a * fade * 0.8))
-                draw.ellipse([mx - rx * u, my - ry * u, mx + rx * u, my + ry * u], fill=col)
+        if self.state.background == "transparent":
+            # Clean high-alpha snow cushions tucked smoothly around pot feet and gift landing spots
+            drifts = [
+                (gcx - 175.0 * sc_x, gy + 5.0, 92.0 * sc_x, 10.5),
+                (gcx + 178.0 * sc_x, gy + 5.0, 88.0 * sc_x, 10.5),
+                (gcx - 4.0, gy + 8.0, 170.0 * sc_x, 10.0),
+            ]
+            for mx, my, rx, ry in drifts:
+                draw.ellipse([mx - rx, my - ry * 0.72, mx + rx, my + ry], fill=(224, 236, 250, 215))
+                draw.ellipse([mx - rx * 0.86, my - ry * 0.85, mx + rx * 0.86, my + ry * 0.55], fill=(248, 252, 255, 242))
+        else:
+            mounds = [
+                (gcx, gy + 6.0, 365.0 * sc_x, 25.0, 225),
+                (gcx - 210.0 * sc_x, gy + 4.0, 155.0 * sc_x, 19.0, 210),
+                (gcx + 210.0 * sc_x, gy + 4.0, 155.0 * sc_x, 19.0, 210),
+                (gcx - 5.0, gy + 11.0, 220.0 * sc_x, 17.0, 238),
+            ]
+            for mx, my, rx, ry, max_a in mounds:
+                for step in range(8, 0, -1):
+                    u = step / 8.0
+                    fade = 1.0 - (u ** 1.7) * 0.72
+                    col = (248, 252, 255, int(max_a * fade)) if u < 0.65 else (226, 238, 252, int(max_a * fade * 0.8))
+                    draw.ellipse([mx - rx * u, my - ry * u, mx + rx * u, my + ry * u], fill=col)
         canvas.alpha_composite(snow_img)
 
     def _draw_ground_season(self, canvas: Image.Image, spring_month: Optional[int] = None):
@@ -946,7 +978,14 @@ class BonsaiRenderer:
             if self._masked_snow is not None:
                 foliage_img.alpha_composite(self._masked_snow, (sx_off, M))
             if self._masked_sn2 is not None:
-                foliage_img.alpha_composite(self._masked_sn2, (sx_off, M))
+                sn2_k = min(1.0, max(0.35, (self._winter_sp - 0.35) / 0.45))
+                if sn2_k < 0.99:
+                    sn2_layer = self._masked_sn2.copy()
+                    r_ch, g_ch, b_ch, a_ch = sn2_layer.split()
+                    sn2_layer = Image.merge("RGBA", (r_ch, g_ch, b_ch, a_ch.point(lambda p: int(p * sn2_k))))
+                    foliage_img.alpha_composite(sn2_layer, (sx_off, M))
+                else:
+                    foliage_img.alpha_composite(self._masked_sn2, (sx_off, M))
             if self._masked_snow is None and self._masked_sn2 is None:
                 for i in range(min(len(grown), 140)):
                     p = grown[(i * 6) % len(grown)]
@@ -956,6 +995,24 @@ class BonsaiRenderer:
                     sr = 8.0 + (i % 4) * 2.5
                     draw.ellipse([bx - sr, by - sr * 0.5, bx + sr, by + sr * 0.5], fill=(235, 244, 255, 235))
                     draw.ellipse([bx - sr * 0.6, by - sr * 0.35, bx + sr * 0.6, by + sr * 0.35], fill=(255, 255, 255, 248))
+
+            # Crisp 8-point icy frost sparkles along visible snow-laden branches (matches Live Demo)
+            if grown:
+                sk = min(120, max(0, self.state.streak))
+                n_sp = max(4, min(36, int(round((5 + sk * 0.42) * max(0.45, self._winter_sp) * (0.55 if self.state.contrib < 50 else 1.0)))))
+                step_sp = max(1, len(grown) // max(1, n_sp))
+                for idx_s in range(0, min(len(grown), n_sp * step_sp), step_sp):
+                    p = grown[idx_s]
+                    droop = self._droop_px(p[0], p[1])
+                    fx = M + p[0] + sway_px * (1.0 - p[1] / 520.0)
+                    fy = M + p[1] + droop
+                    fh = 3.2 + (idx_s % 3) * 1.1
+                    fd = fh * 0.55
+                    glint_c = (238, 248, 255, 235)
+                    draw.line([(fx - fh, fy), (fx + fh, fy)], fill=glint_c, width=1)
+                    draw.line([(fx, fy - fh), (fx, fy + fh)], fill=glint_c, width=1)
+                    draw.line([(fx - fd, fy - fd), (fx + fd, fy + fd)], fill=glint_c, width=1)
+                    draw.line([(fx - fd, fy + fd), (fx + fd, fy - fd)], fill=glint_c, width=1)
 
         # Deterministic language-colored botanical blossom/dew highlights on canopy
         if self._top_langs and season != "winter":
@@ -2534,7 +2591,9 @@ class BonsaiRenderer:
         now = t_norm * max(1, int(round((self.state.frames * max(20, int(round(1000.0 / max(1, self.state.fps) / 10.0)) * 10) / 1000.0) / 6.4))) * TAU
         for i, p in enumerate(self.lights):
             is_dead = inact > 1 and (((p["ph"] * 997.0 + i * 37.0) % 1.0) < dead_thresh)
-            b = (0.72 + 0.28 * math.sin(now * p["spd"] + p["ph"])) * pwr
+            s_tw = math.sin(now * p["spd"] + p["ph"])
+            tw = ((s_tw - 0.10) / 0.90) ** 1.6 if s_tw > 0.10 else 0.0
+            b = (0.76 + 0.28 * s_tw) * pwr
             droop = self._droop_px(p["x"], p["y"])
             lx = M + p["x"] + sway_px * (1.0 - p["y"] / 520.0)
             ly = M + p["y"] + droop
@@ -2545,13 +2604,24 @@ class BonsaiRenderer:
                 continue
 
             # Outer halo and bright inner bloom (kept > 128 alpha where needed so transparent GIFs preserve glow)
-            r_outer = max(5.0, 14.0 * b)
-            r_inner = max(4.2, 8.0 * b)
+            r_outer = max(5.0, 13.5 * b)
+            r_inner = max(4.2, 7.8 * b)
             draw.ellipse([lx - r_outer, ly - r_outer, lx + r_outer, ly + r_outer], fill=(c[0], c[1], c[2], int(85 * b)))
-            draw.ellipse([lx - r_inner, ly - r_inner, lx + r_inner, ly + r_inner], fill=(c[0], c[1], c[2], min(230, max(136, int(195 * b)))))
+            draw.ellipse([lx - r_inner, ly - r_inner, lx + r_inner, ly + r_inner], fill=(c[0], c[1], c[2], min(232, max(138, int(200 * b)))))
+
+            # Live Demo 4-point starlight flare & colored diagonal rays on twinkling bulbs
+            flare = max(0.28 if (i % 2 == 0 and inact < 8) else 0.0, tw) * pwr
+            if flare > 0.14:
+                gl = (7.2 + 8.5 * flare)
+                dgl = gl * 0.56
+                draw.line([(lx - dgl, ly - dgl), (lx + dgl, ly + dgl)], fill=(c[0], c[1], c[2], min(240, max(155, int(215 * flare)))), width=1)
+                draw.line([(lx - dgl, ly + dgl), (lx + dgl, ly - dgl)], fill=(c[0], c[1], c[2], min(240, max(155, int(215 * flare)))), width=1)
+                draw.line([(lx - gl, ly), (lx + gl, ly)], fill=(255, 255, 255, min(250, max(168, int(242 * flare)))), width=2 if flare > 0.55 else 1)
+                draw.line([(lx, ly - gl), (lx, ly + gl)], fill=(255, 255, 255, min(250, max(168, int(242 * flare)))), width=2 if flare > 0.55 else 1)
+
             # Colored jewel and bright filament center
             draw.ellipse([lx - 4.4, ly - 4.4, lx + 4.4, ly + 4.4], fill=(c[0], c[1], c[2], 255))
-            draw.ellipse([lx - 2.2, ly - 2.2, lx + 2.2, ly + 2.2], fill=(255, 255, 255, 255))
+            draw.ellipse([lx - 2.3, ly - 2.3, lx + 2.3, ly + 2.3], fill=(255, 255, 255, 255))
 
             # Specular pot rim reflection
             dx_rim = (lx - 545.0) / 185.0
