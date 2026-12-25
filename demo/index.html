@@ -16,54 +16,87 @@
   <meta property="og:url" content="https://gitomii404.github.io/sakura-bonsai/">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=IBM+Plex+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #f6f3ee;
-      --panel: #fcfaf6;
-      --surface: #efebe3;
-      --surface-hover: #e6e0d5;
-      --ink: #1e1b18;
-      --mute: #6d665e;
-      --line: #dfd9ce;
-      --line-strong: #c9c1b4;
-      --accent: #a63d4f;
-      --accent-hover: #8f3242;
-      --accent-ink: #fcfaf6;
-      --radius: 6px;
-      --font-serif: "Newsreader", Georgia, "Times New Roman", serif;
-      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --bg: #f6f3ed;
+      --bg-rail: #efebe3;
+      --surface: #fcfbf8;
+      --surface-elevated: #ffffff;
+      --surface-hover: #e7e1d7;
+      --ink: #1e1a17;
+      --ink-2: #48423c;
+      --mute: #6b625a;
+      --line: #ddd5c9;
+      --line-strong: #c5bbb0;
+      --accent: #9e3b4b;
+      --accent-hover: #862f3d;
+      --accent-soft: rgba(158, 59, 75, 0.10);
+      --accent-ink: #fcfbf8;
+      --ok: #2d6a4f;
+      --warn: #9a5b13;
+      --err: #b42318;
+      --info: #345995;
+      --shadow-sm: 0 1px 2px rgba(30, 26, 23, 0.05);
+      --shadow-md: 0 6px 20px -12px rgba(30, 26, 23, 0.16), 0 2px 6px -2px rgba(30, 26, 23, 0.06);
+      --r-outer: 10px;
+      --r-ctrl: 6px;
+      --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --sp-1: 4px;
+      --sp-2: 8px;
+      --sp-3: 12px;
+      --sp-4: 16px;
+      --sp-5: 20px;
+      --sp-6: 24px;
     }
 
     @media (prefers-color-scheme:dark) {
       :root:not([data-theme="light"]) {
         --bg: #0d1117;
-        --panel: #161b22;
-        --surface: #1c2128;
-        --surface-hover: #262c36;
+        --bg-rail: #12171f;
+        --surface: #161b22;
+        --surface-elevated: #1c222b;
+        --surface-hover: #252c37;
         --ink: #e6edf3;
+        --ink-2: #c2cbd5;
         --mute: #8b949e;
-        --line: #30363d;
-        --line-strong: #484f58;
-        --accent: #d9758a;
-        --accent-hover: #e58b9e;
+        --line: #2a313b;
+        --line-strong: #414b57;
+        --accent: #e0768c;
+        --accent-hover: #ea8da0;
+        --accent-soft: rgba(224, 118, 140, 0.13);
         --accent-ink: #0d1117;
+        --ok: #52b788;
+        --warn: #e9a84c;
+        --err: #f07167;
+        --info: #7aa2f7;
+        --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+        --shadow-md: 0 10px 26px -12px rgba(0, 0, 0, 0.65);
       }
     }
 
     :root[data-theme="dark"] {
       --bg: #0d1117;
-      --panel: #161b22;
-      --surface: #1c2128;
-      --surface-hover: #262c36;
+      --bg-rail: #12171f;
+      --surface: #161b22;
+      --surface-elevated: #1c222b;
+      --surface-hover: #252c37;
       --ink: #e6edf3;
+      --ink-2: #c2cbd5;
       --mute: #8b949e;
-      --line: #30363d;
-      --line-strong: #484f58;
-      --accent: #d9758a;
-      --accent-hover: #e58b9e;
+      --line: #2a313b;
+      --line-strong: #414b57;
+      --accent: #e0768c;
+      --accent-hover: #ea8da0;
       --accent-ink: #0d1117;
+      --ok: #52b788;
+      --warn: #e9a84c;
+      --err: #f07167;
+      --info: #7aa2f7;
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --shadow-md: 0 10px 26px -12px rgba(0, 0, 0, 0.65);
     }
 
     html {
@@ -76,7 +109,7 @@
 
     body {
       margin: 0;
-      min-height: 100vh;
+      min-height: 100dvh;
       background: var(--bg);
       color: var(--ink);
       font-family: var(--font-sans);
@@ -84,13 +117,31 @@
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
       padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px);
+      overflow-x: clip;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 8px;
+      z-index: 100;
+      background: var(--ink);
+      color: var(--bg);
+      padding: 8px 14px;
+      border-radius: var(--r-ctrl);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .skip-link:focus {
+      left: 16px;
     }
 
     main {
       width: 100%;
-      max-width: 1560px;
+      max-width: 1520px;
       margin: 0 auto;
-      padding: 16px 28px 24px;
+      padding: var(--sp-4) var(--sp-6) var(--sp-6);
     }
 
     .topbar {
@@ -98,55 +149,65 @@
       flex-wrap: wrap;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 10px 20px;
-      padding-bottom: 12px;
-      margin-bottom: 16px;
+      gap: var(--sp-3) var(--sp-6);
+      padding-bottom: var(--sp-3);
+      margin-bottom: var(--sp-4);
       border-bottom: 1px solid var(--line);
     }
 
     .brand {
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 3px;
       flex: 1 1 380px;
       min-width: 0;
     }
 
     h1 {
-      font-family: var(--font-serif);
-      font-size: clamp(1.75rem, 2.8vw, 2.2rem);
-      font-weight: 600;
+      font-family: var(--font-display);
+      font-size: clamp(1.65rem, 2.4vw, 2.1rem);
+      font-weight: 500;
       letter-spacing: -0.02em;
-      line-height: 1.1;
+      line-height: 1.12;
       margin: 0;
+      text-wrap: balance;
     }
 
     .sub {
       color: var(--mute);
       margin: 0;
-      font-size: 0.92rem;
+      font-size: 0.89rem;
+      text-wrap: pretty;
     }
 
     .nav-actions {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: var(--sp-4);
       flex-wrap: wrap;
     }
 
     .nav-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       background: none;
       border: 0;
-      padding: 4px 0;
+      padding: 6px 0;
+      min-height: 36px;
       width: auto;
-      color: var(--mute);
+      color: var(--ink-2);
       text-decoration: none;
       font-family: inherit;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       font-weight: 500;
       cursor: pointer;
-      border-bottom: 1px solid transparent;
+      border-bottom: 1.5px solid transparent;
       transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .nav-link svg {
+      flex-shrink: 0;
     }
 
     .nav-link:hover {
@@ -166,31 +227,35 @@
 
     .grid {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(350px, 430px);
-      gap: 22px;
+      grid-template-columns: minmax(0, 1.55fr) minmax(320px, 410px);
+      gap: var(--sp-5);
       align-items: start;
     }
 
     @media (max-width: 920px) {
       main {
-        padding: 14px 16px 24px;
+        padding: var(--sp-3) var(--sp-4) var(--sp-5);
       }
+
       .grid {
         grid-template-columns: 1fr;
+        gap: var(--sp-4);
       }
     }
 
     .stage-col {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: var(--sp-3);
+      min-width: 0;
     }
 
-    /* Stage */
+    /* Botanical Stage */
     .stage-card {
-      background: var(--panel);
+      background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: var(--radius);
+      border-radius: var(--r-outer);
+      box-shadow: var(--shadow-md);
       overflow: hidden;
     }
 
@@ -198,34 +263,76 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 7px 14px;
+      gap: var(--sp-3);
+      padding: 6px 14px;
       border-bottom: 1px solid var(--line);
+      background: var(--surface);
       font-size: 0.77rem;
       color: var(--mute);
+      flex-wrap: wrap;
     }
 
     .stage-label {
       font-family: var(--font-mono);
-      letter-spacing: 0.01em;
+      font-size: 0.75rem;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      color: var(--mute);
+    }
+
+    .stage-tools {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--sp-4);
+    }
+
+    .tool-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      width: auto;
+      background: none;
+      border: 0;
+      padding: 4px 0;
+      min-height: 30px;
+      color: var(--ink-2);
+      font-family: inherit;
+      font-size: 0.77rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .tool-btn:hover {
+      color: var(--ink);
+      filter: none;
+    }
+
+    .tool-btn[aria-pressed="true"] {
+      color: var(--accent);
+      font-weight: 600;
     }
 
     .bg-switcher {
       display: inline-flex;
-      gap: 12px;
+      gap: 10px;
+      padding-left: var(--sp-3);
+      border-left: 1px solid var(--line);
     }
 
     .bg-btn {
       width: auto;
       background: none;
       border: 0;
-      padding: 2px 0;
+      padding: 4px 0;
+      min-height: 30px;
       color: var(--mute);
       font-family: inherit;
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 500;
       cursor: pointer;
       border-bottom: 1.5px solid transparent;
+      transition: color 0.15s ease, border-color 0.15s ease;
     }
 
     .bg-btn:hover {
@@ -240,7 +347,8 @@
     }
 
     .scene {
-      padding: 6px;
+      padding: 0;
+      transition: background-color 0.2s ease;
     }
 
     .scene[data-bg=l] {
@@ -254,56 +362,112 @@
     canvas {
       display: block;
       width: 100%;
-      max-height: calc(100vh - 205px);
+      max-height: calc(100dvh - 230px);
+      min-height: 240px;
       aspect-ratio: 1080 / 770;
       object-fit: contain;
       margin: 0 auto;
     }
 
+    @media (max-width: 640px) {
+      canvas {
+        max-height: 58dvh;
+        min-height: 0;
+      }
+    }
+
+    [hidden],
+    .hidden {
+      display: none !important;
+    }
+
+    /* Specimen Ledger */
     .stat {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: baseline;
-      gap: 4px 12px;
-      padding: 7px 14px;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+      gap: 1px;
       border-top: 1px solid var(--line);
-      font-size: 0.75rem;
+      background: var(--line);
+      font-size: 0.76rem;
       color: var(--mute);
     }
 
     .stat > span {
-      white-space: nowrap;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding: 8px 14px;
+      background: var(--surface);
+      min-width: 0;
     }
 
     .stat > span[hidden] {
       display: none;
     }
 
+    .stat-k {
+      font-size: 0.69rem;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--mute);
+    }
+
     .stat b {
-      margin-left: 4px;
       color: var(--ink);
       font-family: var(--font-mono);
       font-weight: 500;
+      font-size: 0.82rem;
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
-    /* Controls */
+    .scene-note {
+      padding: 8px 14px;
+      border-top: 1px solid var(--line);
+      background: var(--bg-rail);
+      color: var(--ink-2);
+      font-size: 0.79rem;
+      line-height: 1.4;
+      text-wrap: pretty;
+    }
+
+    /* Parameter Rail */
     .ctl {
-      background: var(--panel);
+      background: var(--bg-rail);
       border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 14px 16px;
+      border-radius: var(--r-outer);
+      box-shadow: var(--shadow-sm);
+      padding: var(--sp-4) var(--sp-4);
+    }
+
+    .rail-head {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--mute);
+      margin: 0 0 var(--sp-2);
+    }
+
+    .rail-head + .rail-group {
+      margin-top: 0;
+    }
+
+    .rail-group {
+      margin-top: var(--sp-4);
     }
 
     .row {
-      margin-bottom: 10px;
-      padding-bottom: 10px;
+      margin-bottom: var(--sp-3);
+      padding-bottom: var(--sp-3);
       border-bottom: 1px solid var(--line);
     }
 
     .row:last-of-type {
       border-bottom: 0;
-      margin-bottom: 10px;
+      margin-bottom: var(--sp-3);
       padding-bottom: 0;
     }
 
@@ -311,14 +475,15 @@
       display: flex;
       justify-content: space-between;
       align-items: baseline;
-      gap: 10px;
-      font-size: 0.85rem;
+      gap: var(--sp-2);
+      font-size: 0.84rem;
       font-weight: 600;
+      color: var(--ink);
     }
 
     .row output {
       font-family: var(--font-mono);
-      font-size: 0.81rem;
+      font-size: 0.8rem;
       font-weight: 500;
       font-variant-numeric: tabular-nums;
       color: var(--ink);
@@ -329,153 +494,210 @@
       color: var(--mute);
       font-size: 0.74rem;
       margin-top: 3px;
-      line-height: 1.35;
+      line-height: 1.38;
     }
 
+    /* Accessible Sliders with Track Fill */
     input[type=range] {
       -webkit-appearance: none;
       appearance: none;
       width: 100%;
-      height: 3px;
-      border-radius: 2px;
-      background: var(--line-strong);
+      height: 26px;
+      background: transparent;
       outline: none;
-      margin: 8px 0 2px;
+      margin: 3px 0 0;
       cursor: pointer;
+    }
+
+    input[type=range]::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 2px;
+      background: linear-gradient(to right, var(--accent) 0%, var(--accent) var(--pct, 50%), var(--line-strong) var(--pct, 50%), var(--line-strong) 100%);
     }
 
     input[type=range]::-webkit-slider-thumb {
       -webkit-appearance: none;
       appearance: none;
-      width: 14px;
-      height: 14px;
+      width: 18px;
+      height: 18px;
+      margin-top: -7px;
       border-radius: 50%;
-      background: var(--accent);
-      border: 2px solid var(--panel);
+      background: var(--surface-elevated);
+      border: 2px solid var(--accent);
+      box-shadow: var(--shadow-sm);
       cursor: pointer;
+      transition: transform 0.12s ease, background-color 0.12s ease;
+    }
+
+    input[type=range]:hover::-webkit-slider-thumb {
+      transform: scale(1.08);
+    }
+
+    input[type=range]:active::-webkit-slider-thumb {
+      background: var(--accent);
+      transform: scale(1.05);
+    }
+
+    input[type=range]::-moz-range-track {
+      height: 4px;
+      border-radius: 2px;
+      background: var(--line-strong);
+    }
+
+    input[type=range]::-moz-range-progress {
+      height: 4px;
+      border-radius: 2px;
+      background: var(--accent);
     }
 
     input[type=range]::-moz-range-thumb {
-      width: 14px;
-      height: 14px;
+      width: 18px;
+      height: 18px;
       border-radius: 50%;
-      background: var(--accent);
-      border: 2px solid var(--panel);
+      background: var(--surface-elevated);
+      border: 2px solid var(--accent);
+      box-shadow: var(--shadow-sm);
       cursor: pointer;
     }
 
     select {
       width: 100%;
+      min-height: 36px;
       font: inherit;
       font-size: 0.82rem;
       color: var(--ink);
-      background: var(--bg);
+      background: var(--surface-elevated);
       border: 1px solid var(--line-strong);
-      border-radius: var(--radius);
-      padding: 5px 9px;
-      margin-top: 5px;
+      border-radius: var(--r-ctrl);
+      padding: 6px 10px;
+      margin-top: 6px;
       cursor: pointer;
     }
 
-    select:focus {
+    select:hover {
+      border-color: var(--mute);
+    }
+
+    select:focus-visible {
       outline: 2px solid var(--accent);
-      outline-offset: 1px;
+      outline-offset: 2px;
     }
 
     .season-pills {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 1px;
       border: 1px solid var(--line-strong);
-      border-radius: var(--radius);
+      border-radius: var(--r-ctrl);
       overflow: hidden;
-      margin: 7px 0 5px;
+      margin: var(--sp-2) 0 var(--sp-1);
+      background: var(--line);
     }
 
     .btn-season {
       width: 100%;
-      padding: 5px 4px;
+      min-height: 34px;
+      padding: 6px 4px;
       border: 0;
-      border-right: 1px solid var(--line);
       border-radius: 0;
-      background: var(--bg);
+      background: var(--surface);
       color: var(--mute);
-      font-size: 0.76rem;
+      font-family: inherit;
+      font-size: 0.77rem;
       font-weight: 500;
       cursor: pointer;
       text-align: center;
-    }
-
-    .btn-season:last-child {
-      border-right: 0;
+      transition: background-color 0.12s ease, color 0.12s ease;
     }
 
     .btn-season:hover {
-      background: var(--surface);
+      background: var(--surface-hover);
       color: var(--ink);
       filter: none;
     }
 
     .btn-season.active {
-      background: var(--surface-hover);
+      background: var(--surface-elevated);
       color: var(--ink);
       font-weight: 600;
+    }
+
+    @media (max-width: 440px) {
+      .season-pills {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+
+      .btn-season:last-child {
+        grid-column: span 2;
+      }
     }
 
     .check-row {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
+      min-height: 34px;
       cursor: pointer;
       justify-content: flex-start !important;
     }
 
     input[type=checkbox] {
-      width: 15px;
-      height: 15px;
+      width: 17px;
+      height: 17px;
       accent-color: var(--accent);
       cursor: pointer;
       margin: 0;
+      flex-shrink: 0;
     }
 
     .winter-actions {
       display: none;
-      gap: 8px;
-      margin-top: 8px;
+      gap: var(--sp-2);
+      margin-top: var(--sp-2);
       flex-wrap: wrap;
     }
 
     .btn-winter {
       width: auto;
-      font-size: 0.76rem;
+      min-height: 32px;
+      font-family: inherit;
+      font-size: 0.77rem;
       font-weight: 500;
-      padding: 4px 10px;
-      border-radius: var(--radius);
+      padding: 5px 12px;
+      border-radius: var(--r-ctrl);
       cursor: pointer;
-      background: var(--bg);
+      background: var(--surface-elevated);
       color: var(--ink);
       border: 1px solid var(--line-strong);
+      transition: background-color 0.12s ease, border-color 0.12s ease;
     }
 
     .btn-winter:hover {
-      background: var(--surface);
+      background: var(--surface-hover);
       filter: none;
     }
 
     #push {
       font: inherit;
       width: 100%;
+      min-height: 40px;
       padding: 9px 14px;
       border: 0;
-      border-radius: var(--radius);
+      border-radius: var(--r-ctrl);
       background: var(--accent);
       color: var(--accent-ink);
       font-weight: 600;
       cursor: pointer;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
+      transition: background-color 0.15s ease, transform 0.08s ease;
     }
 
     #push:hover {
       background: var(--accent-hover);
+    }
+
+    #push:active {
+      transform: translateY(1px);
     }
 
     :focus-visible {
@@ -489,6 +711,7 @@
       color: var(--mute);
       font-size: 0.8rem;
       line-height: 1.45;
+      text-wrap: pretty;
     }
 
     .how b {
@@ -508,86 +731,103 @@
 </head>
 
 <body>
-  <main>
+  <a class="skip-link" href="#main-workbench">Skip to bonsai simulator</a>
+  <main id="main-workbench">
     <header class="topbar">
       <div class="brand">
         <h1>Sakura Bonsai</h1>
-        <p class="sub">Interactive preview of how GitHub commits, streaks, inactivity, and the 12-month calendar shape your bonsai.</p>
+        <p class="sub">Interactive preview of how GitHub commits, streak length, inactivity, and real-world calendar months shape your profile bonsai.</p>
       </div>
-      <div class="nav-actions">
-        <button type="button" id="theme-toggle" class="nav-link" onclick="window.toggleUiTheme()" aria-label="Toggle color theme">Dark mode</button>
-        <a class="nav-link" href="https://github.com/GitOmii404/sakura-bonsai" target="_blank" rel="noopener">GitHub</a>
-        <a class="nav-link primary" href="https://github.com/GitOmii404/sakura-bonsai/blob/main/docs/getting-started.md" target="_blank" rel="noopener">Add to profile</a>
-      </div>
+      <nav class="nav-actions" aria-label="Project links and appearance">
+        <button type="button" id="theme-toggle" class="nav-link" onclick="window.toggleUiTheme()" aria-label="Switch appearance theme">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <span id="theme-label">Dark mode</span>
+        </button>
+        <a class="nav-link" href="https://github.com/GitOmii404/sakura-bonsai" target="_blank" rel="noopener">Repository</a>
+        <a class="nav-link primary" href="https://github.com/GitOmii404/sakura-bonsai/blob/main/docs/getting-started.md" target="_blank" rel="noopener">Setup guide</a>
+      </nav>
     </header>
 
     <div class="grid">
       <div class="stage-col">
-        <section class="stage-card" aria-label="Bonsai Preview Canvas">
+        <section class="stage-card" aria-label="Bonsai preview stage">
           <div class="stage-bar">
-            <span class="stage-label">Preview</span>
-            <div class="bg-switcher" role="group" aria-label="Canvas background">
-              <button type="button" class="bg-btn active" data-bg-btn="d" onclick="window.setSceneBg('d')">Dark</button>
-              <button type="button" class="bg-btn" data-bg-btn="l" onclick="window.setSceneBg('l')">Light</button>
+            <span class="stage-label">Specimen view</span>
+            <div class="stage-tools">
+              <button type="button" id="anim-toggle" class="tool-btn" aria-pressed="false" onclick="window.toggleAnim()">
+                <svg id="anim-icon-pause" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+                <svg id="anim-icon-play" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" hidden><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                <span id="anim-label">Pause</span>
+              </button>
+              <div class="bg-switcher" role="group" aria-label="Preview backdrop">
+                <button type="button" class="bg-btn active" data-bg-btn="d" onclick="window.setSceneBg('d')">Dark</button>
+                <button type="button" class="bg-btn" data-bg-btn="l" onclick="window.setSceneBg('l')">Light</button>
+              </div>
             </div>
           </div>
-          <div class="scene" id="sc" data-bg="d"><canvas id="c" aria-label="Cherry blossom bonsai tree"></canvas></div>
-          <div class="stat">
-            <span>Stage:<b id="st">–</b></span>
-            <span><span id="bll">Blossoms</span>:<b id="bl">0</b></span>
-            <span>Mood:<b id="md">–</b></span>
-            <span id="lw" hidden>Lights:<b id="lt">0</b></span>
+          <div class="scene" id="sc" data-bg="d"><canvas id="c" aria-label="Animated Sakura Bonsai canvas"></canvas></div>
+          <div class="stat" aria-label="Current specimen metrics">
+            <span><span class="stat-k">Stage</span><b id="st">–</b></span>
+            <span><span class="stat-k" id="bll">Blossoms</span><b id="bl">0</b></span>
+            <span><span class="stat-k">Condition</span><b id="md">–</b></span>
+            <span id="lw" hidden><span class="stat-k">Fairy lights</span><b id="lt">0</b></span>
           </div>
+          <div class="scene-note" id="sh">More days, richer blossoms and creeping moss.</div>
         </section>
-        <p class="how"><b>How it works:</b> a nightly <a href="https://github.com/GitOmii404/sakura-bonsai/blob/main/docs/getting-started.md" target="_blank" rel="noopener">GitHub Action</a> reads your rolling 365-day contributions, streak, inactivity, and top languages, then renders and commits an updated looping GIF to your profile README.</p>
+        <footer class="how"><b>How it works:</b> a daily <a href="https://github.com/GitOmii404/sakura-bonsai/blob/main/docs/getting-started.md" target="_blank" rel="noopener">GitHub Action</a> reads your 365-day contributions, commit streak, inactivity, and primary languages, then renders and commits an updated looping GIF to your profile README.</footer>
       </div>
 
-      <aside class="ctl" aria-label="Simulation Controls">
+      <aside class="ctl" aria-label="Simulation parameters">
+        <p class="rail-head">Activity metrics</p>
         <div class="row"><label for="contrib">Total contributions <output id="o1"></output></label>
           <input type="range" id="contrib" min="0" max="1500" step="10" value="900">
-          <span class="hint">Trunk, limbs, and twigs mature with commits. Streak cannot exceed this.</span>
+          <span class="hint">Trunk, limbs, and fine twigs mature with commits. Streak cannot exceed this total.</span>
         </div>
         <div class="row"><label for="streak">Commit streak (days) <output id="o2"></output></label>
           <input type="range" id="streak" min="0" max="200" value="45">
-          <span class="hint" id="sh">More days, richer blossoms and creeping moss</span>
+          <span class="hint">Controls blossom density, creeping rim moss, and lit festive bulbs.</span>
         </div>
         <div class="row"><label for="inactive">Days inactive <output id="o3"></output></label>
           <input type="range" id="inactive" min="0" max="14" value="0">
-          <span class="hint">Foliage dries and thins with inactivity; Grinch raids winter gifts at 10+ days.</span>
+          <span class="hint">Foliage thins and branches droop with neglect; at 10+ days the Grinch raids all winter gifts.</span>
         </div>
-        <div class="row"><label>Season <output id="so"></output></label>
-          <span class="hint" id="sdesc"></span>
-          <div class="season-pills">
-            <button type="button" class="btn-season" data-m="3" onclick="window.setSeasonMonth('3')">Spring</button>
-            <button type="button" class="btn-season" data-m="7" onclick="window.setSeasonMonth('7')">Summer</button>
-            <button type="button" class="btn-season" data-m="9" onclick="window.setSeasonMonth('9')">Autumn</button>
-            <button type="button" class="btn-season" data-m="12" onclick="window.setSeasonMonth('12')">Winter</button>
-            <button type="button" class="btn-season active" data-m="auto" onclick="window.setSeasonMonth('auto')">Today</button>
+
+        <div class="rail-group">
+          <p class="rail-head">Calendar and atmosphere</p>
+          <div class="row"><label>Season <output id="so"></output></label>
+            <span class="hint" id="sdesc"></span>
+            <div class="season-pills" role="group" aria-label="Season presets">
+              <button type="button" class="btn-season" data-m="3" onclick="window.setSeasonMonth('3')">Spring</button>
+              <button type="button" class="btn-season" data-m="7" onclick="window.setSeasonMonth('7')">Summer</button>
+              <button type="button" class="btn-season" data-m="9" onclick="window.setSeasonMonth('9')">Autumn</button>
+              <button type="button" class="btn-season" data-m="12" onclick="window.setSeasonMonth('12')">Winter</button>
+              <button type="button" class="btn-season active" data-m="auto" onclick="window.setSeasonMonth('auto')">Today</button>
+            </div>
+            <select id="month" aria-label="Preview month">
+              <option value="auto" selected>Automatic (today)</option>
+              <option value="1">January — Frost, deep snow and festive lights</option>
+              <option value="2">February — Late thaw and early buds</option>
+              <option value="3">March — Full sakura bloom and butterflies</option>
+              <option value="4">April — Falling petals and spring swallows</option>
+              <option value="5">May — Fresh shoots, dew and early nest</option>
+              <option value="6">June — Tsuyu summer rain and hatchlings</option>
+              <option value="7">July — Komorebi sunbeams and Yamagara birds</option>
+              <option value="8">August — Warm amber and golden transition</option>
+              <option value="9">September — Peak crimson and autumn canopy</option>
+              <option value="10">October — Autumn gusts and fallen leaves</option>
+              <option value="11">November — First snowfall and winter lights</option>
+              <option value="12">December — Festive lights and gift deliveries</option>
+            </select>
           </div>
-          <select id="month" aria-label="Preview month">
-            <option value="auto" selected>Automatic (today)</option>
-            <option value="1">January (frost, deep snow &amp; festive lights)</option>
-            <option value="2">February (early spring buds)</option>
-            <option value="3">March (full bloom)</option>
-            <option value="4">April (falling petals)</option>
-            <option value="5">May (fresh shoots, dew &amp; last blossoms)</option>
-            <option value="6">June (Tsuyu summer rain &amp; wet sheen)</option>
-            <option value="7">July (Komorebi sunbeams, breeze &amp; Yamagara)</option>
-            <option value="8">August (amber &amp; golden foliage transition)</option>
-            <option value="9">September (peak fiery crimson &amp; autumn blaze)</option>
-            <option value="10">October (late autumn gusts &amp; leaf fall)</option>
-            <option value="11">November (winter snowfall &amp; festive lights)</option>
-            <option value="12">December (festive lights &amp; deep snow)</option>
-          </select>
-        </div>
-        <div class="row"><label for="festive" class="check-row"><input type="checkbox" id="festive" checked>Winter fairy lights (Nov, Dec, Jan)</label><span
-            class="hint">200 fairy lights: each streak day illuminates another bulb along the branches.</span>
-          <div id="w-preview" class="winter-actions">
-            <button type="button" class="btn-winter" onclick="window.triggerSantaNow()">Preview Santa</button>
-            <button type="button" class="btn-winter" onclick="window.triggerGrinchNow()">Preview Grinch</button>
+          <div class="row"><label for="festive" class="check-row"><input type="checkbox" id="festive" checked>Winter fairy lights (Nov, Dec, Jan)</label><span
+              class="hint">200 bulbs across the canopy; each streak day illuminates another light.</span>
+            <div id="w-preview" class="winter-actions">
+              <button type="button" class="btn-winter" onclick="window.triggerSantaNow()">Preview Santa delivery</button>
+              <button type="button" class="btn-winter" onclick="window.triggerGrinchNow()">Preview Grinch raid</button>
+            </div>
           </div>
         </div>
-        <button id="push">Push commit (water tree)</button>
+        <button id="push">Commit and water tree (+10)</button>
       </aside>
     </div>
   </main>
@@ -601,7 +841,8 @@
       function cv(w, h) { var c = document.createElement('canvas'); c.width = w; c.height = h; return c }
       var C = document.getElementById('c'), X = C.getContext('2d'); C.width = CW; C.height = CH;
       var GC = cv(CW, CH), GX = GC.getContext('2d'), FL = cv(PW + 2 * M, PH + 2 * M), PC = cv(CW, CH), FX = FL.getContext('2d'), PX = PC.getContext('2d');
-      var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+      var sysReduce = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches;
+      var userPaused = sysReduce, reduce = userPaused, frozenAt = 0, animRafId = 0;
       var TZ = (function () { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || '' } catch (e) { return '' } })();
       var SOUTH = /^(Australia\/(?!Darwin)|Pacific\/(Auckland|Chatham|Fiji|Tongatapu|Apia)|America\/(Sao_Paulo|Argentina|Buenos_Aires|Santiago|Montevideo|Asuncion|La_Paz|Lima|Bahia|Fortaleza|Recife|Maceio|Belem|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Rio_Branco|Araguaina)|Africa\/(Johannesburg|Maputo|Harare|Lusaka|Windhoek|Gaborone|Maseru|Mbabane|Blantyre|Luanda|Lubumbashi|Dar_es_Salaam)|Indian\/(Mauritius|Reunion|Antananarivo|Comoro|Mayotte)|Antarctica\/)/;
       var TROP = /^(Asia\/(Kolkata|Calcutta|Colombo|Dhaka|Bangkok|Ho_Chi_Minh|Saigon|Jakarta|Pontianak|Makassar|Singapore|Kuala_Lumpur|Kuching|Manila|Yangon|Rangoon|Phnom_Penh|Vientiane|Dubai|Muscat|Riyadh|Kuwait|Qatar|Bahrain|Karachi|Brunei|Dili)|Africa\/(Lagos|Accra|Nairobi|Addis_Ababa|Kampala|Abidjan|Dakar|Dar_es_Salaam|Kinshasa|Luanda|Maputo|Lusaka|Harare|Douala|Libreville|Djibouti|Mogadishu|Khartoum|Juba|Bamako|Ouagadougou|Niamey|Lome|Cotonou|Freetown|Monrovia|Conakry|Bangui|Kigali|Bujumbura|Lubumbashi|Blantyre|Antananarivo)|America\/(Bogota|Caracas|Panama|Guayaquil|Lima|Havana|Costa_Rica|Guatemala|Managua|Tegucigalpa|El_Salvador|Santo_Domingo|Jamaica|Puerto_Rico|Port_of_Spain|Manaus|Belem|Fortaleza|Recife|Bahia|Maceio|Porto_Velho|Rio_Branco|Guyana|Paramaribo|Cayenne|Barbados|Martinique|Nassau)|Pacific\/(Honolulu|Guam|Fiji|Tahiti|Port_Moresby|Samoa|Apia|Tongatapu|Noumea|Majuro)|Indian\/(Maldives|Mauritius|Reunion|Mayotte|Comoro|Antananarivo|Chagos)|Australia\/Darwin)/;
@@ -1650,47 +1891,47 @@
         document.getElementById('st').textContent = S.contrib < 50 ? 'Seedling' : S.contrib < 300 ? 'Sapling' : S.contrib < 1000 ? 'Young bonsai' : 'Ancient bonsai';
         document.getElementById('bll').textContent = spring ? 'Blossoms' : (summer || autumn) ? 'Leaves' : snowy ? 'Snow cover' : 'Buds';
         document.getElementById('bl').textContent = S._n;
-        document.getElementById('md').textContent = S.contrib < 10 ? 'Seedling' : S.festiveOn ? (inact >= 8 ? 'Cracking & Dim' : inact >= 3 ? 'Dimming' : 'Festive Sparkle') : win ? (inact >= 10 ? 'Neglected' : inact >= 3 ? 'Frostbound' : 'Dormant') : inact >= 12 ? (summer ? 'Desiccated' : (spring && t >= 2 ? 'Barren' : (autumn ? 'Skeletal' : 'Parched'))) : inact >= 8 ? (summer ? 'Scorched' : 'Wilting') : inact >= 3 ? (summer ? 'Heat Stressed' : 'Thirsty') : (spring && t < 1) ? 'Waking' : 'Thriving';
+        document.getElementById('md').textContent = S.contrib < 10 ? 'Seedling' : S.festiveOn ? (inact >= 8 ? 'Cracking & dim' : inact >= 3 ? 'Dimming' : 'Festive sparkle') : win ? (inact >= 10 ? 'Neglected' : inact >= 3 ? 'Frostbound' : 'Dormant') : inact >= 12 ? (summer ? 'Desiccated' : (spring && t >= 2 ? 'Barren' : (autumn ? 'Skeletal' : 'Parched'))) : inact >= 8 ? (summer ? 'Scorched' : 'Wilting') : inact >= 3 ? (summer ? 'Heat stressed' : 'Thirsty') : (spring && t < 1) ? 'Waking' : 'Thriving';
         var baseSeasonNote = ({ spring: 'More days, more blossoms & butterfly pollination. Past 80 days even more petals fall', summer: 'More days, denser emerald foliage, summer breeze & perched Yamagara', autumn: 'More days, richer colour. Past 80 days more leaves fall', winter: 'More days, more frost sparkle, gifts & heavier winter snowfall' })[se];
         var funnyCherryNote;
         if (S.contrib < 10) {
-          funnyCherryNote = (win ? '❄️ ' : '🌱 ') + 'Push at least 10 contributions to awaken seasonal growth, wildlife & visitors!';
+          funnyCherryNote = 'Push at least 10 contributions to awaken seasonal growth, wildlife, and winter visitors.';
         } else if (summer) {
           if (t < 1) {
-            funnyCherryNote = inact >= 12 ? '🌿 Desiccated May shoots — push a commit to water!' : inact >= 8 ? '🌿 Young summer foliage drying under drought stress!' : inact >= 3 ? '🌿 Heat-stressed May shoots — dew fading & needs watering!' : (S.streak >= 5 ? '🌿 May: Pair of Yamagara weaving their nest & eggs among fresh shoots!' : S.streak >= 3 ? '🌿 May: Early Yamagara building its woven nest among fresh shoots!' : '🌿 May: Fresh emerald spring-to-summer shoots glistening with morning dew!');
+            funnyCherryNote = inact >= 12 ? 'Desiccated May shoots — push a commit to water.' : inact >= 8 ? 'Young summer foliage drying under drought stress.' : inact >= 3 ? 'Heat-stressed May shoots — dew fading and needs watering.' : (S.streak >= 5 ? 'May: A pair of Yamagara weaving their nest and eggs among fresh shoots.' : S.streak >= 3 ? 'May: Early Yamagara building its woven nest among fresh shoots.' : 'May: Fresh emerald spring-to-summer shoots glistening with morning dew.');
           } else if (t < 2) {
-            funnyCherryNote = inact >= 12 ? '🌿 Desiccated June canopy — push a commit to water!' : inact >= 8 ? '🌿 Summer canopy parched from missed commits!' : inact >= 3 ? '🌿 Heat-stressed June canopy — birds paused until soil cools!' : (S.streak >= 5 ? '🌿 June: Hatchlings in the nest! Parents swoop in & out during Tsuyu rain!' : S.streak >= 3 ? '🌿 June: Cozy nest sheltered inside the rain-kissed Tsuyu canopy!' : '🌿 June: Tsuyu rainy season — glossy emerald foliage & glistening wet pot!');
+            funnyCherryNote = inact >= 12 ? 'Desiccated June canopy — push a commit to water.' : inact >= 8 ? 'Summer canopy parched from missed commits.' : inact >= 3 ? 'Heat-stressed June canopy — birds paused until soil cools.' : (S.streak >= 5 ? 'June: Hatchlings in the nest as parents swoop through Tsuyu rain.' : S.streak >= 3 ? 'June: Nest sheltered inside the rain-kissed Tsuyu canopy.' : 'June: Tsuyu rainy season — glossy emerald foliage and wet terracotta sheen.');
           } else {
             var jFam = S.streak >= 40 ? 6 : S.streak >= 30 ? 5 : S.streak >= 20 ? 4 : S.streak >= 12 ? 3 : S.streak >= 7 ? 2 : S.streak >= 3 ? 1 : 0;
-            funnyCherryNote = inact >= 12 ? '🌿 Desiccated summer foliage — push a commit to water!' : inact >= 8 ? '🌿 Drought-stressed summer canopy!' : inact >= 3 ? '🌿 Heat-stressed summer canopy — needs watering soon!' : (jFam > 0 ? '🌿 July: ' + jFam + ' Yamagara ' + (jFam === 1 ? 'bird' : 'birds') + ' hopping & gliding through warm Komorebi sunbeams!' : '🌿 July: Warm Komorebi sunbeams through dense emerald summer canopy!');
+            funnyCherryNote = inact >= 12 ? 'Desiccated summer foliage — push a commit to water.' : inact >= 8 ? 'Drought-stressed summer canopy.' : inact >= 3 ? 'Heat-stressed summer canopy — needs watering soon.' : (jFam > 0 ? 'July: ' + jFam + ' Yamagara ' + (jFam === 1 ? 'bird' : 'birds') + ' hopping and gliding through warm Komorebi sunbeams.' : 'July: Warm Komorebi sunbeams filtering through a dense emerald canopy.');
           }
         } else if (autumn) {
           if (inact >= 12) {
-            funnyCherryNote = '🍂 Stark Skeletal Silhouette: ~86% leaf drop with thick crunchy dead leaf litter pile!';
+            funnyCherryNote = 'Skeletal silhouette: ~86% leaf drop with dry fallen leaf litter.';
           } else if (inact >= 8) {
-            funnyCherryNote = '🍂 Heavy Autumn Defoliation: Chilled gusts sweeping dry brown leaves! 🌪️';
+            funnyCherryNote = 'Heavy autumn defoliation: chilled gusts sweeping dry brown leaves.';
           } else if (inact >= 3) {
-            funnyCherryNote = '🍂 Moisture Stressed Autumn: Leaves curling & losing vibrant colors! 💨';
+            funnyCherryNote = 'Moisture-stressed autumn: leaves curling and losing saturation.';
           } else {
-            funnyCherryNote = t < 1 ? '🍁 Early Autumn: Leaves turning warm golden amber & ochre!' : (t < 2 ? '🍁 Peak Autumn Blaze: Fiery crimson & radiant scarlet canopy!' : '🍁 Late Autumn: Rich russet tones & natural leaf fall in the wind!');
+            funnyCherryNote = t < 1 ? 'Early autumn: foliage shifting to golden amber and ochre.' : (t < 2 ? 'Peak autumn blaze: fiery crimson and radiant scarlet canopy.' : 'Late autumn: russet tones and steady leaf fall in the breeze.');
           }
         } else if (win) {
-          var mWin = t < 1 ? '❄️ Nov' : (t < 2 ? '🎅 Dec' : '🎁 Jan');
+          var mWin = t < 1 ? 'Nov' : (t < 2 ? 'Dec' : 'Jan');
           if (inact >= 10) {
-            funnyCherryNote = W_GIFT.placed > 0 ? ('😈 ' + mWin.slice(2) + ': High inactivity! The Grinch spotted ' + W_GIFT.placed + ' unguarded gifts & is raiding ALL of them!') : ('😈 ' + mWin.slice(2) + ': 0 gifts left (Grinch cleaned them out!) — push a commit to invite Santa back!');
+            funnyCherryNote = W_GIFT.placed > 0 ? (mWin + ': High inactivity — the Grinch spotted ' + W_GIFT.placed + ' unguarded gifts and is raiding all of them.') : (mWin + ': 0 gifts remaining (Grinch cleared the pile) — push a commit to invite Santa back.');
           } else {
-            funnyCherryNote = mWin + ': ' + W_GIFT.placed + ' gifts stacked · Santa brings +2 every ' + (inact >= 6 ? '3.5–4.5m' : '2.5–3.5m') + ' · Grinch sneaks in ' + (inact >= 6 ? 'more often!' : '45–60s later!');
+            funnyCherryNote = mWin + ': ' + W_GIFT.placed + ' gifts stacked · Santa brings +2 every ' + (inact >= 6 ? '3.5–4.5m' : '2.5–3.5m') + ' · Grinch sneaks in ' + (inact >= 6 ? 'more often' : '45–60s later');
           }
           W_GIFT.lastNote = '';
         } else if (spring) {
           if (inact >= 12) {
-            funnyCherryNote = '🌸 Parched Spring Soil: Most blossoms dropped & branches sagging — push a commit to revive!';
+            funnyCherryNote = 'Parched spring soil: most blossoms dropped and branches sagging — push a commit to revive.';
           } else if (inact >= 8) {
-            funnyCherryNote = '🌸 Spring Stress: Petals wilting & scattering early under dry soil — push a commit to refresh!';
+            funnyCherryNote = 'Spring stress: petals wilting and scattering early under dry soil — push a commit to refresh.';
           } else if (inact >= 3) {
-            funnyCherryNote = '🌸 Thirsty Spring: Buds paling & petals beginning to droop — keep your streak alive!';
+            funnyCherryNote = 'Thirsty spring: buds paling and petals beginning to droop — keep your streak alive.';
           } else {
-            funnyCherryNote = t < 1 ? '🌱 Feb: Late frost thawing on moss with snowdrop sprouts' + (S.streak >= 5 ? ' & an Uguisu hopping through budding branches!' : '!') : (t < 2 ? '🌸 Mar: Peak Hanami bloom' + (S.streak >= 10 ? ' — 2 butterflies & honeybees pollinating sunlit blossoms!' : S.streak >= 5 ? ' — butterfly & golden honeybees visiting blossoms!' : ' — build a 5+ streak to attract pollinators!') : '🌸 Apr: Sakura Fubuki blossom flurry' + (S.streak >= 10 ? ' with swirling petal drifts & swooping spring swallows!' : S.streak >= 5 ? ' with swirling petal drifts & butterfly!' : ' with swirling petal drifts & fresh shoots!'));
+            funnyCherryNote = t < 1 ? 'Feb: Late frost thawing on moss with snowdrop sprouts' + (S.streak >= 5 ? ' and an Uguisu hopping through budding branches.' : '.') : (t < 2 ? 'Mar: Peak Hanami bloom' + (S.streak >= 10 ? ' — 2 butterflies and honeybees pollinating sunlit blossoms.' : S.streak >= 5 ? ' — butterfly and golden honeybees visiting blossoms.' : ' — build a 5+ streak to attract pollinators.') : 'Apr: Sakura Fubuki blossom flurry' + (S.streak >= 10 ? ' with swirling petal drifts and swooping spring swallows.' : S.streak >= 5 ? ' with swirling petal drifts and a butterfly.' : ' with swirling petal drifts and fresh shoots.'));
           }
         } else {
           funnyCherryNote = baseSeasonNote;
@@ -2604,25 +2845,25 @@
         var shEl = document.getElementById('sh');
         if (shEl) {
           function fmtWait(ms) { var s = Math.max(1, Math.ceil(ms / 1000)); return s < 60 ? (s + 's') : (Math.floor(s / 60) + 'm' + (s % 60 ? ' ' + (s % 60) + 's' : '')) }
-          var mTag = S.t < 1 ? '❄️ Nov' : (S.t < 2 ? '🎅 Dec' : '🎁 Jan');
+          var mTag = S.t < 1 ? 'Nov' : (S.t < 2 ? 'Dec' : 'Jan');
           var statusMsg = '';
           if (W_GRINCH.visiting) {
             var gpNow = (now - W_GRINCH.visitStart) / W_GRINCH.visitDur;
             var nStolen = W_GRINCH.stealCount;
-            var allLbl = W_GRINCH.stealAll ? ('ALL ' + nStolen) : (nStolen === 1 ? '1' : ('' + nStolen));
+            var allLbl = W_GRINCH.stealAll ? ('all ' + nStolen) : (nStolen === 1 ? '1' : ('' + nStolen));
             statusMsg = gpNow < (nStolen > 2 ? 0.30 : 0.38)
-              ? ('😈 ' + mTag.slice(2) + ': Shhh! The Grinch is tiptoeing in with his Santa coat to steal ' + allLbl + (nStolen === 1 ? ' gift!' : ' gifts!'))
+              ? (mTag + ': The Grinch is tiptoeing in with his Santa coat to steal ' + allLbl + (nStolen === 1 ? ' gift.' : ' gifts.'))
               : (gpNow < 0.78
-                ? ('😈 ' + mTag.slice(2) + ': Snatch! The Grinch stuffed ' + W_GRINCH.bagCount + ' of ' + nStolen + ' stolen ' + (nStolen === 1 ? 'gift' : 'gifts') + ' into his sack!')
-                : ('😈 ' + mTag.slice(2) + ': Hehehe! The Grinch is tiptoe-sprinting away with ' + W_GRINCH.bagCount + ' stolen ' + (W_GRINCH.bagCount === 1 ? 'gift!' : 'gifts!')));
+                ? (mTag + ': The Grinch stuffed ' + W_GRINCH.bagCount + ' of ' + nStolen + ' stolen ' + (nStolen === 1 ? 'gift' : 'gifts') + ' into his sack.')
+                : (mTag + ': The Grinch is tiptoe-sprinting away with ' + W_GRINCH.bagCount + ' stolen ' + (W_GRINCH.bagCount === 1 ? 'gift.' : 'gifts.')));
           } else if (W_GIFT.visiting) {
-            var modeLabel = W_GIFT.mode === 'sleigh' ? 'flying his Reindeer Sleigh!' : (W_GIFT.mode === 'rope' ? 'rappelling down a rope!' : 'walking in with the Elves!');
-            var bigNote = W_GIFT.teamBig ? ' (2 Elves carrying a HUGE gift — oops, watch them tumble & stack it!)' : ' Stacking +2 gifts around, in front & on the pot!';
+            var modeLabel = W_GIFT.mode === 'sleigh' ? 'flying his Reindeer Sleigh' : (W_GIFT.mode === 'rope' ? 'rappelling down a rope' : 'walking in with the Elves');
+            var bigNote = W_GIFT.teamBig ? ' — 2 Elves carrying an oversized gift, watch them tumble & stack it.' : ' — stacking +2 gifts around, in front, and on the pot.';
             statusMsg = mTag + ': Santa is ' + modeLabel + bigNote;
           } else if (inact >= 10) {
             statusMsg = W_GIFT.placed > 0
-              ? ('😈 ' + mTag.slice(2) + ': High inactivity (' + inact + 'd)! Grinch raiding ALL ' + W_GIFT.placed + ' gifts in ~' + (W_GRINCH.nextAt > now ? fmtWait(W_GRINCH.nextAt - now) : '2s') + '!')
-              : ('😈 ' + mTag.slice(2) + ': 0 gifts left (Grinch stole them all!) · Push a commit so Santa returns!');
+              ? (mTag + ': High inactivity (' + inact + 'd) — Grinch raiding all ' + W_GIFT.placed + ' gifts in ~' + (W_GRINCH.nextAt > now ? fmtWait(W_GRINCH.nextAt - now) : '2s') + '.')
+              : (mTag + ': 0 gifts left (Grinch stole them all) · Push a commit so Santa returns.');
           } else {
             var gWait = W_GRINCH.nextAt > now ? (' · Grinch sneaks in ~' + fmtWait(W_GRINCH.nextAt - now)) : '';
             var sWait = W_GIFT.nextAt > now ? fmtWait(W_GIFT.nextAt - now) : 'soon';
@@ -2900,6 +3141,7 @@
         ctx.restore();
       }
       function frame(now) {
+        if (reduce) { now = frozenAt; } else { frozenAt = now; }
         var inact = S.inactive || 0, loopT = reduce ? 0 : (now / 6400) % 1, ph = (loopT * 2) % 1, sw = .012 * Math.sin(ph * TAU) * (1 - .5 * Math.min(1, inact / 10)); if (reduce) { ph = 0; sw = 0 }
         X.setTransform(1, 0, 0, 1, 0, 0); X.clearRect(0, 0, CW, CH); X.drawImage(PC, 0, 0); X.drawImage(GC, 0, 0);
         X.save(); X.translate(M + AX, M + AY); X.transform(1, 0, -sw, 1, 0, 0); X.scale(sc, sc); X.translate(-AX, -AY); X.drawImage(FL, -M, -M); if (S.festiveOn && lights.length) { drawFestiveLights(X, now) }
@@ -3397,10 +3639,17 @@
         }
         wet = wet.filter(function (w) { w.y += 14; return w.y < M + PH });
         wet.forEach(function (w) { X.fillStyle = 'rgba(124,196,242,.85)'; X.fillRect(w.x, w.y, 3, 14) });
-        if (!reduce) requestAnimationFrame(frame)
+        animRafId = 0;
+        if (!reduce) animRafId = requestAnimationFrame(frame)
       }
       var pend = false;
-      function refresh() { if (pend) return; pend = true; requestAnimationFrame(function () { pend = false; build(); if (reduce) frame(0) }) }
+      function refresh() { if (pend) return; pend = true; requestAnimationFrame(function () { pend = false; build(); if (reduce) frame(frozenAt) }) }
+      function syncSliderFill(el) {
+        if (!el) return;
+        var mn = +el.min || 0, mx = +el.max || 100, val = +el.value || 0;
+        var pct = mx > mn ? Math.max(0, Math.min(100, ((val - mn) / (mx - mn)) * 100)) : 0;
+        el.style.setProperty('--pct', pct.toFixed(2) + '%');
+      }
       function bind(id, key, out, num) {
         var el = document.getElementById(id);
         function f() {
@@ -3415,6 +3664,7 @@
                 var o2El = document.getElementById('o2');
                 if (o2El) o2El.textContent = S.streak;
               }
+              syncSliderFill(sEl);
             }
           }
           if (key == 'streak') {
@@ -3424,6 +3674,7 @@
             }
           }
           if (out) document.getElementById(out).textContent = el.value;
+          syncSliderFill(el);
           refresh();
         }
         el.addEventListener('input', f);
@@ -3573,9 +3824,31 @@
           return root.dataset.theme === 'dark' || (root.dataset.theme !== 'light' && prefersDark);
         }
         function syncThemeBtn() {
-          var btn = document.getElementById('theme-toggle');
-          if (btn) btn.textContent = isDarkUi() ? 'Light mode' : 'Dark mode';
+          var lbl = document.getElementById('theme-label');
+          if (lbl) lbl.textContent = isDarkUi() ? 'Light mode' : 'Dark mode';
         }
+        function syncAnimBtn() {
+          var btn = document.getElementById('anim-toggle');
+          var lbl = document.getElementById('anim-label');
+          var pIco = document.getElementById('anim-icon-pause');
+          var rIco = document.getElementById('anim-icon-play');
+          if (btn) btn.setAttribute('aria-pressed', userPaused ? 'true' : 'false');
+          if (lbl) lbl.textContent = userPaused ? 'Resume' : 'Pause';
+          if (pIco) pIco.hidden = userPaused;
+          if (rIco) rIco.hidden = !userPaused;
+        }
+        window.toggleAnim = function () {
+          userPaused = !userPaused;
+          reduce = userPaused;
+          syncAnimBtn();
+          if (userPaused) {
+            if (animRafId) { cancelAnimationFrame(animRafId); animRafId = 0; }
+            frame(frozenAt);
+          } else {
+            if (!animRafId) animRafId = requestAnimationFrame(frame);
+          }
+        };
+        syncAnimBtn();
         window.toggleUiTheme = function () {
           var nextTheme = isDarkUi() ? 'light' : 'dark';
           document.documentElement.dataset.theme = nextTheme;
@@ -3591,28 +3864,30 @@
         document.getElementById('push').addEventListener('click', function () {
           S.inactive = 0; S.contrib = Math.min(1500, S.contrib + 10); S.streak = Math.min(S.contrib, Math.min(200, S.streak + 1));
           var sEl = document.getElementById('streak'); if (sEl) sEl.max = Math.min(200, S.contrib);
-          ['inactive', 'streak', 'contrib'].forEach(function (k) { document.getElementById(k).value = S[k] });
+          ['inactive', 'streak', 'contrib'].forEach(function (k) { var inp = document.getElementById(k); inp.value = S[k]; syncSliderFill(inp); });
           document.getElementById('o1').textContent = S.contrib; document.getElementById('o2').textContent = S.streak; document.getElementById('o3').textContent = 0;
           if (!reduce) for (var i = 0; i < 30; i++)wet.push({ x: M + Math.random() * PW, y: Math.random() * -120 });
           refresh()
         });
         window.triggerSantaNow = function () {
+          if (userPaused) window.toggleAnim();
           if (S.season !== 'winter') window.setSeasonMonth('12');
-          if (S.contrib < 10) { S.contrib = 100; document.getElementById('contrib').value = 100; document.getElementById('o1').textContent = 100; var sEl = document.getElementById('streak'); if (sEl) sEl.max = 100 }
-          if ((S.inactive || 0) >= 10) { S.inactive = 0; document.getElementById('inactive').value = 0; document.getElementById('o3').textContent = 0 }
+          if (S.contrib < 10) { S.contrib = 100; var cEl = document.getElementById('contrib'); cEl.value = 100; syncSliderFill(cEl); document.getElementById('o1').textContent = 100; var sEl = document.getElementById('streak'); if (sEl) { sEl.max = 100; syncSliderFill(sEl); } }
+          if ((S.inactive || 0) >= 10) { S.inactive = 0; var iEl = document.getElementById('inactive'); iEl.value = 0; syncSliderFill(iEl); document.getElementById('o3').textContent = 0 }
           build();
           W_GRINCH.visiting = false;
           W_GIFT.visiting = false; W_GIFT.nextAt = performance.now() + 50;
         };
         window.triggerGrinchNow = function () {
+          if (userPaused) window.toggleAnim();
           if (S.season !== 'winter') window.setSeasonMonth('12');
-          if (S.contrib < 10) { S.contrib = 100; document.getElementById('contrib').value = 100; document.getElementById('o1').textContent = 100; var sEl = document.getElementById('streak'); if (sEl) sEl.max = 100 }
+          if (S.contrib < 10) { S.contrib = 100; var cEl = document.getElementById('contrib'); cEl.value = 100; syncSliderFill(cEl); document.getElementById('o1').textContent = 100; var sEl = document.getElementById('streak'); if (sEl) { sEl.max = 100; syncSliderFill(sEl); } }
           build();
           W_GIFT.visiting = false;
           if (W_GIFT.placed < 1) W_GIFT.placed = ((S.inactive || 0) >= 10) ? 4 : 2;
           W_GRINCH.visiting = false; W_GRINCH.nextAt = performance.now() + 50;
         };
-        requestAnimationFrame(frame);
+        if (reduce) { frame(0); } else { animRafId = requestAnimationFrame(frame); }
       }
       Object.keys(SRC).forEach(function (k) { var i = new Image(); i.onload = function () { I[k] = i; if (--left == 0) start() }; i.src = SRC[k] });
     })();
