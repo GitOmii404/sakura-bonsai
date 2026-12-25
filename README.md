@@ -1,4 +1,4 @@
-# 🌸 Sakura Bonsai (`sakura-bonsai`)
+# Sakura Bonsai (`sakura-bonsai`)
 
 > **A living, breathing GitHub activity bonsai tree for your profile README.**
 
@@ -23,29 +23,29 @@
 
 ---
 
-## ✨ Features
+## Features
 
-- 🌿 **Activity-Driven Growth:** Branches, trunk girth, and roots mature with your GitHub contributions (`Seedling` < 50, `Sapling` < 300, `Bonsai` ≥ 300), while inactivity dries foliage and droops limbs.
-- 📅 **Automatic Calendar Seasons (`season: auto`):** Transitions daily through all four real-world seasons:
+- **Activity-driven growth:** Branches, trunk girth, and roots mature with your GitHub contributions (`Seedling` < 50, `Sapling` < 300, `Bonsai` ≥ 300), while inactivity dries foliage and droops limbs.
+- **Automatic calendar seasons (`season: auto`):** Transitions daily through all four real-world seasons:
   - **Spring (Mar–May):** Cherry blossoms bloom while pink petals drift and 2 butterflies pollinate the crown.
   - **Summer (Jun–Aug):** Emerald canopy with morning dew, summer rain, and a growing *Yamagara* songbird family (nest → chicks → 6 birds).
   - **Autumn (Sep–Nov):** Crimson, amber, and golden foliage with falling leaf drifts.
-  - **Winter (Dec–Feb):** Snow-covered boughs and falling flakes, while Santa & Elves stack gifts (and a sneaky **Grinch** tries to steal `1–2` — or *all* when your profile sits inactive).
-- 🍃 **Creeping Moss & Terracotta Pot:** Velvety rim moss spreads with your commit streak (`15+`, `45+`, `80+` days) atop a Tokoname-inspired ceramic pot.
-- 🕯️ **Holiday Fairy Lights (Dec 1 – Jan 6):** Twinkling bulbs illuminate branches with warm rim reflections in sync with your streak.
-- ⚡ **Dual Engine & Custom Packs:** Runs via **Python** (Pillow) or native **C++17**, with decoupled art packs and a pure procedural fallback (see [ASSETS.md](ASSETS.md)).
+  - **Winter (Dec–Feb):** Snow-covered boughs and falling flakes, while Santa and Elves stack gifts (and the Grinch tries to steal `1–2` — or all when your profile sits inactive).
+- **Creeping moss & terracotta pot:** Velvety rim moss spreads with your commit streak (`15+`, `45+`, `80+` days) atop a Tokoname-inspired ceramic pot.
+- **Holiday fairy lights (Dec 1 – Jan 6):** Twinkling bulbs illuminate branches with warm rim reflections in sync with your streak.
+- **Dual engine & custom packs:** Runs via **Python** (Pillow) or native **C++17**, with decoupled art packs and a pure procedural fallback (see [ASSETS.md](ASSETS.md)).
 
 ---
 
-## 🍂 Seasonal Gallery
+## Seasonal Gallery
 
 Every day your profile workflow runs, your bonsai transitions naturally across the calendar year:
 
 <div align="center">
 <table>
   <tr>
-    <th align="center">🌸 Spring (Mar – May)</th>
-    <th align="center">🌿 Summer (Jun – Aug)</th>
+    <th align="center">Spring (Mar – May)</th>
+    <th align="center">Summer (Jun – Aug)</th>
   </tr>
   <tr>
     <td align="center">
@@ -58,8 +58,8 @@ Every day your profile workflow runs, your bonsai transitions naturally across t
     </td>
   </tr>
   <tr>
-    <th align="center">🍁 Autumn (Sep – Nov)</th>
-    <th align="center">❄️ Winter (Dec – Feb)</th>
+    <th align="center">Autumn (Sep – Nov)</th>
+    <th align="center">Winter (Dec – Feb)</th>
   </tr>
   <tr>
     <td align="center">
@@ -76,18 +76,18 @@ Every day your profile workflow runs, your bonsai transitions naturally across t
 
 ---
 
-## ⭐ Support, Feedback & Contributing
+## Support, Feedback & Contributing
 
-Feedback, ideas, and bug reports are always welcome and appreciated!
+Feedback, ideas, and bug reports are always welcome and appreciated:
 
-- 💬 **Share Feedback or Request a Feature:** [Open an Issue](https://github.com/GitOmii404/sakura-bonsai/issues/new/choose)
-- 🌸 **Show Off Your Tree:** Share your GitHub profile link in Issues so others can see Sakura Bonsai in the wild
-- 🤝 **Contribute:** Check [CONTRIBUTING.md](CONTRIBUTING.md) if you'd like to submit a pull request
-- ⭐ **Support:** If Sakura Bonsai brings a calm seasonal touch to your profile, consider leaving a **Star**!
+- **Share feedback or request a feature:** [Open an Issue](https://github.com/GitOmii404/sakura-bonsai/issues/new/choose)
+- **Show off your tree:** Share your GitHub profile link in Issues so others can see Sakura Bonsai in the wild
+- **Contribute:** Check [CONTRIBUTING.md](CONTRIBUTING.md) if you would like to submit a pull request
+- **Support:** If Sakura Bonsai brings a calm seasonal touch to your profile, consider starring the repository
 
 ---
 
-## 👤 Author
+## Author
 
 **Om Magar**
 - Email: [ommagar414@gmail.com](mailto:ommagar414@gmail.com)
