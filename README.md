@@ -1,4 +1,4 @@
-# Sakura Bonsai (`sakura-bonsai`)
+# 🌸 Sakura Bonsai (`sakura-bonsai`)
 
 > **A living, breathing GitHub activity bonsai tree for your profile README.**
 
@@ -44,8 +44,8 @@ Every day your profile workflow runs, your bonsai transitions naturally across t
 <div align="center">
 <table>
   <tr>
-    <th align="center">Spring (Mar – May)</th>
-    <th align="center">Summer (Jun – Aug)</th>
+    <th align="center">🌸 Spring (Mar – May)</th>
+    <th align="center">🌿 Summer (Jun – Aug)</th>
   </tr>
   <tr>
     <td align="center">
@@ -58,8 +58,8 @@ Every day your profile workflow runs, your bonsai transitions naturally across t
     </td>
   </tr>
   <tr>
-    <th align="center">Autumn (Sep – Nov)</th>
-    <th align="center">Winter (Dec – Feb)</th>
+    <th align="center">🍁 Autumn (Sep – Nov)</th>
+    <th align="center">❄️ Winter (Dec – Feb)</th>
   </tr>
   <tr>
     <td align="center">
@@ -76,14 +76,14 @@ Every day your profile workflow runs, your bonsai transitions naturally across t
 
 ---
 
-## Support, Feedback & Contributing
+## ⭐ Support, Feedback & Contributing
 
-Feedback, ideas, and bug reports are always welcome and appreciated:
+Feedback, ideas, and bug reports are always welcome and appreciated!
 
-- **Share feedback or request a feature:** [Open an Issue](https://github.com/GitOmii404/sakura-bonsai/issues/new/choose)
-- **Show off your tree:** Share your GitHub profile link in Issues so others can see Sakura Bonsai in the wild
-- **Contribute:** Check [CONTRIBUTING.md](CONTRIBUTING.md) if you would like to submit a pull request
-- **Support:** If Sakura Bonsai brings a calm seasonal touch to your profile, consider starring the repository
+- **Feedback & feature requests:** [Open an Issue](https://github.com/GitOmii404/sakura-bonsai/issues/new/choose)
+- **Show off your tree:** Share a link to your GitHub profile in Issues to show Sakura Bonsai in action
+- **Contribute:** Read [CONTRIBUTING.md](CONTRIBUTING.md) if you would like to open a pull request
+- **Support:** If Sakura Bonsai adds a calm seasonal touch to your profile, consider starring the repository
 
 ---
 
