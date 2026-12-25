@@ -632,28 +632,10 @@
       }
     }
 
-    .check-row {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      min-height: 34px;
-      cursor: pointer;
-      justify-content: flex-start !important;
-    }
-
-    input[type=checkbox] {
-      width: 17px;
-      height: 17px;
-      accent-color: var(--accent);
-      cursor: pointer;
-      margin: 0;
-      flex-shrink: 0;
-    }
-
     .winter-actions {
       display: none;
       gap: var(--sp-2);
-      margin-top: var(--sp-2);
+      margin-top: var(--sp-3);
       flex-wrap: wrap;
     }
 
@@ -818,9 +800,6 @@
               <option value="11">November — First snowfall and winter lights</option>
               <option value="12">December — Festive lights and gift deliveries</option>
             </select>
-          </div>
-          <div class="row"><label for="festive" class="check-row"><input type="checkbox" id="festive" checked>Winter fairy lights (Nov, Dec, Jan)</label><span
-              class="hint">200 bulbs across the canopy; each streak day illuminates another light.</span>
             <div id="w-preview" class="winter-actions">
               <button type="button" class="btn-winter" onclick="window.triggerSantaNow()">Preview Santa delivery</button>
               <button type="button" class="btn-winter" onclick="window.triggerGrinchNow()">Preview Grinch raid</button>
@@ -856,7 +835,7 @@
         return { se: se, t: Math.min(2.999, idx + (day - 1) / dim), south: south, snow: true, festive: se == 'winter' }
       }
       function applySeason() {
-        var c = calendar(); var prevSel = S._prevSel; S._prevSel = S.sel; S.season = c.se; S.t = c.t; S.snow = c.snow; S.festiveOn = document.getElementById('festive').checked && c.festive;
+        var c = calendar(); var prevSel = S._prevSel; S._prevSel = S.sel; S.season = c.se; S.t = c.t; S.snow = c.snow; S.festiveOn = c.festive;
         var wpEl = document.getElementById('w-preview'); if (wpEl) wpEl.style.display = (c.se == 'winter') ? 'flex' : 'none';
         if (c.se == 'winter' && typeof W_GIFT !== 'undefined') { if (W_GIFT.nextAt === 0 || prevSel !== S.sel) { W_GIFT.placed = 0; W_GIFT.visiting = false; W_GIFT.lastNote = ''; W_GIFT.nextAt = ((S.inactive || 0) >= 10) ? 0 : (performance.now() + 1400); if (typeof W_GRINCH !== 'undefined') { W_GRINCH.visiting = false; W_GRINCH.nextAt = 0; W_GRINCH.targets = []; W_GRINCH.bagCount = 0 } } }
         var key = c.se, nm = { spring: 'Spring', summer: 'Summer', autumn: 'Autumn', winter: 'Winter' }[c.se];
@@ -3859,7 +3838,6 @@
         window.setSceneBg(isDarkUi() ? 'd' : 'l', true);
         bind('contrib', 'contrib', 'o1', 1); bind('streak', 'streak', 'o2', 1); bind('inactive', 'inactive', 'o3', 1);
         document.getElementById('month').addEventListener('input', function (e) { S.sel = e.target.value; syncSeasonPills(S.sel); applySeason() });
-        document.getElementById('festive').addEventListener('input', applySeason);
         applySeason();
         document.getElementById('push').addEventListener('click', function () {
           S.inactive = 0; S.contrib = Math.min(1500, S.contrib + 10); S.streak = Math.min(S.contrib, Math.min(200, S.streak + 1));
