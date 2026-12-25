@@ -7,15 +7,18 @@
 </p>
 
 <p align="center">
-  <a href="https://gitomii404.github.io/sakura-bonsai/"><img src="https://img.shields.io/badge/🌐%20Try%20Live%20Interactive%20Demo-ff69b4?style=for-the-badge" alt="Try Live Interactive Demo" /></a>
-  <a href="docs/getting-started.md"><img src="https://img.shields.io/badge/📖%20Add%20to%20Your%20Profile-2ea44f?style=for-the-badge" alt="Add to Your Profile" /></a>
+  <a href="https://gitomii404.github.io/sakura-bonsai/"><strong>Live Demo</strong></a>
+  &nbsp;·&nbsp;
+  <a href="docs/getting-started.md">Setup Guide</a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/GitOmii404/sakura-bonsai/releases">Releases</a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/GitOmii404/sakura-bonsai/releases"><img src="https://img.shields.io/badge/GitHub%20Action-v1-ff69b4?style=flat-square&logo=githubactions" alt="GitHub Action" /></a>
-  <img src="https://img.shields.io/badge/Python-3.8%2B-blue?style=flat-square&logo=python" alt="Python 3.8+" />
-  <img src="https://img.shields.io/badge/C%2B%2B-17-00599C?style=flat-square&logo=c%2B%2B" alt="C++17" />
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-green?style=flat-square" alt="GPL-3.0 License" /></a>
+  <a href="https://github.com/GitOmii404/sakura-bonsai/releases"><img src="https://img.shields.io/badge/Action-v1-9e3b4b?style=flat&labelColor=21262d" alt="GitHub Action v1" /></a>
+  <img src="https://img.shields.io/badge/Python-3.8%2B-3d4f63?style=flat&labelColor=21262d" alt="Python 3.8+" />
+  <img src="https://img.shields.io/badge/C%2B%2B-17-3d4f63?style=flat&labelColor=21262d" alt="C++17" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-GPL--3.0-49544d?style=flat&labelColor=21262d" alt="GPL-3.0 License" /></a>
 </p>
 
 ---
