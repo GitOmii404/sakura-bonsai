@@ -19,6 +19,10 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-green?style=flat-square" alt="GPL-3.0 License" /></a>
 </p>
 
+<p align="center">
+  Ready in under a minute — follow the <a href="docs/getting-started.md">Getting Started Guide</a> or explore the <a href="https://gitomii404.github.io/sakura-bonsai/">Live Interactive Demo</a>.
+</p>
+
 ---
 
 ## ✨ Features
@@ -109,9 +113,14 @@ Sakura Bonsai **automatically simulates real-world seasons** in sync with the ca
 
 ---
 
-## ⭐ Support & Contributing
+## ⭐ Support, Feedback & Contributing
 
-If Sakura Bonsai brings a calm seasonal touch to your GitHub profile, consider giving the repo a **⭐ Star** or sharing your profile in Issues/Discussions!
+Feedback, ideas, and bug reports are always welcome and appreciated!
+
+- 💬 **Share Feedback or Request a Feature:** [Open an Issue](https://github.com/GitOmii404/sakura-bonsai/issues/new/choose)
+- 🌸 **Show Off Your Tree:** Share your GitHub profile link in Issues so others can see Sakura Bonsai in the wild
+- 🤝 **Contribute:** Check [CONTRIBUTING.md](CONTRIBUTING.md) if you'd like to submit a pull request
+- ⭐ **Support:** If Sakura Bonsai brings a calm seasonal touch to your profile, consider leaving a **Star**!
 
 ---
 
