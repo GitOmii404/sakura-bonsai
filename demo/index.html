@@ -108,6 +108,8 @@
       display: flex;
       flex-direction: column;
       gap: 4px;
+      flex: 1 1 380px;
+      min-width: 0;
     }
 
     h1 {
@@ -242,7 +244,7 @@
     }
 
     .scene[data-bg=l] {
-      background: #ffffff;
+      background: #f6f8fa;
     }
 
     .scene[data-bg=d] {
@@ -262,10 +264,10 @@
       display: flex;
       flex-wrap: wrap;
       align-items: baseline;
-      gap: 4px 16px;
-      padding: 8px 14px;
+      gap: 4px 12px;
+      padding: 7px 14px;
       border-top: 1px solid var(--line);
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       color: var(--mute);
     }
 
@@ -3557,30 +3559,31 @@
           syncSeasonPills(S.sel);
           applySeason();
         };
-        window.setSceneBg = function (bg) {
+        window.setSceneBg = function (bg, skipRefresh) {
           var scEl = document.getElementById('sc');
           if (scEl) scEl.setAttribute('data-bg', bg);
           document.querySelectorAll('[data-bg-btn]').forEach(function (b) {
             b.classList.toggle('active', b.getAttribute('data-bg-btn') === bg);
           });
-          refresh();
+          if (!skipRefresh) refresh();
         };
-        function syncThemeBtn() {
+        function isDarkUi() {
           var root = document.documentElement;
           var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var isDark = root.dataset.theme === 'dark' || (root.dataset.theme !== 'light' && prefersDark);
+          return root.dataset.theme === 'dark' || (root.dataset.theme !== 'light' && prefersDark);
+        }
+        function syncThemeBtn() {
           var btn = document.getElementById('theme-toggle');
-          if (btn) btn.textContent = isDark ? 'Light mode' : 'Dark mode';
+          if (btn) btn.textContent = isDarkUi() ? 'Light mode' : 'Dark mode';
         }
         window.toggleUiTheme = function () {
-          var root = document.documentElement;
-          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          var currentlyDark = root.dataset.theme === 'dark' || (root.dataset.theme !== 'light' && prefersDark);
-          root.dataset.theme = currentlyDark ? 'light' : 'dark';
+          var nextTheme = isDarkUi() ? 'light' : 'dark';
+          document.documentElement.dataset.theme = nextTheme;
           syncThemeBtn();
-          refresh();
+          window.setSceneBg(nextTheme === 'dark' ? 'd' : 'l');
         };
         syncThemeBtn();
+        window.setSceneBg(isDarkUi() ? 'd' : 'l', true);
         bind('contrib', 'contrib', 'o1', 1); bind('streak', 'streak', 'o2', 1); bind('inactive', 'inactive', 'o3', 1);
         document.getElementById('month').addEventListener('input', function (e) { S.sel = e.target.value; syncSeasonPills(S.sel); applySeason() });
         document.getElementById('festive').addEventListener('input', applySeason);
