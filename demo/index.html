@@ -241,10 +241,6 @@
       padding: 6px;
     }
 
-    .scene[data-bg=t] {
-      background: conic-gradient(#e6e2da 25%, #f4f1ea 0 50%, #e6e2da 0 75%, #f4f1ea 0) 0 0/16px 16px;
-    }
-
     .scene[data-bg=l] {
       background: #ffffff;
     }
@@ -531,7 +527,6 @@
             <div class="bg-switcher" role="group" aria-label="Canvas background">
               <button type="button" class="bg-btn active" data-bg-btn="d" onclick="window.setSceneBg('d')">Dark</button>
               <button type="button" class="bg-btn" data-bg-btn="l" onclick="window.setSceneBg('l')">Light</button>
-              <button type="button" class="bg-btn" data-bg-btn="t" onclick="window.setSceneBg('t')">Checker</button>
             </div>
           </div>
           <div class="scene" id="sc" data-bg="d"><canvas id="c" aria-label="Cherry blossom bonsai tree"></canvas></div>
