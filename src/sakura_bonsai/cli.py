@@ -35,9 +35,9 @@ def main():
     p_render.add_argument("--festive", action="store_true", default=None, help="Enable festive fairy lights")
     p_render.add_argument("--no-festive", dest="festive", action="store_false", help="Disable festive fairy lights")
     p_render.add_argument("--bg", type=str, default="transparent", choices=["transparent", "dark", "light"], help="Background style")
-    p_render.add_argument("--scale", type=float, default=1.0, help="Scale factor (e.g. 0.5 for half resolution)")
-    p_render.add_argument("--frames", "-f", type=int, default=108, help="Number of animation frames in looping GIF")
-    p_render.add_argument("--fps", type=int, default=6, help="Frames per second")
+    p_render.add_argument("--scale", type=float, default=1.0, help="Scale factor (e.g. 0.52 for crisp README size)")
+    p_render.add_argument("--frames", "-f", type=int, default=66, help="Number of animation frames in looping GIF")
+    p_render.add_argument("--fps", type=int, default=5, help="Frames per second")
     p_render.add_argument("--still", action="store_true", help="Render a still PNG instead of GIF")
     p_render.add_argument("--strict", action="store_true", help="Fail if live GitHub stats cannot be fetched (disallow mock fallback)")
 

@@ -23,9 +23,9 @@ class BonsaiState:
     snow: bool = True           # Snow enabled in winter
     width: int = 1080
     height: int = 770
-    fps: int = 6
-    frames: int = 108           # 108 frames @ 6fps (160ms) = 17.3s calm seamless loop
-    scale: float = 1.0          # Export scale (e.g. 0.5 for 540x385, 1.0 for 1080x770)
+    fps: int = 5
+    frames: int = 66            # 66 frames @ 5fps (200ms) = 13.2s seamless loop <5MB
+    scale: float = 1.0          # Export scale (e.g. 0.52 for 561x400, 1.0 for 1080x770)
     background: str = "transparent" # 'transparent', 'dark', 'light', or '#hex'
     languages: Dict[str, float] = field(default_factory=dict)
 

@@ -49,9 +49,9 @@ jobs:
           output_dir: bonsai
           theme: Tokoname
           bg: transparent
-          scale: 0.45
-          frames: 108
-          fps: 6
+          scale: 0.52
+          frames: 66
+          fps: 5
 
       - name: Commit and push the updated bonsai
         shell: bash
@@ -88,10 +88,10 @@ See also [`examples/bonsai.yml`](../examples/bonsai.yml).
 | `output_dir` | `bonsai` | Output directory where `bonsai.gif` is written |
 | `theme` | `Tokoname` | Pot theme (`Tokoname`, `Natural`, `Dark`, `Python`, `JavaScript`, `Rust`, `Go`, `Java`) |
 | `pack` | `default` | Art pack (`default`, `code`, `minimal`, or path to custom pack) |
-| `bg` | `transparent` | Background style (`transparent`, `dark`, `light`) |
-| `scale` | `0.45` | Resolution scale factor (`0.4` – `1.0`) |
-| `frames` | `108` | Number of animation frames in looping GIF |
-| `fps` | `6` | Playback framerate (`6` fps × `108` frames = `17.3s` loop) |
+| `bg` | `transparent` | Background style (`transparent`, `dark` (`#0d1117`), `light`). Using `dark`/`light` enables XOR delta compression so you can raise `scale: 0.75` and `frames: 108` under ~3 MB |
+| `scale` | `0.52` | Resolution scale factor (`0.5` – `1.0`) |
+| `frames` | `66` | Number of animation frames in looping GIF |
+| `fps` | `5` | Playback framerate (`5` fps × `66` frames = `13.2s` loop) |
 | `festive` | `""` | Fairy lights override (`true`, `false`, or empty for auto Dec 1 – Jan 6) |
 
 **Outputs**: `gif_path` — relative path to the generated GIF (e.g. `bonsai/bonsai.gif`).

@@ -8,7 +8,7 @@ and dynamic festive lights.
 import math
 from datetime import datetime
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 from typing import Tuple, List, Dict, Any, Optional
 
 from .models import BonsaiState
@@ -295,10 +295,6 @@ class BonsaiRenderer:
         else:
             self._draw_procedural_pot(canvas)
 
-        # 2b. Deterministic Language Potter's Hanko & Glaze Accents
-        if self._top_langs:
-            self._draw_language_accents(canvas)
-
         # 3. Seasonal Soil & Fallen Detritus
         self._draw_soil_season(canvas, t_norm)
 
@@ -308,14 +304,12 @@ class BonsaiRenderer:
         # 4b. Ground Collection Layer (fallen petals/blossoms, summer leaves, autumn leaf drifts, foreground snow wisps)
         self._draw_ground_season(canvas)
 
-        # 5. Tree Trunk with Sway Physics (3.2s sway, 6.4s particle drift matching demo)
+        # 5. Crisp Static Tree Trunk (zero subpixel blur so bark, branches & GIF compression stay razor-sharp)
         dur_ms = max(20, int(round(1000.0 / max(1, self.state.fps) / 10.0)) * 10)
         gif_dur_s = (self.state.frames * dur_ms) / 1000.0
-        part_cycles = max(1, int(round(gif_dur_s / 3.2)))
-        fall_cycles = max(1, int(round(gif_dur_s / 6.4)))
-        sway_scale = 1.0 - 0.5 * min(1.0, self.state.inactive / 10.0)
-        sway = math.sin(t_norm * part_cycles * TAU) * 0.016 * sway_scale
-        sway_px = math.sin(t_norm * part_cycles * TAU) * 6.0 * sway_scale
+        fall_cycles = max(1, int(round(gif_dur_s / 7.5)))
+        sway = 0.0
+        sway_px = 0.0
         self._draw_tree_trunk(canvas, sway, sway_px)
 
         # 6. Seasonal Foliage (Blossoms / Leaves / Snow Mounds)
@@ -336,7 +330,7 @@ class BonsaiRenderer:
 
         # Apply background styling if requested
         if self.state.background == "dark":
-            bg = Image.new("RGBA", (self.cw, self.ch), (27, 19, 23, 255))
+            bg = Image.new("RGBA", (self.cw, self.ch), (13, 17, 23, 255))
             bg.alpha_composite(canvas)
             canvas = bg
         elif self.state.background == "light":
@@ -540,17 +534,15 @@ class BonsaiRenderer:
                 draw.ellipse([mx - rx * 0.86, my - ry * 0.85, mx + rx * 0.86, my + ry * 0.55], fill=(248, 252, 255, 242))
         else:
             mounds = [
-                (gcx, gy + 6.0, 365.0 * sc_x, 25.0, 225),
-                (gcx - 210.0 * sc_x, gy + 4.0, 155.0 * sc_x, 19.0, 210),
-                (gcx + 210.0 * sc_x, gy + 4.0, 155.0 * sc_x, 19.0, 210),
-                (gcx - 5.0, gy + 11.0, 220.0 * sc_x, 17.0, 238),
+                (gcx, gy + 6.0, 365.0 * sc_x, 25.0, 215),
+                (gcx - 210.0 * sc_x, gy + 4.0, 155.0 * sc_x, 19.0, 195),
+                (gcx + 210.0 * sc_x, gy + 4.0, 155.0 * sc_x, 19.0, 195),
+                (gcx - 5.0, gy + 11.0, 220.0 * sc_x, 17.0, 225),
             ]
             for mx, my, rx, ry, max_a in mounds:
-                for step in range(8, 0, -1):
-                    u = step / 8.0
-                    fade = 1.0 - (u ** 1.7) * 0.72
-                    col = (248, 252, 255, int(max_a * fade)) if u < 0.65 else (226, 238, 252, int(max_a * fade * 0.8))
-                    draw.ellipse([mx - rx * u, my - ry * u, mx + rx * u, my + ry * u], fill=col)
+                draw.ellipse([mx - rx, my - ry, mx + rx, my + ry], fill=(226, 238, 252, int(max_a * 0.72)))
+                draw.ellipse([mx - rx * 0.65, my - ry * 0.65, mx + rx * 0.65, my + ry * 0.65], fill=(248, 252, 255, max_a))
+            snow_img = snow_img.filter(ImageFilter.GaussianBlur(radius=14))
         canvas.alpha_composite(snow_img)
 
     def _draw_ground_season(self, canvas: Image.Image, spring_month: Optional[int] = None):
@@ -1015,16 +1007,18 @@ class BonsaiRenderer:
                     draw.line([(fx - fd, fy + fd), (fx + fd, fy - fd)], fill=glint_c, width=1)
 
         # Deterministic language-colored botanical blossom/dew highlights on canopy
-        if self._top_langs and season != "winter":
-            n_acc = min(36, max(9, len(grown) // 25))
+        if self._top_langs and grown:
+            n_acc = min(18 if season == "winter" else 36, max(6, len(grown) // 25))
             for i in range(n_acc):
                 lang_rgb = self._top_langs[i % len(self._top_langs)][2]
                 p = grown[(i * 19 + 3) % len(grown)]
                 droop = self._droop_px(p[0], p[1])
                 bx = M + p[0] + sway_px * (1.0 - p[1] / 520.0)
                 by = M + p[1] + droop
-                draw.ellipse([bx - 3.5, by - 3.5, bx + 3.5, by + 3.5], fill=(lang_rgb[0], lang_rgb[1], lang_rgb[2], 210))
-                draw.ellipse([bx - 1.4, by - 1.4, bx + 1.4, by + 1.4], fill=(255, 255, 255, 220))
+                r_dot = 2.0 if season == "winter" else 3.5
+                draw.ellipse([bx - r_dot, by - r_dot, bx + r_dot, by + r_dot], fill=(lang_rgb[0], lang_rgb[1], lang_rgb[2], 185 if season == "winter" else 210))
+                if season != "winter":
+                    draw.ellipse([bx - 1.4, by - 1.4, bx + 1.4, by + 1.4], fill=(255, 255, 255, 220))
 
         canvas.alpha_composite(foliage_img)
 
@@ -2144,24 +2138,24 @@ class BonsaiRenderer:
             gift_slots = [
                 (mx0 - 213, ground_y + 1, 72, 34, (201, 42, 42), (245, 197, 66), "stripe", 715.0, 0.0),
                 (mx0 - 251, ground_y - 11, 34, 52, (43, 122, 61), (250, 240, 202), "dots", 703.0, 0.0),
+                (mx0 + 203, ground_y + 2, 70, 34, (28, 126, 214), (255, 212, 59), "solid", 716.0, 0.0),
+                (mx0 + 241, ground_y - 11, 34, 52, (201, 42, 42), (255, 255, 255), "dots", 703.0, 0.0),
+                (mx0 - 113, ground_y + 8, 50, 28, (28, 126, 214), (255, 212, 59), "stripe", 722.0, 0.0),
+                (mx0 + 47, ground_y - 2, 38, 34, (43, 122, 61), (250, 240, 202), "dots", 712.0, 0.0),
                 (mx0 - 133, pot_top_y - 10, 35, 24, (224, 49, 49), (255, 212, 59), "stripe", 596.0, 0.0),
                 (mx0 - 87, pot_top_y + 15, 37, 23, (230, 119, 0), (255, 243, 191), "solid", 621.0, -0.04),
                 (mx0 - 5, ground_y + 13, 58, 26, (12, 166, 120), (255, 243, 191), "stripe", 727.0, 0.0),
                 (mx0 - 69, ground_y + 26, 38, 25, (201, 42, 42), (255, 255, 255), "dots", 740.0, -0.05),
                 (mx0 + 69, pot_top_y - 5, 30, 28, (25, 113, 194), (255, 255, 255), "dots", 601.0, 0.0),
-                (mx0 + 203, ground_y + 2, 70, 34, (28, 126, 214), (255, 212, 59), "solid", 716.0, 0.0),
-                (mx0 + 241, ground_y - 11, 34, 52, (201, 42, 42), (255, 255, 255), "dots", 703.0, 0.0),
                 (mx0 - 225, ground_y - 33, 42, 36, (230, 119, 0), (248, 249, 250), "solid", 715.25, -0.04),
                 (mx0 + 9, pot_top_y + 17, 38, 20, (201, 42, 42), (255, 212, 59), "stripe", 623.0, 0.04),
                 (mx0 + 141, pot_top_y + 6, 40, 28, (47, 158, 68), (255, 243, 191), "dots", 612.0, 0.0),
-                (mx0 - 113, ground_y + 8, 50, 28, (28, 126, 214), (255, 212, 59), "stripe", 722.0, 0.0),
                 (mx0 - 39, pot_top_y - 8, 29, 25, (43, 138, 62), (255, 212, 59), "solid", 598.0, 0.0),
                 (mx0 - 51, ground_y - 3, 34, 40, (156, 54, 181), (255, 212, 59), "solid", 711.0, 0.0),
                 (mx0 - 157, pot_top_y + 8, 40, 23, (217, 72, 15), (255, 243, 191), "dots", 614.0, -0.05),
                 (mx0 + 251, ground_y + 19, 46, 27, (43, 122, 61), (250, 240, 202), "dots", 733.0, 0.04),
                 (mx0 + 83, pot_top_y + 14, 34, 23, (240, 140, 0), (255, 255, 255), "solid", 620.0, 0.05),
                 (mx0 - 271, ground_y + 19, 42, 26, (25, 113, 194), (255, 255, 255), "stripe", 733.0, -0.05),
-                (mx0 + 47, ground_y - 2, 38, 34, (43, 122, 61), (250, 240, 202), "dots", 712.0, 0.0),
                 (mx0 - 17, ground_y - 13, 36, 23, (240, 140, 0), (255, 255, 255), "solid", 727.25, 0.04),
                 (mx0 - 95, pot_top_y - 8, 24, 19, (174, 62, 201), (255, 255, 255), "solid", 621.25, -0.06),
                 (mx0 + 27, ground_y + 27, 36, 22, (230, 119, 0), (255, 243, 191), "solid", 741.0, 0.05),
@@ -2173,7 +2167,10 @@ class BonsaiRenderer:
                 (mx0 - 151, pot_top_y - 15, 26, 23, (25, 113, 194), (255, 255, 255), "solid", 614.25, 0.05),
                 (mx0 - 219, ground_y - 69, 25, 20, (12, 166, 120), (255, 243, 191), "solid", 715.5, 0.06),
             ]
-            n_gifts = min(len(gift_slots), 8 + self.state.streak // 4 + (2 if self.state.contrib >= 300 else 0))
+            if winter_mode is None:
+                n_gifts = min(4, 2 + (1 if self.state.streak >= 30 else 0) + (1 if self.state.streak >= 60 else 0))
+            else:
+                n_gifts = min(len(gift_slots), 6 + self.state.streak // 15 + (2 if self.state.contrib >= 300 else 0))
             inact = self.state.inactive
             seed_sum = sum(ord(c) for c in self.state.username) + self.state.contrib
             hidden_idxs = set()
@@ -2199,12 +2196,16 @@ class BonsaiRenderer:
                 else:
                     steal_count = 2 if (seed_sum % 2 == 0) else 1
             else:
-                # Default profile GIF mode: 2 unhurried storybook acts (~10s Santa rotating daily + ~10s Grinch heist) matching live demo pace
+                # Calm Live-Demo-inspired pacing: quiet snowfall openings between Santa & Grinch acts
                 day_num = datetime.now().timetuple().tm_yday
                 daily_santa = ("sleigh", "rope", "team")[(seed_sum + day_num) % 3]
                 i_act = n_gifts - 1
-                if t_norm < 0.52:
-                    wt = t_norm / 0.52
+                if t_norm < 0.14:
+                    wt = 0.99
+                    is_grinch, team_big, w_mode = False, (daily_santa == "team"), daily_santa
+                    hidden_idxs.add(i_act)
+                elif t_norm < 0.50:
+                    wt = (t_norm - 0.14) / 0.36
                     is_grinch = False
                     team_big = (daily_santa == "team")
                     w_mode = "walk" if team_big else daily_santa
@@ -2212,11 +2213,20 @@ class BonsaiRenderer:
                     s_thr = 0.72 if team_big else 0.52
                     if wt < s_thr:
                         hidden_idxs.add(i_act)
-                else:
-                    wt = (t_norm - 0.52) / 0.48
+                elif t_norm < 0.64:
+                    wt = 0.99
+                    is_grinch, team_big, w_mode = False, False, "walk"
+                elif t_norm < 0.94:
+                    wt = (t_norm - 0.64) / 0.30
                     is_grinch, team_big, w_mode = True, False, "grinch"
                     steal_count = 1
                     targets_override = [i_act]
+                else:
+                    wt = 0.99
+                    is_grinch, team_big, w_mode = True, False, "grinch"
+                    steal_count = 1
+                    targets_override = [i_act]
+                    hidden_idxs.add(i_act)
 
             if is_grinch:
                 if targets_override is not None:
