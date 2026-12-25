@@ -256,7 +256,7 @@ class BonsaiRenderer:
         holiday_lit = max(
             self.state.streak,
             self.state.longest_streak,
-            min(40, max(16, self.state.contrib // 8)) if self.state.contrib >= 10 else 0,
+            min(64, max(36, self.state.contrib // 4)) if self.state.contrib >= 10 else 0,
         )
         k_max = min(200, len(grown), self.state.contrib, holiday_lit)
         self.lights = []
@@ -2571,14 +2571,14 @@ class BonsaiRenderer:
                 draw.ellipse([lx - 1.8, ly - 1.8, lx + 1.8, ly + 1.8], fill=(max(20, c[0] // 4), max(20, c[1] // 4), max(20, c[2] // 4), 120))
                 continue
 
-            # Outer and inner radiant glow
-            r_outer = max(3.0, 12.0 * b)
-            r_inner = max(2.0, 6.5 * b)
-            draw.ellipse([lx - r_outer, ly - r_outer, lx + r_outer, ly + r_outer], fill=(c[0], c[1], c[2], int(55 * b)))
-            draw.ellipse([lx - r_inner, ly - r_inner, lx + r_inner, ly + r_inner], fill=(c[0], c[1], c[2], int(145 * b)))
+            # Outer halo and bright inner bloom (kept > 128 alpha where needed so transparent GIFs preserve glow)
+            r_outer = max(5.0, 14.0 * b)
+            r_inner = max(4.2, 8.0 * b)
+            draw.ellipse([lx - r_outer, ly - r_outer, lx + r_outer, ly + r_outer], fill=(c[0], c[1], c[2], int(85 * b)))
+            draw.ellipse([lx - r_inner, ly - r_inner, lx + r_inner, ly + r_inner], fill=(c[0], c[1], c[2], min(230, max(136, int(195 * b)))))
             # Colored jewel and bright filament center
-            draw.ellipse([lx - 3.0, ly - 3.0, lx + 3.0, ly + 3.0], fill=(c[0], c[1], c[2], 255))
-            draw.ellipse([lx - 1.6, ly - 1.6, lx + 1.6, ly + 1.6], fill=(255, 255, 255, int(245 * b)))
+            draw.ellipse([lx - 4.4, ly - 4.4, lx + 4.4, ly + 4.4], fill=(c[0], c[1], c[2], 255))
+            draw.ellipse([lx - 2.2, ly - 2.2, lx + 2.2, ly + 2.2], fill=(255, 255, 255, 255))
 
             # Specular pot rim reflection
             dx_rim = (lx - 545.0) / 185.0
