@@ -253,7 +253,12 @@ class BonsaiRenderer:
             (255, 250, 225)   # Brilliant Candlelight White
         ]
 
-        k_max = min(200, len(grown), self.state.contrib, self.state.streak)
+        holiday_lit = max(
+            self.state.streak,
+            self.state.longest_streak,
+            min(40, max(16, self.state.contrib // 8)) if self.state.contrib >= 10 else 0,
+        )
+        k_max = min(200, len(grown), self.state.contrib, holiday_lit)
         self.lights = []
         for i in range(k_max):
             pt = grown[i % len(grown)]
@@ -314,9 +319,9 @@ class BonsaiRenderer:
         # 7. Dynamic Falling Particles (Petals / Leaves / Snowflakes / Summer Fireflies)
         self._draw_particles(canvas, (t_norm * part_cycles) % 1.0, sway_px)
 
-        # 7b. Ecological & Festive Visitors (Spring butterfly; Summer Yamagara family; Winter Santa, elves & gifts)
+        # 7b. Ecological & Festive Visitors (Spring butterfly; Summer Yamagara family; Winter Santa, elves & Grinch)
         if (self.state.season in ("spring", "summer") and self.state.inactive < 6) or (
-            self.state.season == "winter" and self.state.inactive < 10
+            self.state.season == "winter"
         ):
             self._draw_seasonal_visitors(canvas, t_norm, sway_px)
 
@@ -658,18 +663,28 @@ class BonsaiRenderer:
                     width=1,
                 )
 
-        # Compact top-3 language indicator row tucked cleanly below pot shadow
-        bar_y = min(self.ch - 22, my0 + 118)
+        # Compact top-3 language indicator row tucked cleanly below pot & ground gifts
+        bar_y = min(self.ch - 18, my0 + 148)
         if bar_y > 0 and self.cw >= 320:
-            x_cursor = max(16, min(self.cw - 240, mx0 - 115))
+            try:
+                from PIL import ImageFont
+                leg_font = ImageFont.load_default(size=14)
+            except TypeError:
+                leg_font = None
+            x_cursor = max(16, min(self.cw - 260, mx0 - 125))
             for name, pct, rgb in self._top_langs:
                 label = f"{name} {int(round(pct))}%"
-                if x_cursor + 70 > self.cw - 8:
+                if x_cursor + 82 > self.cw - 8:
                     break
-                draw.ellipse([x_cursor, bar_y + 3, x_cursor + 8, bar_y + 11], fill=(rgb[0], rgb[1], rgb[2], 235))
-                text_col = (230, 235, 242, 220) if self.state.background == "dark" else (110, 95, 102, 220)
-                draw.text((x_cursor + 12, bar_y), label, fill=text_col)
-                x_cursor += 16 + len(label) * 6 + 10
+                draw.ellipse([x_cursor, bar_y + 4, x_cursor + 9, bar_y + 13], fill=(rgb[0], rgb[1], rgb[2], 255))
+                if self.state.background == "dark":
+                    text_col = (230, 235, 242, 255)
+                elif self.state.background == "light":
+                    text_col = (85, 76, 82, 255)
+                else:
+                    text_col = (138, 146, 156, 255)
+                draw.text((x_cursor + 13, bar_y), label, fill=text_col, font=leg_font, stroke_width=1, stroke_fill=text_col)
+                x_cursor += 18 + len(label) * 7 + 12
 
         canvas.alpha_composite(layer)
 
@@ -2103,13 +2118,20 @@ class BonsaiRenderer:
             n_gifts = min(len(gift_slots), 8 + self.state.streak // 4 + (2 if self.state.contrib >= 300 else 0))
             inact = self.state.inactive
             seed_sum = sum(ord(c) for c in self.state.username) + self.state.contrib
+            hidden_idxs = set()
+            wt = t_norm
+            act_slot_idx = None
+            targets_override = None
+
             if inact >= 10 and winter_mode in (None, "grinch"):
                 is_grinch = True
                 team_big = False
+                w_mode = "grinch"
                 steal_count = n_gifts
-            else:
-                is_grinch = (winter_mode == "grinch") or (winter_mode is None and ((seed_sum % 2 == 1) if inact >= 6 else (seed_sum % 4 == 3)))
-                team_big = (winter_mode == "team") or (winter_mode is None and not is_grinch and (seed_sum % 4 == 1))
+            elif winter_mode is not None:
+                is_grinch = (winter_mode == "grinch")
+                team_big = (winter_mode == "team")
+                w_mode = "walk" if team_big else ("sleigh" if winter_mode == "sleigh" else winter_mode)
                 if not is_grinch:
                     steal_count = 0
                 elif inact >= 6:
@@ -2118,31 +2140,88 @@ class BonsaiRenderer:
                     steal_count = 1
                 else:
                     steal_count = 2 if (seed_sum % 2 == 0) else 1
+            else:
+                # Default profile GIF mode: cycle smoothly through Sleigh, Rope, Team Elves + Grinch heist
+                if self.state.frames >= 96 and n_gifts >= 4:
+                    i_sleigh, i_rope, i_team = n_gifts - 3, n_gifts - 2, n_gifts - 1
+                    if t_norm < 0.25:
+                        wt = t_norm / 0.25
+                        is_grinch, team_big, w_mode = False, False, "sleigh"
+                        act_slot_idx = i_sleigh
+                        hidden_idxs.update((i_rope, i_team))
+                        if wt < 0.52:
+                            hidden_idxs.add(i_sleigh)
+                    elif t_norm < 0.50:
+                        wt = (t_norm - 0.25) / 0.25
+                        is_grinch, team_big, w_mode = False, False, "rope"
+                        act_slot_idx = i_rope
+                        hidden_idxs.add(i_team)
+                        if wt < 0.52:
+                            hidden_idxs.add(i_rope)
+                    elif t_norm < 0.75:
+                        wt = (t_norm - 0.50) / 0.25
+                        is_grinch, team_big, w_mode = False, True, "walk"
+                        act_slot_idx = i_team
+                        if wt < 0.72:
+                            hidden_idxs.add(i_team)
+                    else:
+                        wt = (t_norm - 0.75) / 0.25
+                        is_grinch, team_big, w_mode = True, False, "grinch"
+                        steal_count = 3
+                        targets_override = [i_team, i_rope, i_sleigh]
+                else:
+                    day_num = datetime.now().timetuple().tm_yday
+                    daily_santa = ("sleigh", "rope", "team")[(seed_sum + day_num) % 3]
+                    i_act = n_gifts - 1
+                    if t_norm < 0.55:
+                        wt = t_norm / 0.55
+                        is_grinch = False
+                        team_big = (daily_santa == "team")
+                        w_mode = "walk" if team_big else daily_santa
+                        act_slot_idx = i_act
+                        s_thr = 0.72 if team_big else 0.52
+                        if wt < s_thr:
+                            hidden_idxs.add(i_act)
+                    else:
+                        wt = (t_norm - 0.55) / 0.45
+                        is_grinch, team_big, w_mode = True, False, "grinch"
+                        steal_count = 1
+                        targets_override = [i_act]
 
             if is_grinch:
-                hidden_idxs = set()
-                if steal_count <= 2:
-                    if steal_count >= 1 and t_norm >= 0.47:
+                if targets_override is not None:
+                    win_span = 0.48
+                    for k, g_idx in enumerate(targets_override):
+                        thr = 0.47 if len(targets_override) == 1 else (0.30 + (k + 0.55) * (win_span / float(len(targets_override))))
+                        if wt >= thr:
+                            hidden_idxs.add(g_idx)
+                elif steal_count <= 2:
+                    if steal_count >= 1 and wt >= 0.47:
                         hidden_idxs.add(n_gifts - 1)
-                    if steal_count >= 2 and t_norm >= 0.65:
+                    if steal_count >= 2 and wt >= 0.65:
                         hidden_idxs.add(n_gifts - 2)
                 else:
                     win_span = 0.48
                     for k in range(steal_count):
-                        if t_norm >= 0.30 + (k + 0.55) * (win_span / float(steal_count)):
+                        if wt >= 0.30 + (k + 0.55) * (win_span / float(steal_count)):
                             hidden_idxs.add(n_gifts - 1 - k)
                 vis_slots = [slot for idx_g, slot in enumerate(gift_slots[:n_gifts]) if idx_g not in hidden_idxs]
             else:
-                vis_slots = [slot for idx_g, slot in enumerate(gift_slots[:n_gifts]) if not (team_big and idx_g == 12 and t_norm < 0.72)]
+                if winter_mode is not None and team_big and wt < 0.72:
+                    hidden_idxs.add(min(12, n_gifts - 1))
+                vis_slots = [slot for idx_g, slot in enumerate(gift_slots[:n_gifts]) if idx_g not in hidden_idxs]
             vis_slots.sort(key=lambda s: s[7])
             for slot in vis_slots:
                 self._draw_gift_box(draw, slot[0], slot[1], slot[2], slot[3], slot[4], slot[5], 1.0, slot[6], slot[8], vis_img)
 
             # Wooden ladder + Santa (walk / rope / sleigh) + Elves OR Storybook Grinch heist
-            if t_norm < 0.96:
+            if wt < 0.96:
                 foot_y = ground_y + 10
                 if is_grinch:
-                    targets_g = [gift_slots[n_gifts - 1 - k] for k in range(steal_count)]
+                    if targets_override is not None:
+                        targets_g = [gift_slots[idx_g] for idx_g in targets_override]
+                    else:
+                        targets_g = [gift_slots[n_gifts - 1 - k] for k in range(steal_count)]
                     t1_g = targets_g[0]
                     t2_g = targets_g[1] if steal_count >= 2 else t1_g
                     g_flip = (seed_sum % 2 == 1)
@@ -2150,29 +2229,29 @@ class BonsaiRenderer:
                     g_stop = max(float(mx0 + 68), float(t1_g[0]) + 42.0) if g_flip else min(float(mx0 - 72), float(t1_g[0]) - 42.0)
                     g_end = g_start
                     g_dir = -1 if g_flip else 1
-                    g_walk = t_norm * TAU * 7.0
+                    g_walk = wt * TAU * 7.0
                     g_crouch, g_pose, g_grin, g_carry, g_look = 0.12, "sneak", 0.6, None, False
                     if steal_count <= 2:
-                        bag_cnt = (1 if t_norm >= 0.47 else 0) + (1 if (steal_count >= 2 and t_norm >= 0.65) else 0)
-                        if t_norm < 0.24:
-                            q1 = t_norm / 0.24
+                        bag_cnt = (1 if wt >= 0.47 else 0) + (1 if (steal_count >= 2 and wt >= 0.65) else 0)
+                        if wt < 0.24:
+                            q1 = wt / 0.24
                             gx = g_start + (g_stop - g_start) * (1.0 - (1.0 - q1) ** 2.0)
                             g_crouch, g_pose, g_grin = 0.18, "sneak", 0.55
-                        elif t_norm < 0.38:
-                            q2 = (t_norm - 0.24) / 0.14
+                        elif wt < 0.38:
+                            q2 = (wt - 0.24) / 0.14
                             gx = g_stop
                             g_crouch, g_grin = 0.35, 1.0
                             g_pose = "shhh" if q2 < 0.55 else "peek"
                             g_dir = 1 if t1_g[0] >= gx else -1
-                        elif t_norm < 0.56:
-                            q3 = (t_norm - 0.38) / 0.18
+                        elif wt < 0.56:
+                            q3 = (wt - 0.38) / 0.18
                             grab_x = float(t1_g[0]) + (-30.0 if t1_g[0] >= g_stop else 30.0)
                             gx = g_stop + (grab_x - g_stop) * min(1.0, q3 / 0.50) if q3 < 0.50 else grab_x
                             g_dir = 1 if t1_g[0] >= gx else -1
                             g_pose, g_crouch, g_grin = "grab", (0.25 if q3 < 0.50 else 0.15), 1.0
                             g_carry = t1_g if (0.50 <= q3 < 0.78) else None
-                        elif t_norm < 0.74:
-                            q4 = (t_norm - 0.56) / 0.18
+                        elif wt < 0.74:
+                            q4 = (wt - 0.56) / 0.18
                             prev_x = float(t1_g[0]) + (-30.0 if t1_g[0] >= g_stop else 30.0)
                             if steal_count >= 2:
                                 grab2_x = float(t2_g[0]) + (-30.0 if t2_g[0] >= prev_x else 30.0)
@@ -2185,26 +2264,26 @@ class BonsaiRenderer:
                                 gx, g_pose, g_crouch, g_grin = prev_x, "peek", 0.12, 1.0
                                 g_dir = 1 if g_flip else -1
                         else:
-                            q5 = (t_norm - 0.74) / 0.22
+                            q5 = (wt - 0.74) / 0.22
                             depart_x = (float(t2_g[0]) + (-30.0 if t2_g[0] >= g_stop else 30.0)) if steal_count >= 2 else (float(t1_g[0]) + (-30.0 if t1_g[0] >= g_stop else 30.0))
                             gx = depart_x + (g_end - depart_x) * (q5 ** 2.0)
                             g_dir = 1 if g_end >= depart_x else -1
-                            g_pose, g_walk, g_crouch, g_grin, g_look = "sprint", t_norm * TAU * 12.0, 0.22, 1.0, (q5 < 0.55)
+                            g_pose, g_walk, g_crouch, g_grin, g_look = "sprint", wt * TAU * 12.0, 0.22, 1.0, (q5 < 0.55)
                     else:
                         win_span = 0.48
-                        bag_cnt = sum(1 for k in range(steal_count) if t_norm >= 0.30 + (k + 0.55) * (win_span / float(steal_count)))
-                        if t_norm < 0.20:
-                            q1 = t_norm / 0.20
+                        bag_cnt = sum(1 for k in range(steal_count) if wt >= 0.30 + (k + 0.55) * (win_span / float(steal_count)))
+                        if wt < 0.20:
+                            q1 = wt / 0.20
                             gx = g_start + (g_stop - g_start) * (1.0 - (1.0 - q1) ** 2.0)
                             g_crouch, g_pose, g_grin = 0.18, "sneak", 0.6
-                        elif t_norm < 0.30:
-                            q2 = (t_norm - 0.20) / 0.10
+                        elif wt < 0.30:
+                            q2 = (wt - 0.20) / 0.10
                             gx, g_crouch, g_grin = g_stop, 0.35, 1.0
                             g_pose = "shhh" if q2 < 0.55 else "peek"
                             g_dir = 1 if t1_g[0] >= gx else -1
-                        elif t_norm < 0.78:
+                        elif wt < 0.78:
                             seg_len = win_span / float(steal_count)
-                            rel = (t_norm - 0.30) / seg_len
+                            rel = (wt - 0.30) / seg_len
                             k_idx = min(steal_count - 1, int(rel))
                             k_sub = rel - k_idx
                             cur_t = targets_g[k_idx]
@@ -2213,53 +2292,52 @@ class BonsaiRenderer:
                             grab_x = float(cur_t[0]) + (-28.0 if cur_t[0] >= prev_x else 28.0)
                             if k_sub < 0.45:
                                 gx = prev_x + (grab_x - prev_x) * (k_sub / 0.45)
-                                g_pose, g_walk, g_crouch = "sneak", t_norm * TAU * (8.5 + steal_count * 0.4), 0.22
+                                g_pose, g_walk, g_crouch = "sneak", wt * TAU * (8.5 + steal_count * 0.4), 0.22
                             else:
                                 gx, g_pose, g_crouch = grab_x, "grab", 0.16
                                 g_carry = cur_t if k_sub < 0.82 else None
                             g_dir = 1 if cur_t[0] >= gx else -1
                             g_grin = 1.0
                         else:
-                            q5 = (t_norm - 0.78) / 0.18
+                            q5 = (wt - 0.78) / 0.18
                             last_s = targets_g[-1]
                             depart_x = float(last_s[0]) + (-28.0 if last_s[0] >= g_stop else 28.0)
                             gx = depart_x + (g_end - depart_x) * (q5 ** 2.0)
                             g_dir = 1 if g_end >= depart_x else -1
-                            g_pose, g_walk, g_crouch, g_grin, g_look = "sprint", t_norm * TAU * 13.0, 0.24, 1.0, (q5 < 0.55)
+                            g_pose, g_walk, g_crouch, g_grin, g_look = "sprint", wt * TAU * 13.0, 0.24, 1.0, (q5 < 0.55)
                     self._draw_grinch(draw, gx, foot_y + 5, g_dir, g_walk, g_crouch, g_pose, g_grin, g_carry, bag_cnt, g_look, vis_img)
                 else:
-                    w_mode = "sleigh" if winter_mode == "team" else (winter_mode or ("sleigh", "rope", "walk")[seed_sum % 3])
                     l_bot_x, l_top_x = mx0 + 191.0, mx0 + 155.0
                     l_bot_y, l_top_y = float(foot_y - 2), float(pot_top_y - 3)
-                    if not team_big and 0.20 <= t_norm <= 0.74:
+                    if not team_big and 0.20 <= wt <= 0.74:
                         self._draw_wooden_ladder(draw, l_bot_x, l_bot_y, l_top_x, l_top_y)
 
                     s_front = (mx0 + 60.0) if team_big else (mx0 - 65.0)
                     s_drop = 0.72 if team_big else 0.52
-                    s_slot = gift_slots[1] if team_big else gift_slots[2]
+                    s_slot = None if team_big else (gift_slots[act_slot_idx] if act_slot_idx is not None else gift_slots[2])
                     if w_mode == "rope":
                         rope_x, front_x = mx0 - 295.0, s_front
-                        s_bend, s_wave, s_walk, s_carry = 0.0, None, 0.0, (s_slot if t_norm < s_drop else None)
-                        if t_norm < 0.28:
-                            qr = t_norm / 0.28
+                        s_bend, s_wave, s_walk, s_carry = 0.0, None, 0.0, (s_slot if wt < s_drop else None)
+                        if wt < 0.28:
+                            qr = wt / 0.28
                             sy = -75.0 + (foot_y + 75.0) * (1.0 - (1.0 - qr) ** 2.0)
                             sx = rope_x + math.sin(qr * TAU) * 5.0
                             s_wave = "rope"
                             self._draw_festive_rope(draw, rope_x, 0.0, sx + 12.0, sy - 81.0)
-                        elif t_norm < 0.66:
-                            q2 = (t_norm - 0.28) / 0.38
+                        elif wt < 0.66:
+                            q2 = (wt - 0.28) / 0.38
                             self._draw_festive_rope(draw, rope_x, 0.0, rope_x + math.sin(q2 * TAU) * 3.0, foot_y - 102.0)
                             sy = foot_y
                             if q2 < 0.24:
-                                sx, s_walk = rope_x + (front_x - rope_x) * (q2 / 0.24), t_norm * TAU * 6.0
+                                sx, s_walk = rope_x + (front_x - rope_x) * (q2 / 0.24), wt * TAU * 6.0
                             elif q2 < 0.76:
                                 sx = front_x
                                 s_bend = math.sin(((q2 - 0.24) / 0.31) * math.pi) if q2 < 0.55 else 0.0
-                                s_wave = t_norm * TAU * 8.0 if q2 >= 0.58 else None
+                                s_wave = wt * TAU * 8.0 if q2 >= 0.58 else None
                             else:
-                                sx, s_walk = front_x + (rope_x - front_x) * ((q2 - 0.76) / 0.24), t_norm * TAU * 6.0
+                                sx, s_walk = front_x + (rope_x - front_x) * ((q2 - 0.76) / 0.24), wt * TAU * 6.0
                         else:
-                            qo = (t_norm - 0.66) / 0.30
+                            qo = (wt - 0.66) / 0.30
                             sy = foot_y - (foot_y + 90.0) * (qo ** 2.0)
                             sx = rope_x + math.sin(qo * TAU) * 5.0
                             s_wave = "rope"
@@ -2267,61 +2345,61 @@ class BonsaiRenderer:
                         self._draw_santa_claus(draw, sx, sy, 1, s_walk, s_bend, s_wave, s_carry)
                     elif w_mode == "sleigh":
                         sl_start_x, sl_park_x, sl_end_x = -210.0, mx0 - 447.0, float(self.cw + 240)
-                        if t_norm < 0.30:
-                            qs = t_norm / 0.30
+                        if wt < 0.30:
+                            qs = wt / 0.30
                             es = 1.0 - (1.0 - qs) ** 2.0
                             sl_x = sl_start_x + (sl_park_x - sl_start_x) * es
                             sl_y = 75.0 + (foot_y - 75.0) * es - math.sin(qs * math.pi) * 90.0
-                            self._draw_reindeer_sleigh(draw, sl_x, sl_y, 1, 0.18 * (1.0 - qs), t_norm * TAU * 5.0, True)
-                        elif t_norm < 0.66:
+                            self._draw_reindeer_sleigh(draw, sl_x, sl_y, 1, 0.18 * (1.0 - qs), wt * TAU * 5.0, True)
+                        elif wt < 0.66:
                             self._draw_reindeer_sleigh(draw, sl_park_x, foot_y, 1, 0.0, 0.0, False)
-                            qm = (t_norm - 0.30) / 0.36
+                            qm = (wt - 0.30) / 0.36
                             st_front = s_front
                             walk_p = qm / 0.25 if qm < 0.25 else ((1.0 - qm) / 0.25 if qm > 0.75 else 1.0)
                             walk_x = sl_park_x + (st_front - sl_park_x) * walk_p
                             b_st = math.sin(((qm - 0.25) / 0.37) * math.pi) if 0.25 <= qm <= 0.62 else 0.0
-                            w_st = t_norm * TAU * 8.0 if 0.64 < qm < 0.85 else None
-                            self._draw_santa_claus(draw, walk_x, foot_y, 1, (t_norm * TAU * 6.0 if (qm < 0.25 or qm > 0.75) else 0.0), b_st, w_st, s_slot if t_norm < s_drop else None)
+                            w_st = wt * TAU * 8.0 if 0.64 < qm < 0.85 else None
+                            self._draw_santa_claus(draw, walk_x, foot_y, 1, (wt * TAU * 6.0 if (qm < 0.25 or qm > 0.75) else 0.0), b_st, w_st, s_slot if wt < s_drop else None)
                         else:
-                            qe = (t_norm - 0.66) / 0.30
+                            qe = (wt - 0.66) / 0.30
                             ee = qe ** 2.0
                             sl_x = sl_park_x + (sl_end_x - sl_park_x) * ee
                             sl_y = foot_y + (55.0 - foot_y) * ee - math.sin(qe * math.pi) * 85.0
-                            self._draw_reindeer_sleigh(draw, sl_x, sl_y, 1, -0.26, t_norm * TAU * 5.0, True)
+                            self._draw_reindeer_sleigh(draw, sl_x, sl_y, 1, -0.26, wt * TAU * 5.0, True)
                     else:
                         s_start, s_stop, s_end = -95.0, s_front, float(self.cw + 95)
-                        if t_norm < 0.28:
-                            q = t_norm / 0.28
+                        if wt < 0.28:
+                            q = wt / 0.28
                             sx = s_start + (s_stop - s_start) * (1.0 - (1.0 - q) ** 2.0)
                             s_bend, s_wave, s_carry = 0.0, None, s_slot
-                        elif t_norm < 0.68:
-                            q2 = (t_norm - 0.28) / 0.40
+                        elif wt < 0.68:
+                            q2 = (wt - 0.28) / 0.40
                             sx = s_stop
-                            s_bend = math.sin((q2 / 0.56) * math.pi) if q2 < 0.56 else 0.0
-                            s_wave = t_norm * TAU * 8.0 if q2 >= 0.60 else None
+                            s_bend = math.sin((q2 / 0.56) * math.pi) if (s_slot and q2 < 0.56) else 0.0
+                            s_wave = wt * TAU * 8.0 if (q2 >= 0.60 or not s_slot) else None
                             s_carry = s_slot if q2 < 0.52 else None
                         else:
-                            q3 = (t_norm - 0.68) / 0.28
+                            q3 = (wt - 0.68) / 0.28
                             sx = s_stop + (s_end - s_stop) * (q3 ** 2.0)
-                            s_bend, s_wave, s_carry = 0.0, (t_norm * TAU * 8.0 if q3 < 0.22 else None), None
-                        self._draw_santa_claus(draw, sx, foot_y, 1, t_norm * TAU * 6.0, s_bend, s_wave, s_carry)
+                            s_bend, s_wave, s_carry = 0.0, (wt * TAU * 8.0 if q3 < 0.22 else None), None
+                        self._draw_santa_claus(draw, sx, foot_y, 1, wt * TAU * 6.0, s_bend, s_wave, s_carry)
 
                     if team_big:
-                        big_slot = gift_slots[12]
+                        big_slot = gift_slots[act_slot_idx] if act_slot_idx is not None else gift_slots[min(12, n_gifts - 1)]
                         start_cx, trip_cx, place_cx, exit_cx = float(self.cw + 130), mx0 + 350.0, float(big_slot[0]), float(self.cw + 130)
                         sep = big_slot[2] * 0.5 + 14.0
                         box_y, box_tilt, reach_both, fall_amt = float(big_slot[1]), 0.0, False, 0.0
                         e1y = e2y = foot_y
                         e1d, e2d, e1w, e2w = 1, -1, 0.0, 0.0
-                        if t_norm < 0.28:
-                            qa = t_norm / 0.28
+                        if wt < 0.28:
+                            qa = wt / 0.28
                             cx = start_cx + (trip_cx - start_cx) * (1.0 - (1.0 - qa) ** 2.0)
-                            box_y = foot_y - 22.0 + abs(math.sin(t_norm * TAU * 4.5)) * 3.0
-                            box_tilt = math.sin(t_norm * TAU * 4.5) * 0.07
+                            box_y = foot_y - 22.0 + abs(math.sin(wt * TAU * 4.5)) * 3.0
+                            box_tilt = math.sin(wt * TAU * 4.5) * 0.07
                             e1x, e2x = cx - sep, cx + sep
-                            e1w, e2w = t_norm * TAU * 8.0, t_norm * TAU * 8.0 + 1.5
-                        elif t_norm < 0.45:
-                            qf = (t_norm - 0.28) / 0.17
+                            e1w, e2w = wt * TAU * 8.0, wt * TAU * 8.0 + 1.5
+                        elif wt < 0.45:
+                            qf = (wt - 0.28) / 0.17
                             spraw = math.sin(min(1.0, qf / 0.40) * math.pi * 0.5)
                             cx = trip_cx
                             fall_amt = spraw
@@ -2330,7 +2408,7 @@ class BonsaiRenderer:
                             box_y = (foot_y - 22.0) + 22.0 * drop_f - bnc
                             box_tilt = 0.20 * (1.0 - qf * 0.4) * math.sin(drop_f * math.pi * 0.5 + 0.4)
                             e1x, e2x = cx - sep - spraw * 16.0, cx + sep + spraw * 16.0
-                            e1w, e2w = t_norm * TAU * 5.0, t_norm * TAU * 5.0 + 1.2
+                            e1w, e2w = wt * TAU * 5.0, wt * TAU * 5.0 + 1.2
                             if qf < 0.65:
                                 for pf in range(6):
                                     pa = pf * TAU / 6.0 + 0.3
@@ -2338,83 +2416,84 @@ class BonsaiRenderer:
                                     draw.ellipse([cx + math.cos(pa) * pr - 4.0, foot_y - 6.0 - abs(math.sin(pa)) * pr * 0.45 - 4.0, cx + math.cos(pa) * pr + 4.0, foot_y - 6.0 - abs(math.sin(pa)) * pr * 0.45 + 4.0], fill=(255, 255, 255, int(180 * (1.0 - qf / 0.65))))
                             if qf > 0.22:
                                 for st_i in range(2):
-                                    sx_star = (e1x - 6.0 if st_i == 0 else e2x + 6.0) + math.cos(t_norm * TAU * 7.0 + st_i * 2.0) * 8.0
-                                    sy_star = foot_y - 44.0 + math.sin(t_norm * TAU * 7.0 + st_i * 2.0) * 4.0
+                                    sx_star = (e1x - 6.0 if st_i == 0 else e2x + 6.0) + math.cos(wt * TAU * 7.0 + st_i * 2.0) * 8.0
+                                    sy_star = foot_y - 44.0 + math.sin(wt * TAU * 7.0 + st_i * 2.0) * 4.0
                                     draw.ellipse([sx_star - 3.0, sy_star - 3.0, sx_star + 3.0, sy_star + 3.0], fill=(255, 212, 59, 255))
-                        elif t_norm < 0.62:
-                            qu = (t_norm - 0.45) / 0.17
+                        elif wt < 0.62:
+                            qu = (wt - 0.45) / 0.17
                             stand, lift = min(1.0, qu / 0.55), max(0.0, (qu - 0.55) / 0.45)
                             cx = trip_cx
                             fall_amt = 1.0 - stand
                             box_y = foot_y - 22.0 * lift
                             box_tilt = 0.12 * (1.0 - lift)
                             e1x, e2x = cx - sep - (1.0 - stand) * 16.0, cx + sep + (1.0 - stand) * 16.0
-                        elif t_norm < 0.72:
-                            qk = (t_norm - 0.62) / 0.10
+                        elif wt < 0.72:
+                            qk = (wt - 0.62) / 0.10
                             cx = trip_cx + (place_cx - trip_cx) * (1.0 - (1.0 - qk) ** 2.0)
                             lower = (qk - 0.65) / 0.35 if qk > 0.65 else 0.0
                             box_y = (foot_y - 22.0) + (float(big_slot[1]) - (foot_y - 22.0)) * lower
                             box_tilt = big_slot[8] * lower
                             e1x, e2x = cx - sep - lower * 6.0, cx + sep + lower * 6.0
-                            e1w = (t_norm * TAU * 8.0) if qk < 0.65 else 0.0
-                            e2w = (t_norm * TAU * 8.0 + 1.5) if qk < 0.65 else 0.0
-                        elif t_norm < 0.82:
-                            qh = (t_norm - 0.72) / 0.10
+                            e1w = (wt * TAU * 8.0) if qk < 0.65 else 0.0
+                            e2w = (wt * TAU * 8.0 + 1.5) if qk < 0.65 else 0.0
+                        elif wt < 0.82:
+                            qh = (wt - 0.72) / 0.10
                             cx = place_cx
                             e1x, e2x = cx - sep - 10.0, cx + sep + 10.0
                             reach_both = True
                             hop = abs(math.sin(qh * math.pi)) * 14.0
                             e1y = e2y = foot_y - hop
                         else:
-                            qo = (t_norm - 0.82) / 0.14
+                            qo = (wt - 0.82) / 0.14
                             ex = place_cx + (exit_cx - place_cx) * (qo ** 2.0)
                             cx = place_cx
                             e1x, e2x = ex - 14.0, ex + 14.0
                             e1d = e2d = 1
-                            e1w, e2w = t_norm * TAU * 9.0, t_norm * TAU * 9.0 + 1.8
+                            e1w, e2w = wt * TAU * 9.0, wt * TAU * 9.0 + 1.8
 
-                        if t_norm < 0.72:
+                        if wt < 0.72:
                             self._draw_gift_box(draw, cx, box_y, big_slot[2], big_slot[3], big_slot[4], big_slot[5], 1.0, big_slot[6], box_tilt, vis_img)
                         self._draw_elf(draw, e1x, e1y, e1d, e1w, (201, 42, 42), (43, 122, 61), reach_both, None, False, fall_amt)
                         self._draw_elf(draw, e2x, e2y, e2d, e2w, (43, 122, 61), (201, 42, 42), reach_both, None, False, fall_amt)
                     else:
                         e1_start, e1_stop, e1_end = float(self.cw + 75), l_bot_x + 18.0, -75.0
-                        if t_norm < 0.20:
-                            q1 = t_norm / 0.20
+                        if wt < 0.20:
+                            q1 = wt / 0.20
                             e1x = e1_start + (e1_stop - e1_start) * (1.0 - (1.0 - q1) ** 2.0)
-                        elif t_norm <= 0.74:
+                        elif wt <= 0.74:
                             e1x = e1_stop
                         else:
-                            q1o = (t_norm - 0.74) / 0.22
+                            q1o = (wt - 0.74) / 0.22
                             e1x = e1_stop + (e1_end - e1_stop) * (q1o ** 2.0)
-                        e1_carry_lad = t_norm < 0.20 or t_norm > 0.74
-                        self._draw_elf(draw, e1x, foot_y, -1, t_norm * TAU * 8.0, (201, 42, 42), (43, 122, 61), 0.20 <= t_norm <= 0.74, None, e1_carry_lad)
+                        e1_carry_lad = wt < 0.20 or wt > 0.74
+                        self._draw_elf(draw, e1x, foot_y, -1, wt * TAU * 8.0, (201, 42, 42), (43, 122, 61), 0.20 <= wt <= 0.74, None, e1_carry_lad)
 
                         e2_start, e2_base, e2_end = float(self.cw + 125), l_bot_x - 10.0, -125.0
-                        if t_norm < 0.24:
-                            qc = t_norm / 0.24
+                        if wt < 0.24:
+                            qc = wt / 0.24
                             e2x = e2_start + (e2_base - e2_start) * (1.0 - (1.0 - qc) ** 2.0)
-                            e2y, e2_walk, e2_reach = foot_y, t_norm * TAU * 8.0, False
-                        elif t_norm < 0.44:
-                            climb = ((t_norm - 0.24) / 0.20) * 0.72
+                            e2y, e2_walk, e2_reach = foot_y, wt * TAU * 8.0, False
+                        elif wt < 0.44:
+                            climb = ((wt - 0.24) / 0.20) * 0.72
                             e2x = l_bot_x + (l_top_x - l_bot_x) * climb + 4.0
                             e2y = l_bot_y + (l_top_y - l_bot_y) * climb
                             e2_walk, e2_reach = climb * 30.0, False
-                        elif t_norm < 0.56:
+                        elif wt < 0.56:
                             climb = 0.72
                             e2x = l_bot_x + (l_top_x - l_bot_x) * climb + 4.0
                             e2y = l_bot_y + (l_top_y - l_bot_y) * climb
                             e2_walk, e2_reach = 0.0, True
-                        elif t_norm < 0.72:
-                            climb = 0.72 * (1.0 - (t_norm - 0.56) / 0.16)
+                        elif wt < 0.72:
+                            climb = 0.72 * (1.0 - (wt - 0.56) / 0.16)
                             e2x = l_bot_x + (l_top_x - l_bot_x) * climb + 4.0
                             e2y = l_bot_y + (l_top_y - l_bot_y) * climb
                             e2_walk, e2_reach = climb * 30.0, False
                         else:
-                            qo = (t_norm - 0.72) / 0.24
+                            qo = (wt - 0.72) / 0.24
                             e2x = e2_base + (e2_end - e2_base) * (qo ** 2.0)
-                            e2y, e2_walk, e2_reach = foot_y, t_norm * TAU * 8.0, False
-                        self._draw_elf(draw, e2x, e2y, -1, e2_walk, (43, 122, 61), (201, 42, 42), e2_reach, gift_slots[1] if t_norm < 0.52 else None)
+                            e2y, e2_walk, e2_reach = foot_y, wt * TAU * 8.0, False
+                        e2_gift = gift_slots[1] if (winter_mode is not None and wt < 0.52) else None
+                        self._draw_elf(draw, e2x, e2y, -1, e2_walk, (43, 122, 61), (201, 42, 42), e2_reach, e2_gift)
 
         # 3. Spring (Feb: Uguisu; Mar: landing Butterflies, Bees & Bonbori/Sun; Apr: Swooping Swallows & Butterfly)
         if self.state.season == "spring" and self.state.contrib >= 10 and self.state.streak >= 5 and self.state.inactive < 6 and grown:

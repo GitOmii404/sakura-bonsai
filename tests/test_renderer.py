@@ -176,9 +176,13 @@ class TestBonsaiRenderer(unittest.TestCase):
                 self.assertFalse(np.array_equal(prev, cur), f"Expected visual transition in {season} at inactive={day}")
                 prev = cur
 
-        # Winter supports up to 200 festive fairy lights and pauses visitors below 10 contributions or >= 10 inactive
+        # Winter supports up to 200 festive fairy lights, illuminates active low-streak trees in holiday dates, and clears neglected gifts
         r200 = BonsaiRenderer(BonsaiState(contrib=1500, streak=200, inactive=0, season="winter", festive=True))
         self.assertEqual(len(r200.lights), 200)
+        r_low_st = BonsaiRenderer(BonsaiState(contrib=200, streak=1, inactive=0, season="winter", festive=True))
+        self.assertGreaterEqual(len(r_low_st.lights), 16)
+        r_multi = BonsaiRenderer(BonsaiState(contrib=600, streak=10, inactive=0, season="winter", festive=True, frames=128))
+        self.assertTrue(np.array_equal(np.array(r_multi.render_frame(0.0)), np.array(r_multi.render_frame(1.0))))
         r_seed = BonsaiRenderer(BonsaiState(contrib=5, streak=5, inactive=0, season="winter", festive=True))
         c_seed = Image.new("RGBA", (r_seed.cw, r_seed.ch), (0, 0, 0, 0))
         r_seed._draw_seasonal_visitors(c_seed, 0.25, 0.0)

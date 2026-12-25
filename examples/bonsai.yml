@@ -29,9 +29,9 @@ jobs:
           output_dir: bonsai
           theme: Tokoname     # Antique weathered Tokoname ceramic pot
           bg: transparent     # Clean transparent background for GitHub light/dark mode
-          scale: 0.75         # Crisp optimized resolution
-          frames: 64          # Smooth 64-frame seamless loop (6.4s @ 10fps)
-          fps: 10
+          scale: 0.45         # Sharp 486x347 resolution under GitHub's 5 MB GIF limit
+          frames: 100         # Full 14.0s story loop across Santa deliveries & Grinch raids
+          fps: 7
 
       - name: Commit and push the updated bonsai
         shell: bash

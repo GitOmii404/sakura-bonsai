@@ -13,27 +13,35 @@ from .renderer import BonsaiRenderer
 def render_bonsai_gif(state: BonsaiState, output_path: str) -> str:
     """Render a complete looping animated GIF of Sakura Bonsai."""
     renderer = BonsaiRenderer(state)
-    frames: List[Image.Image] = []
-
-    num_frames = state.frames
+    raw_frames: List[Image.Image] = []
+    num_frames = max(1, state.frames)
     for i in range(num_frames):
         t_norm = i / float(num_frames)
-        frame = renderer.render_frame(t_norm)
+        raw_frames.append(renderer.render_frame(t_norm))
 
-        # Convert frame for GIF encoding:
-        # If transparent, quantize with transparency; else RGB
+    # Build a shared global palette across representative frames to cut GIF size & prevent flicker
+    sample_idxs = sorted({0, num_frames // 4, num_frames // 2, (3 * num_frames) // 4})
+    sample_idxs = [idx for idx in sample_idxs if idx < len(raw_frames)]
+    cols = 2 if len(sample_idxs) > 1 else 1
+    rows = 2 if len(sample_idxs) > 2 else 1
+    rw, rh = renderer.cw, renderer.ch
+    sheet = Image.new("RGB", (rw * cols, rh * rows))
+    for k, idx in enumerate(sample_idxs):
+        sheet.paste(raw_frames[idx].convert("RGB"), ((k % cols) * rw, (k // cols) * rh))
+    pal_count = 255 if state.background == "transparent" else 256
+    shared_pal = sheet.quantize(colors=pal_count, method=Image.Quantize.MEDIANCUT)
+
+    frames: List[Image.Image] = []
+    for frame in raw_frames:
         if state.background == "transparent":
-            # Pillow palette conversion with alpha preservation
             alpha = frame.split()[3]
-            frame_rgb = frame.convert("RGB")
-            frame_p = frame_rgb.convert("P", palette=Image.Palette.ADAPTIVE, colors=255)
-            # Mask out transparent pixels
+            frame_p = frame.convert("RGB").quantize(palette=shared_pal, dither=Image.Dither.NONE)
             mask = Image.eval(alpha, lambda a: 255 if a <= 128 else 0)
             frame_p.paste(255, mask)
             frame_p.info["transparency"] = 255
             frames.append(frame_p)
         else:
-            frames.append(frame.convert("P", palette=Image.Palette.ADAPTIVE, colors=256))
+            frames.append(frame.convert("RGB").quantize(palette=shared_pal, dither=Image.Dither.NONE))
 
     # Align frame duration to GIF 10ms centiseconds so playback matches real-time demo speed
     duration_ms = max(20, int(round(1000.0 / max(1, state.fps) / 10.0)) * 10)

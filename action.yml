@@ -32,17 +32,17 @@ inputs:
     required: false
     default: "transparent"
   scale:
-    description: "Resolution scale factor (e.g. 0.75 or 1.0)"
+    description: "Resolution scale factor (e.g. 0.45 or 0.75)"
     required: false
-    default: "0.75"
+    default: "0.45"
   frames:
     description: "Number of animation frames in the looping GIF"
     required: false
-    default: "64"
+    default: "100"
   fps:
     description: "Animation framerate (frames per second)"
     required: false
-    default: "10"
+    default: "7"
   festive:
     description: "Enable festive fairy lights (true, false, or leave empty for auto in Dec/Jan)"
     required: false
