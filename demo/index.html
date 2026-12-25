@@ -1899,7 +1899,7 @@
           if (inact >= 10) {
             funnyCherryNote = W_GIFT.placed > 0 ? (mWin + ': High inactivity — the Grinch spotted ' + W_GIFT.placed + ' unguarded gifts and is raiding all of them.') : (mWin + ': 0 gifts remaining (Grinch cleared the pile) — push a commit to invite Santa back.');
           } else {
-            funnyCherryNote = mWin + ': ' + W_GIFT.placed + ' gifts stacked · Santa brings +2 every ' + (inact >= 6 ? '3.5–4.5m' : '2.5–3.5m') + ' · Grinch sneaks in ' + (inact >= 6 ? 'more often' : '45–60s later');
+            funnyCherryNote = mWin + ': ' + W_GIFT.placed + ' gifts stacked · Santa brings +2 every ' + (inact >= 6 ? '5.5–6.5m' : '4.5–5.5m') + ' · Grinch sneaks in ' + (inact >= 6 ? 'more often' : '2–2.5m later');
           }
           W_GIFT.lastNote = '';
         } else if (spring) {
@@ -2715,8 +2715,8 @@
         }
         // Medium inactivity (6-9d): Grinch appears more frequently even while waiting on Santa if gifts exist
         if (inact >= 6 && inact < 10 && !W_GIFT.visiting && !W_GRINCH.visiting && W_GIFT.placed > 0) {
-          if (W_GRINCH.nextAt === 0 || W_GRINCH.nextAt > now + 26000) {
-            var soonMs = (16 + Math.random() * 9) * 1000;
+          if (W_GRINCH.nextAt === 0 || W_GRINCH.nextAt > now + 45000) {
+            var soonMs = (25 + Math.random() * 15) * 1000;
             W_GRINCH.intervalMs = soonMs;
             W_GRINCH.nextAt = now + soonMs;
           }
@@ -2727,8 +2727,8 @@
           W_GIFT.mode = modes[(W_GIFT.visitNum === 1) ? 0 : Math.floor(Math.random() * modes.length)];
           var nextSlot = W_GIFT.slots[Math.min(W_GIFT.slots.length - 1, W_GIFT.placed)];
           W_GIFT.teamBig = !!(nextSlot && nextSlot.big);
-          // Grinch arrives faster when inactive (16-24s at 6-9d vs 45-60s normally)
-          var grinchDelayMs = inact >= 6 ? (16 + Math.random() * 8) * 1000 : (45 + Math.random() * 15) * 1000;
+          // Grinch arrives faster when inactive (25-40s at 6-9d vs 2-2.5m normally)
+          var grinchDelayMs = inact >= 6 ? (25 + Math.random() * 15) * 1000 : (120 + Math.random() * 30) * 1000;
           W_GRINCH.intervalMs = grinchDelayMs;
           W_GRINCH.nextAt = now + grinchDelayMs;
         }
@@ -2742,8 +2742,8 @@
           }
           if (p >= 1) {
             W_GIFT.visiting = false;
-            // Live web demo cadence: Santa repeats every 2.5-3.5m normally, slower at medium neglect
-            var delayMs = (inact >= 6 ? (210 + Math.random() * 60) : (150 + Math.random() * 60)) * 1000;
+            // Live web demo cadence: Santa repeats every ~5m (4.5-5.5m) normally, slower at medium neglect
+            var delayMs = (inact >= 6 ? (330 + Math.random() * 60) : (270 + Math.random() * 60)) * 1000;
             var nextCandidate = now + delayMs;
             if (W_GRINCH.nextAt > now && nextCandidate < W_GRINCH.nextAt + W_GRINCH.visitDur + 25000) {
               nextCandidate = W_GRINCH.nextAt + W_GRINCH.visitDur + 30000;
