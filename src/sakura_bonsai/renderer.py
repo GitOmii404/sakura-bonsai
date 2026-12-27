@@ -2195,45 +2195,45 @@ class BonsaiRenderer:
                 else:
                     steal_count = 2 if (seed_sum % 2 == 0) else 1
             else:
-                # Showcase ALL 3 Santa/Elf delivery methods + Grinch heist inside one seamless cycle
+                # 4-act Winter timeline (54s @ 270f/5fps): 6s Sleigh -> 7s gap -> 6s Rope -> 7s gap -> 6s Team -> 7s gap -> 6s Grinch -> 9s gap (2s head + 7s tail)
                 i_a, i_b, i_c = n_gifts - 3, n_gifts - 2, n_gifts - 1
-                if t_norm < 0.04:
+                if t_norm < 0.037:
                     wt = 0.99
                     is_grinch, team_big, w_mode = False, False, "walk"
                     hidden_idxs.update((i_a, i_b, i_c))
-                elif t_norm < 0.28:
-                    wt = (t_norm - 0.04) / 0.24
+                elif t_norm < 0.148:
+                    wt = (t_norm - 0.037) / 0.111
                     is_grinch, team_big, w_mode = False, False, "sleigh"
                     act_slot_idx = i_a
                     hidden_idxs.update((i_b, i_c))
                     if wt < 0.52:
                         hidden_idxs.add(i_a)
-                elif t_norm < 0.30:
+                elif t_norm < 0.278:
                     wt = 0.99
                     is_grinch, team_big, w_mode = False, False, "walk"
                     hidden_idxs.update((i_b, i_c))
-                elif t_norm < 0.54:
-                    wt = (t_norm - 0.30) / 0.24
+                elif t_norm < 0.389:
+                    wt = (t_norm - 0.278) / 0.111
                     is_grinch, team_big, w_mode = False, False, "rope"
                     act_slot_idx = i_b
                     hidden_idxs.add(i_c)
                     if wt < 0.52:
                         hidden_idxs.add(i_b)
-                elif t_norm < 0.56:
+                elif t_norm < 0.519:
                     wt = 0.99
                     is_grinch, team_big, w_mode = False, False, "walk"
                     hidden_idxs.add(i_c)
-                elif t_norm < 0.78:
-                    wt = (t_norm - 0.56) / 0.22
+                elif t_norm < 0.630:
+                    wt = (t_norm - 0.519) / 0.111
                     is_grinch, team_big, w_mode = False, True, "walk"
                     act_slot_idx = i_c
                     if wt < 0.72:
                         hidden_idxs.add(i_c)
-                elif t_norm < 0.80:
+                elif t_norm < 0.759:
                     wt = 0.99
                     is_grinch, team_big, w_mode = False, False, "walk"
-                elif t_norm < 0.98:
-                    wt = (t_norm - 0.80) / 0.18
+                elif t_norm < 0.870:
+                    wt = (t_norm - 0.759) / 0.111
                     is_grinch, team_big, w_mode = True, False, "grinch"
                     steal_count = 3
                     targets_override = [i_a, i_b, i_c]

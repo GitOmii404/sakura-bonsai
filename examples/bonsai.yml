@@ -30,7 +30,7 @@ jobs:
           theme: Tokoname     # Antique weathered Tokoname ceramic pot
           bg: dark            # Full 1080x770 Live-Demo HD (~2.5 MB via XOR delta); use transparent + scale: 0.52 for light/dark themes
           scale: 1.0          # Native 1080x770 razor-sharp Live Demo resolution
-          frames: 140         # Calm 28s loop showcasing Sleigh -> Rope -> Elf Team -> Grinch
+          frames: 270         # 54s calm 4-act loop (~6s Sleigh/Rope/Team/Grinch + 7s/9s calm gaps)
           fps: 5
 
       - name: Commit and push the updated bonsai

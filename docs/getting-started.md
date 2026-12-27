@@ -50,7 +50,7 @@ jobs:
           theme: Tokoname
           bg: dark
           scale: 1.0
-          frames: 140
+          frames: 270
           fps: 5
 
       - name: Commit and push the updated bonsai
