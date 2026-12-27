@@ -75,7 +75,7 @@ See also [`examples/bonsai.yml`](../examples/bonsai.yml).
 
 ```markdown
 <p align="center">
-  <img src="./bonsai/bonsai.gif" alt="My Sakura Bonsai" width="480" />
+  <img src="./bonsai/bonsai.gif" alt="My Sakura Bonsai" width="620" />
 </p>
 ```
 
