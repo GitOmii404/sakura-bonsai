@@ -414,32 +414,11 @@ class BonsaiRenderer:
                 py = my0 + math.sin(ang) * rad * 11.5
                 draw.ellipse([px - 5, py - 2.8, px + 5, py + 2.8], fill=fall_cols[i % len(fall_cols)])
         elif self.state.season == "winter":
-            # Moss/soil base matching Live Demo, crowned with layered snow cushions when snowy
+            # Natural winter moss/soil base matching Live Demo; snow cushions sit above root base in _draw_foliage
             if inact >= 8:
                 draw.ellipse([mx0 - 188, my0 - 15.5, mx0 + 188, my0 + 15.5], fill=(42, 46, 36, 215))
             else:
                 draw.ellipse([mx0 - 188, my0 - 15.5, mx0 + 188, my0 + 15.5], fill=(32, 66, 34, 200))
-            if self.state.snow:
-                q_sn = 0.42 if self.state.contrib < 10 else min(1.0, max(0.50, self._winter_sp * 1.15))
-
-                def _r31(seed: float) -> float:
-                    n = math.sin(seed * 31.137 + 7.91) * 43758.5453
-                    return n - math.floor(n)
-
-                for i in range(12):
-                    ox = (_r31(i * 4.1 + 1.0) * 2.0 - 1.0) * 150.0
-                    if abs(ox) < 24.0:
-                        ox += -40.0 if ox < 0 else 40.0
-                    oy = (_r31(i * 7.3 + 2.0) * 2.0 - 1.0) * 5.0 + (7.5 if abs(ox) < 60.0 else 0.0)
-                    rx = (20.0 + 20.0 * _r31(i * 11.7 + 3.0)) * q_sn
-                    ry = (4.5 + 3.8 * _r31(i * 15.9 + 4.0)) * q_sn
-                    cx = max(mx0 - 175.0 + rx, min(mx0 + 175.0 - rx, mx0 + ox))
-                    cy = my0 + oy * 0.65
-                    draw.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=(236, 244, 255, int(238 * q_sn)))
-                    draw.ellipse(
-                        [cx - rx * 0.72, cy - ry * 0.85, cx + rx * 0.58, cy + ry * 0.35],
-                        fill=(255, 255, 255, int(246 * q_sn)),
-                    )
 
         canvas.alpha_composite(soil)
 
@@ -987,6 +966,29 @@ class BonsaiRenderer:
                     sr = 8.0 + (i % 4) * 2.5
                     draw.ellipse([bx - sr, by - sr * 0.5, bx + sr, by + sr * 0.5], fill=(235, 244, 255, 235))
                     draw.ellipse([bx - sr * 0.6, by - sr * 0.35, bx + sr * 0.6, by + sr * 0.35], fill=(255, 255, 255, 248))
+
+            # Plump layered white snow cushions atop pot moss (matches Live Demo position over root base)
+            mx0, my0 = M + self.ax + 13, M + self.ay + 24
+            q_sn = 0.42 if self.state.contrib < 10 else min(1.0, max(0.55, self._winter_sp * 1.15))
+
+            def _r31(seed: float) -> float:
+                n = math.sin(seed * 31.137 + 7.91) * 43758.5453
+                return n - math.floor(n)
+
+            for i in range(12):
+                ox = (_r31(i * 4.1 + 1.0) * 2.0 - 1.0) * 150.0
+                if abs(ox) < 24.0:
+                    ox += -40.0 if ox < 0 else 40.0
+                oy = (_r31(i * 7.3 + 2.0) * 2.0 - 1.0) * 5.0 + (7.5 if abs(ox) < 60.0 else 0.0)
+                rx = (21.0 + 21.0 * _r31(i * 11.7 + 3.0)) * q_sn
+                ry = (4.8 + 3.8 * _r31(i * 15.9 + 4.0)) * q_sn
+                cx = max(mx0 - 175.0 + rx, min(mx0 + 175.0 - rx, mx0 + ox))
+                cy = my0 + oy * 0.68
+                draw.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=(242, 248, 255, int(240 * q_sn)))
+                draw.ellipse(
+                    [cx - rx * 0.72, cy - ry * 0.85, cx + rx * 0.58, cy + ry * 0.35],
+                    fill=(255, 255, 255, int(248 * q_sn)),
+                )
 
             # Crisp 8-point icy frost sparkles along visible snow-laden branches (matches Live Demo)
             if grown:
@@ -2167,10 +2169,7 @@ class BonsaiRenderer:
                 (mx0 - 151, pot_top_y - 15, 26, 23, (25, 113, 194), (255, 255, 255), "solid", 614.25, 0.05),
                 (mx0 - 219, ground_y - 69, 25, 20, (12, 166, 120), (255, 243, 191), "solid", 715.5, 0.06),
             ]
-            if winter_mode is None:
-                n_gifts = min(4, 2 + (1 if self.state.streak >= 30 else 0) + (1 if self.state.streak >= 60 else 0))
-            else:
-                n_gifts = min(len(gift_slots), 6 + self.state.streak // 15 + (2 if self.state.contrib >= 300 else 0))
+            n_gifts = min(len(gift_slots), 8 + self.state.streak // 4 + (2 if self.state.contrib >= 300 else 0))
             inact = self.state.inactive
             seed_sum = sum(ord(c) for c in self.state.username) + self.state.contrib
             hidden_idxs = set()
@@ -2196,37 +2195,54 @@ class BonsaiRenderer:
                 else:
                     steal_count = 2 if (seed_sum % 2 == 0) else 1
             else:
-                # Calm Live-Demo-inspired pacing: quiet snowfall openings between Santa & Grinch acts
-                day_num = datetime.now().timetuple().tm_yday
-                daily_santa = ("sleigh", "rope", "team")[(seed_sum + day_num) % 3]
-                i_act = n_gifts - 1
-                if t_norm < 0.14:
-                    wt = 0.99
-                    is_grinch, team_big, w_mode = False, (daily_santa == "team"), daily_santa
-                    hidden_idxs.add(i_act)
-                elif t_norm < 0.50:
-                    wt = (t_norm - 0.14) / 0.36
-                    is_grinch = False
-                    team_big = (daily_santa == "team")
-                    w_mode = "walk" if team_big else daily_santa
-                    act_slot_idx = i_act
-                    s_thr = 0.72 if team_big else 0.52
-                    if wt < s_thr:
-                        hidden_idxs.add(i_act)
-                elif t_norm < 0.64:
+                # Showcase ALL 3 Santa/Elf delivery methods + Grinch heist inside one seamless cycle
+                i_a, i_b, i_c = n_gifts - 3, n_gifts - 2, n_gifts - 1
+                if t_norm < 0.04:
                     wt = 0.99
                     is_grinch, team_big, w_mode = False, False, "walk"
-                elif t_norm < 0.94:
-                    wt = (t_norm - 0.64) / 0.30
+                    hidden_idxs.update((i_a, i_b, i_c))
+                elif t_norm < 0.28:
+                    wt = (t_norm - 0.04) / 0.24
+                    is_grinch, team_big, w_mode = False, False, "sleigh"
+                    act_slot_idx = i_a
+                    hidden_idxs.update((i_b, i_c))
+                    if wt < 0.52:
+                        hidden_idxs.add(i_a)
+                elif t_norm < 0.30:
+                    wt = 0.99
+                    is_grinch, team_big, w_mode = False, False, "walk"
+                    hidden_idxs.update((i_b, i_c))
+                elif t_norm < 0.54:
+                    wt = (t_norm - 0.30) / 0.24
+                    is_grinch, team_big, w_mode = False, False, "rope"
+                    act_slot_idx = i_b
+                    hidden_idxs.add(i_c)
+                    if wt < 0.52:
+                        hidden_idxs.add(i_b)
+                elif t_norm < 0.56:
+                    wt = 0.99
+                    is_grinch, team_big, w_mode = False, False, "walk"
+                    hidden_idxs.add(i_c)
+                elif t_norm < 0.78:
+                    wt = (t_norm - 0.56) / 0.22
+                    is_grinch, team_big, w_mode = False, True, "walk"
+                    act_slot_idx = i_c
+                    if wt < 0.72:
+                        hidden_idxs.add(i_c)
+                elif t_norm < 0.80:
+                    wt = 0.99
+                    is_grinch, team_big, w_mode = False, False, "walk"
+                elif t_norm < 0.98:
+                    wt = (t_norm - 0.80) / 0.18
                     is_grinch, team_big, w_mode = True, False, "grinch"
-                    steal_count = 1
-                    targets_override = [i_act]
+                    steal_count = 3
+                    targets_override = [i_a, i_b, i_c]
                 else:
                     wt = 0.99
                     is_grinch, team_big, w_mode = True, False, "grinch"
-                    steal_count = 1
-                    targets_override = [i_act]
-                    hidden_idxs.add(i_act)
+                    steal_count = 3
+                    targets_override = [i_a, i_b, i_c]
+                    hidden_idxs.update((i_a, i_b, i_c))
 
             if is_grinch:
                 if targets_override is not None:
@@ -2613,25 +2629,26 @@ class BonsaiRenderer:
                 draw.ellipse([lx - 1.8, ly - 1.8, lx + 1.8, ly + 1.8], fill=(max(20, c[0] // 4), max(20, c[1] // 4), max(20, c[2] // 4), 120))
                 continue
 
-            # Outer halo and bright inner bloom (kept > 128 alpha where needed so transparent GIFs preserve glow)
-            r_outer = max(5.0, 13.5 * b)
-            r_inner = max(4.2, 7.8 * b)
-            draw.ellipse([lx - r_outer, ly - r_outer, lx + r_outer, ly + r_outer], fill=(c[0], c[1], c[2], int(85 * b)))
-            draw.ellipse([lx - r_inner, ly - r_inner, lx + r_inner, ly + r_inner], fill=(c[0], c[1], c[2], min(232, max(138, int(200 * b)))))
+            # Outer halo and vibrant jewel backing (contrasts sharply even against thick white snow)
+            r_outer = max(5.5, 14.5 * b)
+            r_inner = max(4.8, 8.6 * b)
+            draw.ellipse([lx - r_outer, ly - r_outer, lx + r_outer, ly + r_outer], fill=(c[0], c[1], c[2], int(95 * b)))
+            draw.ellipse([lx - r_inner, ly - r_inner, lx + r_inner, ly + r_inner], fill=(c[0], c[1], c[2], min(240, max(145, int(215 * b)))))
 
             # Live Demo 4-point starlight flare & colored diagonal rays on twinkling bulbs
-            flare = max(0.28 if (i % 2 == 0 and inact < 8) else 0.0, tw) * pwr
+            flare = max(0.32 if (i % 2 == 0 and inact < 8) else 0.0, tw) * pwr
             if flare > 0.14:
-                gl = (7.2 + 8.5 * flare)
-                dgl = gl * 0.56
-                draw.line([(lx - dgl, ly - dgl), (lx + dgl, ly + dgl)], fill=(c[0], c[1], c[2], min(240, max(155, int(215 * flare)))), width=1)
-                draw.line([(lx - dgl, ly + dgl), (lx + dgl, ly - dgl)], fill=(c[0], c[1], c[2], min(240, max(155, int(215 * flare)))), width=1)
-                draw.line([(lx - gl, ly), (lx + gl, ly)], fill=(255, 255, 255, min(250, max(168, int(242 * flare)))), width=2 if flare > 0.55 else 1)
-                draw.line([(lx, ly - gl), (lx, ly + gl)], fill=(255, 255, 255, min(250, max(168, int(242 * flare)))), width=2 if flare > 0.55 else 1)
+                gl = (7.6 + 8.8 * flare)
+                dgl = gl * 0.58
+                draw.line([(lx - dgl, ly - dgl), (lx + dgl, ly + dgl)], fill=(c[0], c[1], c[2], min(245, max(165, int(225 * flare)))), width=2)
+                draw.line([(lx - dgl, ly + dgl), (lx + dgl, ly - dgl)], fill=(c[0], c[1], c[2], min(245, max(165, int(225 * flare)))), width=2)
+                draw.line([(lx - gl, ly), (lx + gl, ly)], fill=(255, 255, 255, min(255, max(175, int(248 * flare)))), width=2 if flare > 0.50 else 1)
+                draw.line([(lx, ly - gl), (lx, ly + gl)], fill=(255, 255, 255, min(255, max(175, int(248 * flare)))), width=2 if flare > 0.50 else 1)
 
-            # Colored jewel and bright filament center
-            draw.ellipse([lx - 4.4, ly - 4.4, lx + 4.4, ly + 4.4], fill=(c[0], c[1], c[2], 255))
-            draw.ellipse([lx - 2.3, ly - 2.3, lx + 2.3, ly + 2.3], fill=(255, 255, 255, 255))
+            # High-contrast saturated jewel rim + bright filament center
+            draw.ellipse([lx - 5.4, ly - 5.4, lx + 5.4, ly + 5.4], fill=(max(0, c[0] // 3), max(0, c[1] // 3), max(0, c[2] // 3), 220))
+            draw.ellipse([lx - 4.6, ly - 4.6, lx + 4.6, ly + 4.6], fill=(c[0], c[1], c[2], 255))
+            draw.ellipse([lx - 2.1, ly - 2.1, lx + 2.1, ly + 2.1], fill=(255, 255, 255, 255))
 
             # Specular pot rim reflection
             dx_rim = (lx - 545.0) / 185.0

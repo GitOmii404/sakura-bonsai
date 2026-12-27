@@ -48,9 +48,9 @@ jobs:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           output_dir: bonsai
           theme: Tokoname
-          bg: transparent
-          scale: 0.52
-          frames: 66
+          bg: dark
+          scale: 1.0
+          frames: 140
           fps: 5
 
       - name: Commit and push the updated bonsai
